@@ -265,7 +265,10 @@ function renderFcCard(snapshot = null) {
         getAutoExplanationFromFcQuestion(q),
     );
     body.innerHTML = `
-        <div class="fc-question-text">${q.labelHTML}</div>
+        <div class="fc-question-row">
+            <span class="fc-question-badge">${fcIndex + 1}</span>
+            <div class="fc-question-text">${q.labelHTML}</div>
+        </div>
         ${q.imageHTML ? `<div class="fc-question-image">${q.imageHTML}</div>` : ""}
         ${optionsHTML}
         <div class="fc-feedback" id="fc-feedback"></div>
@@ -313,6 +316,7 @@ function fcShowFeedback(isCorrect, correctText, qId, extraText = null) {
         extraBlock +
         correctBlock +
         expBlock;
+    fb.scrollIntoView({ block: "nearest" });
 
     document.getElementById("fc-next-btn").disabled = false;
     document.getElementById("fc-hint").textContent =

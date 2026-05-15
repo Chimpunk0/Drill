@@ -1390,6 +1390,500 @@ h1 {
     }
 }
 
+/* ── Flashcard Legal Pad Theme ─────────────────────────────────── */
+#flashcard-view.active {
+    min-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fc-container {
+    --fc-paper: #f4e7b8;
+    --fc-ink: #2f2f2b;
+    --fc-binding: #111111;
+    --fc-paper-line: rgba(143, 175, 155, 0.42);
+    --fc-margin-rule: #c84d3a;
+    --fc-pencil: #e0a72e;
+    --fc-success: #3c7a43;
+    --fc-error: #b93d34;
+    position: relative;
+    width: min(1320px, calc(100vw - 4.5rem));
+    max-width: 1320px;
+    height: min(840px, calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem));
+    min-height: 620px;
+    background-color: var(--fc-paper);
+    border: 2px solid var(--fc-ink);
+    border-radius: 10px;
+    color: var(--fc-ink);
+    box-shadow:
+        rgba(255, 255, 255, 0.35) 0 2px 0 inset,
+        #4e5260 18px 20px 0;
+    overflow: clip;
+    isolation: isolate;
+}
+
+.fc-container::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 86px;
+    bottom: 86px;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        url("../assets/transparent_paper22.webp"),
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 37px,
+            var(--fc-paper-line) 38px,
+            transparent 39px
+    );
+    background-repeat: repeat, repeat;
+    background-size: 1380px 2000px, auto;
+    background-position: 50% 18%, 0 0;
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+}
+
+.fc-container::after {
+    content: "";
+    position: absolute;
+    left: 86px;
+    top: 86px;
+    bottom: 0;
+    z-index: 0;
+    width: 10px;
+    border-left: 2px solid color-mix(in srgb, var(--fc-margin-rule) 65%, transparent);
+    border-right: 2px solid color-mix(in srgb, var(--fc-margin-rule) 38%, transparent);
+    pointer-events: none;
+}
+
+.fc-header,
+.fc-progress-wrap,
+.fc-body,
+.fc-footer {
+    position: relative;
+    z-index: 1;
+}
+
+.fc-header {
+    height: 86px;
+    padding: 0 36px 0 192px;
+    flex-shrink: 0;
+    background: var(--fc-binding);
+    border-bottom: 4px solid var(--fc-ink);
+}
+
+.fc-header::before {
+    content: "";
+    position: absolute;
+    left: 36px;
+    width: 130px;
+    height: 34px;
+    background: repeating-linear-gradient(
+        to bottom,
+        #9b9064 0,
+        #9b9064 2px,
+        transparent 2px,
+        transparent 7px
+    );
+}
+
+.fc-title {
+    color: var(--fc-paper);
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.fc-close {
+    color: var(--fc-paper);
+    font-size: 34px;
+    font-weight: 700;
+    padding: 0 0.3rem;
+}
+
+.fc-close:hover {
+    color: var(--fc-paper);
+    background: rgba(244, 231, 184, 0.12);
+}
+
+.fc-progress-wrap {
+    padding: 18px 38px 0 118px;
+    flex-shrink: 0;
+}
+
+.fc-progress-info {
+    position: relative;
+    display: block;
+    margin-bottom: 12px;
+    color: #4a493f;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
+}
+
+#fc-progress-pct {
+    position: absolute;
+    top: -78px;
+    right: 0;
+    color: #d8cc95;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+}
+
+.fc-progress-bar {
+    width: min(100%, 887px);
+    height: 13px;
+    background: #e8d9a5;
+    border: 2px solid var(--fc-ink);
+    border-radius: 999px;
+}
+
+.fc-progress-fill {
+    background: var(--fc-binding);
+    border-radius: 999px;
+}
+
+.fc-score-row {
+    position: absolute;
+    top: 18px;
+    right: 70px;
+    margin: 0;
+    gap: 18px;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 800;
+}
+
+.fc-score-correct {
+    color: var(--fc-success);
+}
+
+.fc-score-wrong {
+    color: var(--fc-error);
+}
+
+.fc-score-left {
+    color: #4a493f;
+    order: -1;
+}
+
+.fc-body {
+    padding: 24px 38px 100px 118px;
+    gap: 16px;
+    overflow-y: auto;
+}
+
+.fc-question-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-top: 8px;
+}
+
+.fc-question-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    background: var(--fc-binding);
+    border: 2px solid var(--fc-ink);
+    color: var(--fc-paper);
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 900;
+    transform: rotate(-2deg);
+}
+
+.fc-question-text {
+    max-width: 980px;
+    color: var(--fc-ink);
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 800;
+}
+
+.fc-question-image img {
+    border-radius: 4px;
+    border: 2px solid color-mix(in srgb, var(--fc-ink) 35%, transparent);
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.fc-options {
+    gap: 8px;
+}
+
+.fc-option {
+    min-height: 52px;
+    align-items: center;
+    gap: 20px;
+    padding: 0 22px;
+    border: 2px solid color-mix(in srgb, var(--fc-ink) 28%, transparent);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #4b4a40;
+    font-size: 23px;
+    line-height: 30px;
+    font-weight: 500;
+    box-shadow: none;
+}
+
+.fc-option:hover:not(:disabled) {
+    border-color: var(--fc-pencil);
+    background: rgba(255, 246, 211, 0.72);
+}
+
+.fc-option.selected,
+.fc-option.wrong {
+    border: 3px solid var(--fc-pencil);
+    background: rgba(255, 246, 211, 0.72);
+    color: var(--fc-ink);
+    box-shadow: rgba(47, 47, 43, 0.14) 5px 5px 0;
+}
+
+.fc-option.correct {
+    border: 3px solid var(--fc-ink);
+    background: rgba(244, 231, 184, 0.3);
+    color: var(--fc-success);
+    box-shadow: rgba(47, 47, 43, 0.16) 5px 5px 0;
+}
+
+.fc-option.partial-correct {
+    border: 3px solid var(--fc-ink);
+    background: color-mix(in srgb, var(--warning) 16%, transparent);
+    color: var(--fc-ink);
+    box-shadow: rgba(47, 47, 43, 0.16) 5px 5px 0;
+}
+
+.fc-option-letter {
+    width: 32px;
+    min-width: 32px;
+    color: inherit;
+    opacity: 0.86;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 900;
+}
+
+.fc-submit-text {
+    min-height: 52px;
+    padding: 0 28px;
+    background: var(--fc-binding);
+    color: var(--fc-paper);
+    border: 2px solid var(--fc-binding);
+    border-radius: 4px;
+    box-shadow: rgba(47, 47, 43, 0.18) 5px 5px 0;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 800;
+}
+
+.fc-submit-text:hover {
+    background: #000;
+}
+
+.fc-text-input {
+    min-height: 52px;
+    border: 3px solid var(--fc-ink);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.28);
+    color: var(--fc-ink);
+    font-size: 20px;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.fc-text-input:focus {
+    border-color: var(--fc-pencil);
+    box-shadow: rgba(47, 47, 43, 0.14) 5px 5px 0;
+}
+
+.fc-feedback {
+    padding: 14px 22px 12px;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    box-shadow: rgba(47, 47, 43, 0.12) 5px 5px 0;
+}
+
+.fc-feedback.correct {
+    background: rgba(255, 255, 255, 0.26);
+    border: 2px solid color-mix(in srgb, var(--fc-success) 48%, transparent);
+    border-left: 10px solid var(--fc-success);
+    color: var(--fc-success);
+}
+
+.fc-feedback.wrong {
+    background: rgba(255, 255, 255, 0.26);
+    border: 2px solid color-mix(in srgb, var(--fc-error) 48%, transparent);
+    border-left: 10px solid var(--fc-error);
+    color: var(--fc-error);
+}
+
+.fc-correct-answer,
+.fc-explanation,
+.fc-feedback-partial {
+    color: var(--fc-ink);
+}
+
+.fc-explanation {
+    border-top-color: rgba(47, 47, 43, 0.16);
+    opacity: 1;
+}
+
+.fc-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 86px;
+    padding: 0 36px 0 118px;
+    background: rgba(224, 211, 164, 0.92);
+    border-top: 3px solid var(--fc-ink);
+}
+
+.fc-btn {
+    min-height: 50px;
+    border-radius: 4px;
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 800;
+}
+
+.fc-btn-reset {
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(47, 47, 43, 0.34);
+    color: #605d50;
+    padding-inline: 24px;
+}
+
+.fc-btn-reset:hover {
+    color: var(--fc-ink);
+    border-color: rgba(47, 47, 43, 0.5);
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.fc-btn-end {
+    background: #686863;
+    color: #fff;
+    padding-inline: 28px;
+}
+
+.fc-btn-next {
+    background: var(--fc-binding);
+    color: var(--fc-paper);
+    padding-inline: 30px;
+}
+
+.fc-hint,
+.fc-text-hint {
+    color: #67614c;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.fc-final {
+    color: var(--fc-ink);
+}
+
+.fc-final-score {
+    color: var(--fc-ink);
+}
+
+@media (max-width: 900px) {
+    #flashcard-view.active {
+        align-items: stretch;
+    }
+
+    .fc-container {
+        width: calc(100vw - 1.5rem);
+        height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 1rem);
+        min-height: 0;
+        border-radius: 8px;
+        box-shadow:
+            rgba(255, 255, 255, 0.35) 0 2px 0 inset,
+            #4e5260 8px 10px 0;
+    }
+
+    .fc-header {
+        height: 72px;
+        padding: 0 18px 0 92px;
+    }
+
+    .fc-header::before {
+        left: 18px;
+        width: 52px;
+    }
+
+    .fc-container::before {
+        top: 72px;
+        bottom: 132px;
+    }
+
+    .fc-container::after {
+        left: 24px;
+        top: 72px;
+    }
+
+    .fc-progress-wrap,
+    .fc-body {
+        padding-left: 42px;
+        padding-right: 18px;
+    }
+
+    .fc-body {
+        padding-bottom: 18px;
+    }
+
+    #fc-progress-pct {
+        top: -64px;
+        right: 0;
+    }
+
+    .fc-score-row {
+        position: static;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+        gap: 0.75rem;
+    }
+
+    .fc-question-text {
+        font-size: 22px;
+        line-height: 30px;
+    }
+
+    .fc-option {
+        font-size: 18px;
+        line-height: 25px;
+        min-height: 48px;
+    }
+
+    .fc-footer {
+        position: relative;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        height: auto;
+        min-height: 132px;
+        padding: 12px 18px 12px 42px;
+    }
+
+    .fc-btn,
+    .fc-submit-text {
+        font-size: 18px;
+    }
+}
+
 /* Animation for sections */
 @keyframes fadeIn {
     from {
