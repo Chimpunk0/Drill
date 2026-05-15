@@ -70,15 +70,29 @@ const MARKER_VARIANTS = [
     },
 ];
 
+const SHAPE_VARIANTS = [
+    { top: [0.2, -1.8, 0.5], bottom: [-0.4, 1.4, -0.8], left: 0.4, right: -0.5, highlight: [0.5] },
+    { top: [-1.2, 0.8, -0.4], bottom: [1.1, -1.5, 0.3], left: -0.6, right: 0.2, highlight: [-1.2] },
+    { top: [0.9, -0.6, 1.2], bottom: [-1.4, 0.4, 1.0], left: 0.9, right: -0.8, highlight: [1.1] },
+    { top: [-0.5, -1.3, 0.9], bottom: [0.6, 1.2, -0.7], left: -0.2, right: 0.7, highlight: [-0.4] },
+    { top: [1.0, 0.1, -1.1], bottom: [-0.8, 1.5, 0.1], left: 0.5, right: 0.5, highlight: [-1.8, 2.0] },
+    { top: [-1.5, 1.0, -0.1], bottom: [1.2, -0.9, 1.4], left: -0.8, right: -0.1, highlight: [0.9] },
+    { top: [0.4, -0.9, -1.6], bottom: [0.2, 1.0, -1.1], left: 1.0, right: -0.4, highlight: [-0.8] },
+    { top: [-0.9, 0.5, 1.3], bottom: [-1.2, 0.7, 1.1], left: -0.4, right: 0.9, highlight: [1.7] },
+    { top: [1.4, -0.4, 0.2], bottom: [0.8, -1.4, 0.5], left: 0.2, right: -1.0, highlight: [2.2] },
+    { top: [-0.3, 1.3, -1.0], bottom: [-0.5, 1.6, -1.2], left: 0.8, right: 0.3, highlight: [-1.0, 1.6] },
+];
+
 function markerSvgTemplate(id) {
     return `
-        <svg class="marker-button__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <svg class="marker-button__svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <defs>
                 <filter id="marker-wobble-${id}" x="-8%" y="-18%" width="116%" height="136%">
                     <feTurbulence type="fractalNoise" baseFrequency="0.035 0.11" numOctaves="2" seed="${id}" result="noise" />
                     <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.25" xChannelSelector="R" yChannelSelector="G" />
                 </filter>
             </defs>
+            <path class="marker-button__fill" />
             <g class="marker-button__highlight-group"></g>
             <path class="marker-button__outline" filter="url(#marker-wobble-${id})" pathLength="1" />
             <g class="marker-button__pressure-group"></g>
@@ -86,17 +100,67 @@ function markerSvgTemplate(id) {
     `;
 }
 
+function buildButtonShape(button, variant) {
+    const box = button.getBoundingClientRect();
+    const width = Math.max(Math.round(box.width || button.offsetWidth || 120), 44);
+    const height = Math.max(Math.round(box.height || button.offsetHeight || 44), 34);
+    const pad = Math.max(4, Math.min(8, height * 0.13));
+    const radius = Math.min((height - pad * 2) / 2, width * 0.24);
+    const left = pad + variant.left;
+    const right = width - pad + variant.right;
+    const top = pad;
+    const bottom = height - pad;
+    const mid = height / 2;
+    const topA = top + variant.top[0];
+    const topB = top + variant.top[1];
+    const topC = top + variant.top[2];
+    const bottomA = bottom + variant.bottom[0];
+    const bottomB = bottom + variant.bottom[1];
+    const bottomC = bottom + variant.bottom[2];
+    const leftMid = left + variant.left;
+    const rightMid = right + variant.right;
+
+    const outline = [
+        `M ${left + radius},${topA}`,
+        `C ${width * 0.34},${topB} ${width * 0.66},${topC} ${right - radius},${topA}`,
+        `C ${right - radius * 0.24},${topA} ${rightMid},${top + radius * 0.32} ${rightMid},${mid}`,
+        `C ${rightMid},${bottom - radius * 0.32} ${right - radius * 0.24},${bottomA} ${right - radius},${bottomA}`,
+        `C ${width * 0.68},${bottomB} ${width * 0.34},${bottomC} ${left + radius},${bottomA}`,
+        `C ${left + radius * 0.22},${bottomA} ${leftMid},${bottom - radius * 0.3} ${leftMid},${mid}`,
+        `C ${leftMid},${top + radius * 0.3} ${left + radius * 0.22},${topA} ${left + radius},${topA}`,
+        "Z",
+    ].join(" ");
+
+    const pressure = [
+        `M ${left + radius * 0.35},${top + radius * 0.42} C ${width * 0.24},${top - 1.2} ${width * 0.47},${top - 0.7} ${width * 0.62},${top + 0.4}`,
+        `M ${right - radius * 0.12},${top + radius * 0.55} C ${right + 0.6},${mid - radius * 0.45} ${right - 0.4},${mid + radius * 0.35} ${right - radius * 0.16},${bottom - radius * 0.35}`,
+    ];
+
+    const highlight = variant.highlight.map((offset, index) => {
+        const y = mid + offset;
+        const wobble = index % 2 === 0 ? -1 : 1;
+        return `M ${left + radius * 0.6},${y} C ${width * 0.25},${y - 4 * wobble} ${width * 0.38},${y + 5 * wobble} ${width * 0.52},${y} C ${width * 0.67},${y - 5 * wobble} ${width * 0.82},${y + 3 * wobble} ${right - radius * 0.5},${y - 1 * wobble}`;
+    });
+
+    return { width, height, outline, pressure, highlight };
+}
+
 function setVariant(button, variant) {
+    const svg = button.querySelector(".marker-button__svg");
+    const fill = button.querySelector(".marker-button__fill");
     const outline = button.querySelector(".marker-button__outline");
     const highlightGroup = button.querySelector(".marker-button__highlight-group");
     const pressureGroup = button.querySelector(".marker-button__pressure-group");
-    if (!outline || !highlightGroup || !pressureGroup) return;
+    if (!svg || !fill || !outline || !highlightGroup || !pressureGroup) return;
+    const shape = buildButtonShape(button, SHAPE_VARIANTS[MARKER_VARIANTS.indexOf(variant)] || SHAPE_VARIANTS[0]);
 
-    outline.setAttribute("d", variant.outline);
-    highlightGroup.innerHTML = variant.highlight
+    svg.setAttribute("viewBox", `0 0 ${shape.width} ${shape.height}`);
+    fill.setAttribute("d", shape.outline);
+    outline.setAttribute("d", shape.outline);
+    highlightGroup.innerHTML = shape.highlight
         .map((path) => `<path class="marker-button__highlight" d="${path}" pathLength="1" />`)
         .join("");
-    pressureGroup.innerHTML = variant.pressure
+    pressureGroup.innerHTML = shape.pressure
         .map((path) => `<path class="marker-button__pressure" d="${path}" pathLength="1" />`)
         .join("");
 }

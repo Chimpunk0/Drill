@@ -2017,16 +2017,19 @@ h1 {
     isolation: isolate;
     overflow: visible;
     border-color: transparent;
-    background: var(--marker-paper);
-    color: var(--marker-ink);
+    background: transparent;
+    color: var(--marker-text, var(--marker-ink));
     box-shadow: none;
     letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 [data-theme="dark"] .marker-button {
     --marker-ink: #050505;
     --marker-paper: rgba(248, 241, 218, 0.94);
-    color: var(--marker-ink);
+    color: var(--marker-text, var(--marker-ink));
 }
 
 .marker-button.btn-primary,
@@ -2068,35 +2071,46 @@ h1 {
     align-items: center;
     justify-content: center;
     gap: inherit;
-    width: 100%;
     min-width: 0;
+    text-align: inherit;
 }
 
 .marker-button__svg {
     position: absolute;
-    inset: -8px -10px;
+    inset: -3px -4px;
     z-index: 1;
     overflow: visible;
     pointer-events: none;
+}
+
+.marker-button__fill,
+.marker-button__outline,
+.marker-button__pressure,
+.marker-button__highlight {
+    vector-effect: non-scaling-stroke;
+}
+
+.marker-button__fill {
+    fill: var(--marker-paper);
+    stroke: none;
 }
 
 .marker-button__outline,
 .marker-button__pressure,
 .marker-button__highlight {
     fill: none;
-    vector-effect: non-scaling-stroke;
 }
 
 .marker-button__outline {
     stroke: var(--marker-ink);
-    stroke-width: 4.8;
+    stroke-width: 4.2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
 .marker-button__pressure {
     stroke: var(--marker-ink);
-    stroke-width: 7.5;
+    stroke-width: 6.4;
     stroke-linecap: round;
     stroke-linejoin: round;
     opacity: 0.2;
@@ -2123,8 +2137,8 @@ h1 {
 
 .marker-button:hover:not(:disabled):not([aria-disabled="true"]),
 .marker-button:focus-visible {
-    background: var(--marker-paper);
-    color: var(--marker-ink);
+    background: transparent;
+    color: var(--marker-text, var(--marker-ink));
 }
 
 .marker-button:hover:not(:disabled):not([aria-disabled="true"]) .marker-button__highlight,
@@ -2928,6 +2942,39 @@ h1 {
     border-color: var(--accent-color);
     color: var(--accent-contrast);
     font-weight: 600;
+}
+
+/* Marker buttons must win over older rectangular button backgrounds. */
+button.marker-button,
+button.marker-button:hover,
+button.marker-button:focus-visible,
+button.marker-button:active,
+button.marker-button:disabled {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none;
+}
+
+button.marker-button {
+    color: var(--marker-text, var(--marker-ink)) !important;
+}
+
+button.marker-button:active {
+    transform: translateY(1px);
+}
+
+button.marker-button.quiz-set-btn.active {
+    --marker-paper: var(--accent-color);
+    --marker-ink: #000000;
+    --marker-text: var(--accent-contrast);
+    --marker-highlight: rgba(255, 255, 255, 0.22);
+}
+
+button.marker-button.fc-btn-next:disabled {
+    --marker-paper: rgba(248, 241, 218, 0.46);
+    --marker-ink: rgba(17, 17, 17, 0.52);
+    --marker-text: rgba(17, 17, 17, 0.42);
+    opacity: 1;
 }
 
 /* Theme Toggle */
