@@ -1438,8 +1438,9 @@ h1 {
     background-repeat: repeat;
     background-size: 1380px 2000px;
     background-position: 50% 18%;
-    opacity: 0.32;
+    opacity: 0.46;
     mix-blend-mode: multiply;
+    filter: contrast(1.12);
 }
 
 .fc-container::after {
@@ -2135,6 +2136,22 @@ h1 {
     opacity: 0;
 }
 
+.marker-button__highlight--thin {
+    stroke-width: 18;
+}
+
+.marker-button__highlight--fat {
+    stroke-width: 32;
+}
+
+.marker-button__highlight--wide {
+    stroke-width: 38;
+}
+
+.marker-button__highlight--short {
+    stroke-width: 24;
+}
+
 .marker-button:hover:not(:disabled):not([aria-disabled="true"]),
 .marker-button:focus-visible {
     background: transparent;
@@ -2154,6 +2171,18 @@ h1 {
 .marker-button.marker-button--draw .marker-button__highlight:nth-child(2) {
     animation-duration: 0.58s;
     animation-delay: 0.06s;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight--delay-1 {
+    animation-delay: 0.2s;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight--delay-2 {
+    animation-delay: 0.3s;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight--delay-3 {
+    animation-delay: 0.4s;
 }
 
 .marker-button.marker-button--draw .marker-button__outline {
