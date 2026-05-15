@@ -1,0 +1,207 @@
+/* Section filter and quiz set selector controls. */
+
+/* Filter Section Styles */
+.filter-section {
+    border-bottom: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+}
+
+.filter-header {
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    transition: background 0.2s;
+}
+
+[data-theme="dark"] .filter-header,
+[data-theme="dark"] .quiz-set-selector-header,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .sidebar-header h2,
+[data-theme="dark"] .right-sidebar-header h2,
+[data-theme="dark"] .shortcut-settings-header h2,
+[data-theme="dark"] .tree-toggle.active,
+[data-theme="dark"] .tree-question a.active {
+    color: var(--text-primary);
+}
+
+.filter-header:hover {
+    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+.filter-icon {
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+    display: inline-block;
+}
+
+.filter-section.collapsed .filter-icon {
+    transform: rotate(-90deg);
+}
+
+.filter-content {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    overflow: hidden;
+    transition:
+        max-height 0.3s ease,
+        padding 0.3s ease;
+    max-height: none;
+}
+
+.filter-section.collapsed .filter-content {
+    max-height: 0;
+    padding: 0 1.5rem;
+    border-top: none;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.filter-actions button {
+    flex: 1;
+    padding: 0.4rem;
+    background: var(--border-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.filter-actions button:hover {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--accent-contrast);
+}
+
+.filter-list {
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 1rem;
+    padding-right: 0;
+}
+
+.filter-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.filter-item input[type="checkbox"] {
+    accent-color: var(--accent-color);
+    width: 1rem;
+    height: 1rem;
+    cursor: pointer;
+}
+
+.filter-item label {
+    cursor: pointer;
+    flex: 1;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.filter-item:hover label {
+    color: var(--text-primary);
+}
+
+.apply-filter-btn {
+    width: 100%;
+    padding: 0.6rem;
+    background: var(--accent-color);
+    color: var(--accent-contrast);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.apply-filter-btn:hover {
+    background: var(--accent-hover);
+}
+
+/* ─── Quiz Set Selector ─────────────────────────────────────────── */
+.quiz-set-selector {
+    border-bottom: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--accent-color) 5%, transparent);
+}
+
+.quiz-set-selector.collapsed .quiz-set-list {
+    max-height: 0;
+    padding: 0 1.5rem;
+    border-top: none;
+}
+
+.quiz-set-selector.collapsed #quiz-set-icon {
+    transform: rotate(-90deg);
+}
+
+.quiz-set-selector-header {
+    padding: 1rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    transition: background 0.2s;
+}
+
+.quiz-set-selector-header:hover {
+    background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+}
+
+.quiz-set-list {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    max-height: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.quiz-set-btn {
+    padding: 0.75rem 1rem;
+    background: var(--secondary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: left;
+    transition: all 0.2s;
+    width: 100%;
+}
+
+.quiz-set-btn:hover {
+    background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+    border-color: var(--accent-color);
+}
+
+.quiz-set-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--accent-contrast);
+    font-weight: 600;
+}
+
+.filter-list::-webkit-scrollbar {
+    width: 6px;
+}

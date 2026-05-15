@@ -1,0 +1,301 @@
+/* Reusable hand-drawn SVG marker button system. */
+
+/* Reusable hand-drawn marker buttons.
+   The SVG is injected by src/ui/markerButtons.js so the shapes can randomize
+   on hover while the control remains a real, accessible button. */
+.marker-button {
+    --marker-ink: #111111;
+    --marker-paper: rgba(255, 253, 244, 0.96);
+    --marker-highlight: rgba(72, 238, 48, 0.66);
+    --marker-focus: rgba(72, 238, 48, 0.34);
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    color: var(--marker-text, var(--marker-ink));
+    box-shadow: none;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+[data-theme="dark"] .marker-button {
+    --marker-ink: #050505;
+    --marker-paper: rgba(248, 241, 218, 0.94);
+    color: var(--marker-text, var(--marker-ink));
+}
+
+.marker-button.btn-primary,
+.marker-button.fc-btn-next,
+.marker-button.apply-filter-btn {
+    --marker-highlight: rgba(52, 232, 39, 0.72);
+    --marker-focus: rgba(52, 232, 39, 0.34);
+}
+
+.marker-button.btn-secondary,
+.marker-button.fc-btn-end,
+.marker-button.fc-btn-reset,
+.marker-button.shortcut-settings-btn,
+.marker-button.quiz-set-btn {
+    --marker-highlight: rgba(247, 236, 58, 0.72);
+    --marker-focus: rgba(247, 236, 58, 0.36);
+}
+
+.marker-button.fc-btn-end,
+.marker-button.fc-btn-reset {
+    --marker-highlight: rgba(255, 45, 214, 0.62);
+    --marker-focus: rgba(255, 45, 214, 0.28);
+}
+
+.marker-button.action-btn-shuffle {
+    --marker-highlight: rgba(141, 121, 255, 0.52);
+    --marker-focus: rgba(141, 121, 255, 0.28);
+}
+
+.marker-button.action-btn-practice,
+.marker-button.action-btn-review {
+    --marker-highlight: rgba(255, 182, 52, 0.58);
+    --marker-focus: rgba(255, 182, 52, 0.28);
+}
+
+.marker-button.action-btn-clear-wrong {
+    --marker-highlight: rgba(255, 111, 97, 0.52);
+    --marker-focus: rgba(255, 111, 97, 0.28);
+}
+
+.marker-button__content {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    min-width: 0;
+    text-align: inherit;
+}
+
+.marker-button__svg {
+    position: absolute;
+    inset: -3px -4px;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.marker-button__fill,
+.marker-button__outline,
+.marker-button__pressure,
+.marker-button__highlight {
+    vector-effect: non-scaling-stroke;
+}
+
+.marker-button__fill {
+    fill: var(--marker-paper);
+    stroke: none;
+}
+
+.marker-button__outline,
+.marker-button__pressure,
+.marker-button__highlight {
+    fill: none;
+}
+
+.marker-button__outline {
+    stroke: var(--marker-ink);
+    stroke-width: 4.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.marker-button__pressure {
+    stroke: var(--marker-ink);
+    stroke-width: 6.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.2;
+}
+
+.marker-button__highlight {
+    stroke: var(--marker-highlight);
+    stroke-width: 26;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: blur(0.45px);
+    transition:
+        opacity 0.18s ease,
+        stroke-dashoffset 0.24s ease;
+}
+
+.marker-button__highlight:nth-child(2) {
+    stroke-width: 22;
+    opacity: 0;
+}
+
+.marker-button__highlight--thin {
+    stroke-width: 18;
+}
+
+.marker-button__highlight--fat {
+    stroke-width: 32;
+}
+
+.marker-button__highlight--wide {
+    stroke-width: 38;
+}
+
+.marker-button__highlight--short {
+    stroke-width: 24;
+}
+
+.marker-button:hover:not(:disabled):not([aria-disabled="true"]),
+.marker-button:focus-visible {
+    background: transparent;
+    color: var(--marker-text, var(--marker-ink));
+}
+
+.marker-button:hover:not(:disabled):not([aria-disabled="true"]) .marker-button__highlight,
+.marker-button:focus-visible .marker-button__highlight {
+    opacity: 0.62;
+    stroke-dashoffset: 0;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight {
+    animation: marker-highlight-draw 0.48s cubic-bezier(0.16, 0.86, 0.2, 1) both;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight:nth-child(2) {
+    animation-duration: 0.58s;
+    animation-delay: 0.06s;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight--delay-1 {
+    animation-delay: 0.2s;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight--delay-2 {
+    animation-delay: 0.3s;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight--delay-3 {
+    animation-delay: 0.4s;
+}
+
+.marker-button.marker-button--draw .marker-button__outline {
+    animation: marker-outline-jitter 0.42s steps(2, end);
+}
+
+.marker-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 5px var(--marker-focus);
+}
+
+.marker-button:disabled,
+.marker-button[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.58;
+}
+
+.marker-button:disabled .marker-button__highlight,
+.marker-button[aria-disabled="true"] .marker-button__highlight {
+    opacity: 0;
+    stroke-dashoffset: 1;
+}
+
+@keyframes marker-highlight-draw {
+    0% {
+        opacity: 0;
+        stroke-dashoffset: 1;
+        transform: translateX(-2px) rotate(-0.25deg);
+    }
+    45% {
+        opacity: 0.72;
+    }
+    100% {
+        opacity: 0.62;
+        stroke-dashoffset: 0;
+        transform: translateX(0) rotate(0deg);
+    }
+}
+
+@keyframes marker-outline-jitter {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    35% {
+        transform: translate(0.7px, -0.35px) rotate(-0.2deg);
+    }
+    70% {
+        transform: translate(-0.45px, 0.4px) rotate(0.16deg);
+    }
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marker-button.marker-button--draw .marker-button__highlight,
+    .marker-button.marker-button--draw .marker-button__outline {
+        animation: none;
+    }
+
+    .marker-button__highlight {
+        transition: none;
+    }
+}
+
+/* Marker buttons must win over older rectangular button backgrounds. */
+button.marker-button,
+button.marker-button:hover,
+button.marker-button:focus-visible,
+button.marker-button:active,
+button.marker-button:disabled {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none;
+}
+
+button.marker-button {
+    color: var(--marker-text, var(--marker-ink)) !important;
+}
+
+button.marker-button:active {
+    filter: brightness(0.96);
+}
+
+button.marker-button.quiz-set-btn.active {
+    --marker-paper: var(--accent-color);
+    --marker-ink: #000000;
+    --marker-text: var(--accent-contrast);
+    --marker-highlight: rgba(255, 255, 255, 0.22);
+}
+
+button.marker-button.fc-btn-next:disabled {
+    --marker-paper: rgba(248, 241, 218, 0.46);
+    --marker-ink: rgba(17, 17, 17, 0.52);
+    --marker-text: rgba(17, 17, 17, 0.42);
+    opacity: 1;
+}
+
+[data-theme="dark"] .fc-container button.marker-button {
+    --marker-paper: #42464f;
+    --marker-ink: #d8d3c5;
+    --marker-text: #e2ded3;
+    --marker-focus: rgba(216, 208, 170, 0.28);
+}
+
+[data-theme="dark"] .fc-container button.marker-button:hover,
+[data-theme="dark"] .fc-container button.marker-button:focus-visible {
+    --marker-paper: #4b505a;
+}
+
+[data-theme="dark"] .fc-container button.marker-button.fc-btn-next:disabled {
+    --marker-paper: #333740;
+    --marker-ink: rgba(246, 243, 234, 0.45);
+    --marker-text: rgba(246, 243, 234, 0.48);
+    opacity: 1;
+}
