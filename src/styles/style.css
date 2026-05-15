@@ -1399,14 +1399,16 @@ h1 {
 }
 
 .fc-container {
-    --fc-paper: #f4e7b8;
+    --fc-paper: #efe7c9;
     --fc-ink: #2f2f2b;
     --fc-binding: #111111;
-    --fc-paper-line: rgba(143, 175, 155, 0.42);
     --fc-margin-rule: #c84d3a;
     --fc-pencil: #e0a72e;
     --fc-success: #3c7a43;
     --fc-error: #b93d34;
+    --fc-marker-yellow: #fbff2b;
+    --fc-marker-red: #ff6f61;
+    --fc-marker-green: #91d982;
     position: relative;
     width: min(1320px, calc(100vw - 4.5rem));
     max-width: 1320px;
@@ -1432,19 +1434,11 @@ h1 {
     bottom: 86px;
     z-index: 0;
     pointer-events: none;
-    background-image:
-        url("../assets/transparent_paper22.webp"),
-        repeating-linear-gradient(
-            to bottom,
-            transparent 0,
-            transparent 37px,
-            var(--fc-paper-line) 38px,
-            transparent 39px
-    );
-    background-repeat: repeat, repeat;
-    background-size: 1380px 2000px, auto;
-    background-position: 50% 18%, 0 0;
-    opacity: 0.4;
+    background-image: url("../assets/transparent_paper22.webp");
+    background-repeat: repeat;
+    background-size: 1380px 2000px;
+    background-position: 50% 18%;
+    opacity: 0.32;
     mix-blend-mode: multiply;
 }
 
@@ -1531,24 +1525,35 @@ h1 {
 #fc-progress-pct {
     position: absolute;
     top: -78px;
-    right: 0;
+    right: 54px;
+    min-width: 64px;
     color: #d8cc95;
     font-size: 24px;
     line-height: 30px;
     font-weight: 700;
+    text-align: right;
 }
 
 .fc-progress-bar {
+    position: relative;
     width: min(100%, 887px);
-    height: 13px;
+    height: 15px;
     background: #e8d9a5;
     border: 2px solid var(--fc-ink);
     border-radius: 999px;
+    overflow: hidden;
+    transform: rotate(-0.12deg);
 }
 
 .fc-progress-fill {
+    position: relative;
     background: var(--fc-binding);
-    border-radius: 999px;
+    border-radius: 999px 80% 72% 999px;
+    clip-path: polygon(0 15%, 7% 4%, 19% 13%, 31% 6%, 44% 15%, 58% 5%, 73% 11%, 88% 4%, 100% 14%, 100% 84%, 87% 96%, 72% 88%, 55% 98%, 39% 86%, 22% 96%, 8% 88%, 0 96%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 0 1px rgba(17, 17, 17, 0.2);
+    transform: rotate(0.22deg) translateY(-1px);
 }
 
 .fc-score-row {
@@ -1623,6 +1628,9 @@ h1 {
 }
 
 .fc-option {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     min-height: 52px;
     align-items: center;
     gap: 20px;
@@ -1637,31 +1645,66 @@ h1 {
     box-shadow: none;
 }
 
+.fc-option::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 14px;
+    right: 14px;
+    top: 50%;
+    height: 58%;
+    background: var(--fc-marker-color, transparent);
+    opacity: 0;
+    transform: translateY(-45%) rotate(-0.35deg) scaleX(0);
+    transform-origin: left center;
+    clip-path: polygon(0 20%, 7% 12%, 15% 25%, 26% 10%, 39% 22%, 54% 13%, 69% 24%, 83% 11%, 100% 20%, 98% 82%, 86% 73%, 74% 90%, 59% 76%, 45% 88%, 31% 73%, 17% 85%, 3% 75%);
+}
+
+.fc-option > span {
+    position: relative;
+    z-index: 1;
+}
+
 .fc-option:hover:not(:disabled) {
     border-color: var(--fc-pencil);
     background: rgba(255, 246, 211, 0.72);
 }
 
-.fc-option.selected,
-.fc-option.wrong {
+.fc-option.selected {
     border: 3px solid var(--fc-pencil);
-    background: rgba(255, 246, 211, 0.72);
+    background: rgba(255, 246, 211, 0.36);
     color: var(--fc-ink);
     box-shadow: rgba(47, 47, 43, 0.14) 5px 5px 0;
 }
 
 .fc-option.correct {
     border: 3px solid var(--fc-ink);
-    background: rgba(244, 231, 184, 0.3);
+    background: rgba(255, 255, 255, 0.16);
     color: var(--fc-success);
     box-shadow: rgba(47, 47, 43, 0.16) 5px 5px 0;
+    --fc-marker-color: var(--fc-marker-green);
+}
+
+.fc-option.wrong {
+    border: 3px solid var(--fc-error);
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--fc-error);
+    box-shadow: rgba(185, 61, 52, 0.22) 5px 5px 0;
+    --fc-marker-color: var(--fc-marker-red);
 }
 
 .fc-option.partial-correct {
-    border: 3px solid var(--fc-ink);
-    background: color-mix(in srgb, var(--warning) 16%, transparent);
+    border: 3px solid #8c8428;
+    background: rgba(255, 255, 255, 0.16);
     color: var(--fc-ink);
-    box-shadow: rgba(47, 47, 43, 0.16) 5px 5px 0;
+    box-shadow: rgba(140, 132, 40, 0.2) 5px 5px 0;
+    --fc-marker-color: var(--fc-marker-yellow);
+}
+
+.fc-option.correct::before,
+.fc-option.wrong::before,
+.fc-option.partial-correct::before {
+    animation: fc-marker-swipe 0.22s cubic-bezier(0.18, 0.9, 0.28, 1) 0.03s forwards;
 }
 
 .fc-option-letter {
@@ -1675,20 +1718,34 @@ h1 {
 }
 
 .fc-submit-text {
+    position: relative;
+    isolation: isolate;
+    outline: none;
+    overflow: visible;
     min-height: 52px;
-    padding: 0 28px;
-    background: var(--fc-binding);
-    color: var(--fc-paper);
-    border: 2px solid var(--fc-binding);
-    border-radius: 4px;
-    box-shadow: rgba(47, 47, 43, 0.18) 5px 5px 0;
+    padding: 1em 3em;
+    background-color: #EADDCA;
+    color: #DAA06D;
+    border: 2px dashed #DAA06D;
+    border-radius: 15px;
+    box-shadow: 0 0 0 4px #EADDCA, 2px 2px 4px 2px rgba(0, 0, 0, 0.5);
     font-size: 20px;
     line-height: 24px;
     font-weight: 800;
+    letter-spacing: 0;
+    transition:
+        transform 0.1s ease-in-out,
+        box-shadow 0.1s ease-in-out,
+        color 0.4s;
+}
+
+.fc-submit-text::before,
+.fc-submit-text::after {
+    display: none;
 }
 
 .fc-submit-text:hover {
-    background: #000;
+    color: #b87943;
 }
 
 .fc-text-input {
@@ -1752,36 +1809,86 @@ h1 {
 }
 
 .fc-btn {
+    position: relative;
+    isolation: isolate;
+    outline: none;
+    overflow: visible;
     min-height: 50px;
-    border-radius: 4px;
+    padding: 1em 3em;
+    border: 2px dashed #DAA06D;
+    border-radius: 15px;
+    background-color: #EADDCA;
+    color: #DAA06D;
+    box-shadow: 0 0 0 4px #EADDCA, 2px 2px 4px 2px rgba(0, 0, 0, 0.5);
     font-size: 20px;
     line-height: 24px;
     font-weight: 800;
+    letter-spacing: 0;
+    transition:
+        transform 0.1s ease-in-out,
+        box-shadow 0.1s ease-in-out,
+        color 0.4s,
+        opacity 0.18s ease;
+}
+
+.fc-btn::before,
+.fc-btn::after,
+.fc-submit-text::before,
+.fc-submit-text::after {
+    display: none;
 }
 
 .fc-btn-reset {
-    background: rgba(255, 255, 255, 0.18);
-    border: 2px solid rgba(47, 47, 43, 0.34);
-    color: #605d50;
-    padding-inline: 24px;
+    flex-shrink: 0;
 }
 
 .fc-btn-reset:hover {
-    color: var(--fc-ink);
-    border-color: rgba(47, 47, 43, 0.5);
-    background: rgba(255, 255, 255, 0.28);
+    color: #b87943;
 }
 
 .fc-btn-end {
-    background: #686863;
-    color: #fff;
-    padding-inline: 28px;
+    color: #DAA06D;
 }
 
 .fc-btn-next {
-    background: var(--fc-binding);
-    color: var(--fc-paper);
-    padding-inline: 30px;
+    color: #DAA06D;
+}
+
+.fc-btn-next:hover,
+.fc-btn-end:hover {
+    color: #b87943;
+}
+
+.fc-btn-next:hover {
+    background-color: #EADDCA;
+}
+
+.fc-btn-end:hover {
+    background-color: #EADDCA;
+}
+
+.fc-btn-next:active,
+.fc-btn-end:active,
+.fc-btn-reset:active,
+.fc-submit-text:active {
+    transform: translateX(0.1em) translateY(0.1em);
+    box-shadow: 0 0 0 4px #EADDCA, 1.5px 1.5px 2.5px 1.5px rgba(0, 0, 0, 0.5);
+}
+
+.fc-btn-next:disabled {
+    color: rgba(218, 160, 109, 0.48);
+    cursor: default;
+    opacity: 0.72;
+    transform: none;
+    box-shadow: 0 0 0 4px #EADDCA, 2px 2px 4px 2px rgba(0, 0, 0, 0.28);
+}
+
+.fc-btn:focus-visible,
+.fc-submit-text:focus-visible {
+    box-shadow:
+        0 0 0 4px #EADDCA,
+        0 0 0 7px rgba(218, 160, 109, 0.42),
+        2px 2px 4px 2px rgba(0, 0, 0, 0.5);
 }
 
 .fc-hint,
@@ -1847,7 +1954,7 @@ h1 {
 
     #fc-progress-pct {
         top: -64px;
-        right: 0;
+        right: 42px;
     }
 
     .fc-score-row {
@@ -1881,6 +1988,220 @@ h1 {
     .fc-btn,
     .fc-submit-text {
         font-size: 18px;
+    }
+}
+
+@keyframes fc-marker-swipe {
+    0% {
+        opacity: 0;
+        transform: translateY(-45%) rotate(-0.35deg) scaleX(0);
+    }
+    55% {
+        opacity: 0.72;
+    }
+    100% {
+        opacity: 0.64;
+        transform: translateY(-45%) rotate(-0.35deg) scaleX(1);
+    }
+}
+
+/* Reusable hand-drawn marker buttons.
+   The SVG is injected by src/ui/markerButtons.js so the shapes can randomize
+   on hover while the control remains a real, accessible button. */
+.marker-button {
+    --marker-ink: #111111;
+    --marker-paper: rgba(255, 253, 244, 0.96);
+    --marker-highlight: rgba(72, 238, 48, 0.66);
+    --marker-focus: rgba(72, 238, 48, 0.34);
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    border-color: transparent;
+    background: var(--marker-paper);
+    color: var(--marker-ink);
+    box-shadow: none;
+    letter-spacing: 0;
+}
+
+[data-theme="dark"] .marker-button {
+    --marker-ink: #050505;
+    --marker-paper: rgba(248, 241, 218, 0.94);
+    color: var(--marker-ink);
+}
+
+.marker-button.btn-primary,
+.marker-button.fc-btn-next,
+.marker-button.apply-filter-btn {
+    --marker-highlight: rgba(52, 232, 39, 0.72);
+    --marker-focus: rgba(52, 232, 39, 0.34);
+}
+
+.marker-button.btn-secondary,
+.marker-button.fc-btn-end,
+.marker-button.fc-btn-reset,
+.marker-button.shortcut-settings-btn,
+.marker-button.quiz-set-btn {
+    --marker-highlight: rgba(247, 236, 58, 0.72);
+    --marker-focus: rgba(247, 236, 58, 0.36);
+}
+
+.marker-button.action-btn-shuffle {
+    --marker-highlight: rgba(141, 121, 255, 0.52);
+    --marker-focus: rgba(141, 121, 255, 0.28);
+}
+
+.marker-button.action-btn-practice,
+.marker-button.action-btn-review {
+    --marker-highlight: rgba(255, 182, 52, 0.58);
+    --marker-focus: rgba(255, 182, 52, 0.28);
+}
+
+.marker-button.action-btn-clear-wrong {
+    --marker-highlight: rgba(255, 111, 97, 0.52);
+    --marker-focus: rgba(255, 111, 97, 0.28);
+}
+
+.marker-button__content {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    width: 100%;
+    min-width: 0;
+}
+
+.marker-button__svg {
+    position: absolute;
+    inset: -8px -10px;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.marker-button__outline,
+.marker-button__pressure,
+.marker-button__highlight {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+}
+
+.marker-button__outline {
+    stroke: var(--marker-ink);
+    stroke-width: 4.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.marker-button__pressure {
+    stroke: var(--marker-ink);
+    stroke-width: 7.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.2;
+}
+
+.marker-button__highlight {
+    stroke: var(--marker-highlight);
+    stroke-width: 26;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    filter: blur(0.45px);
+    transition:
+        opacity 0.18s ease,
+        stroke-dashoffset 0.24s ease;
+}
+
+.marker-button__highlight:nth-child(2) {
+    stroke-width: 22;
+    opacity: 0;
+}
+
+.marker-button:hover:not(:disabled):not([aria-disabled="true"]),
+.marker-button:focus-visible {
+    background: var(--marker-paper);
+    color: var(--marker-ink);
+}
+
+.marker-button:hover:not(:disabled):not([aria-disabled="true"]) .marker-button__highlight,
+.marker-button:focus-visible .marker-button__highlight {
+    opacity: 0.62;
+    stroke-dashoffset: 0;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight {
+    animation: marker-highlight-draw 0.48s cubic-bezier(0.16, 0.86, 0.2, 1) both;
+}
+
+.marker-button.marker-button--draw .marker-button__highlight:nth-child(2) {
+    animation-duration: 0.58s;
+    animation-delay: 0.06s;
+}
+
+.marker-button.marker-button--draw .marker-button__outline {
+    animation: marker-outline-jitter 0.42s steps(2, end);
+}
+
+.marker-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 5px var(--marker-focus);
+}
+
+.marker-button:disabled,
+.marker-button[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.58;
+}
+
+.marker-button:disabled .marker-button__highlight,
+.marker-button[aria-disabled="true"] .marker-button__highlight {
+    opacity: 0;
+    stroke-dashoffset: 1;
+}
+
+@keyframes marker-highlight-draw {
+    0% {
+        opacity: 0;
+        stroke-dashoffset: 1;
+        transform: translateX(-2px) rotate(-0.25deg);
+    }
+    45% {
+        opacity: 0.72;
+    }
+    100% {
+        opacity: 0.62;
+        stroke-dashoffset: 0;
+        transform: translateX(0) rotate(0deg);
+    }
+}
+
+@keyframes marker-outline-jitter {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    35% {
+        transform: translate(0.7px, -0.35px) rotate(-0.2deg);
+    }
+    70% {
+        transform: translate(-0.45px, 0.4px) rotate(0.16deg);
+    }
+    100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marker-button.marker-button--draw .marker-button__highlight,
+    .marker-button.marker-button--draw .marker-button__outline {
+        animation: none;
+    }
+
+    .marker-button__highlight {
+        transition: none;
     }
 }
 
