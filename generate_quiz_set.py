@@ -585,7 +585,7 @@ def build_fragment(spec: dict[str, Any]) -> tuple[str, dict[str, str]]:
                     f"Question {qid}: text question needs at least one keyword."
                 )
 
-            placeholder = question.get("placeholder", "Napíšte odpoveď...")
+            placeholder = question.get("placeholder", "Type your answer...")
             if not isinstance(placeholder, str):
                 raise SpecError(f"Question {qid}: 'placeholder' must be a string.")
 

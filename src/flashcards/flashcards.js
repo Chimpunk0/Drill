@@ -123,7 +123,7 @@ function openFlashcards(forceNew = false) {
     );
     if (fcQueue.length === 0) {
         clearFlashcardProgress(fcSectionIds);
-        alert("Nie sú vybraté žiadne sekcie!");
+        alert("No sections are selected.");
         return;
     }
     resetFlashcardFooter();
@@ -180,17 +180,17 @@ function updateFcProgress() {
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     const left = total - done;
     document.getElementById("fc-progress-text").textContent =
-        `Otázka ${Math.min(done + 1, total)} z ${total}`;
+        `Question ${Math.min(done + 1, total)} of ${total}`;
     document.getElementById("fc-progress-pct").textContent =
         pct + "%";
     document.getElementById("fc-progress-fill").style.width =
         pct + "%";
     document.getElementById("fc-correct-count").textContent =
-        `${fcCorrect} správnych`;
+        `${fcCorrect} correct`;
     document.getElementById("fc-wrong-count").textContent =
-        `${fcWrong} nesprávnych`;
+        `${fcWrong} wrong`;
     document.getElementById("fc-left-count").textContent =
-        `${Math.max(left, 0)} zostáva`;
+        `${Math.max(left, 0)} left`;
 }
 
 function renderFcCard(snapshot = null) {
@@ -223,7 +223,7 @@ function renderFcCard(snapshot = null) {
                     (o, i) => `
                 <button class="fc-option" data-fc-value="${o.value}" data-fc-correct="${q.correctVal}" data-fc-qid="${q.qId}">
                     <span class="fc-option-letter">${letters[i]}</span>
-                    <span>${o.html}</span>
+                    <span class="fc-option-answer">${o.html}</span>
                 </button>`,
                 )
                 .join("") +
@@ -236,15 +236,15 @@ function renderFcCard(snapshot = null) {
                         (o, i) => `
                     <button class="fc-option fc-option-multi" data-fc-value="${o.value}" data-fc-correct="${q.correctVal}" data-fc-qid="${q.qId}" data-fc-kind="checkbox">
                         <span class="fc-option-letter">${letters[i]}</span>
-                        <span>${o.html}</span>
+                        <span class="fc-option-answer">${o.html}</span>
                     </button>`,
                     )
                     .join("")}
             </div>
-            <button class="fc-submit-text" data-fc-submit-multi="true">Potvrdiť výber</button>
+            <button class="fc-submit-text" data-fc-submit-multi="true">Confirm selection</button>
         `;
         document.getElementById("fc-hint").textContent =
-            "Vyber všetky správne možnosti a potvrď Enterom";
+            "Select all correct options and confirm with Enter";
     } else {
         const hint = document
             .getElementById(q.qId)
@@ -253,10 +253,10 @@ function renderFcCard(snapshot = null) {
             ? `<div class="fc-text-hint">${hint.innerHTML}</div>`
             : "";
         optionsHTML = `<div class="fc-text-wrap">
-            <input class="fc-text-input" id="fc-text-input" type="text" placeholder="Napíšte odpoveď..." autocomplete="off" spellcheck="false"
+            <input class="fc-text-input" id="fc-text-input" type="text" placeholder="Type your answer..." autocomplete="off" spellcheck="false"
                 data-fc-qid="${q.qId}" data-fc-keywords="${(q.keywords || "").replace(/"/g, "&quot;")}" data-fc-correct="${q.correctVal}" data-fc-answer-mode="${(q.answerMode || "").replace(/"/g, "&quot;")}">
             ${hintHTML}
-            <button class="fc-submit-text" data-fc-submit="true">Overiť</button>
+            <button class="fc-submit-text" data-fc-submit="true">Check</button>
         </div>`;
     }
 
@@ -300,7 +300,7 @@ function fcShowFeedback(isCorrect, correctText, qId, extraText = null) {
     const exp = getExplanation(qId, getAutoExplanationFromFcQuestion(fcQueue[fcIndex]));
     const correctBlock =
         !isCorrect && correctText
-            ? `<div class="fc-correct-answer">Správna odpoveď: ${escapeHtml(correctText)}</div>`
+            ? `<div class="fc-correct-answer">Correct answer: ${escapeHtml(correctText)}</div>`
             : "";
     const extraBlock = extraText
         ? `<div class="fc-feedback-partial">${escapeHtml(extraText)}</div>`
@@ -312,7 +312,7 @@ function fcShowFeedback(isCorrect, correctText, qId, extraText = null) {
     fb.className =
         "fc-feedback active " + (isCorrect ? "correct" : "wrong");
     fb.innerHTML =
-        (isCorrect ? "Správne!" : "Nesprávne.") +
+        (isCorrect ? "Correct!" : "Incorrect.") +
         extraBlock +
         correctBlock +
         expBlock;
@@ -320,7 +320,7 @@ function fcShowFeedback(isCorrect, correctText, qId, extraText = null) {
 
     document.getElementById("fc-next-btn").disabled = false;
     document.getElementById("fc-hint").textContent =
-        "Stlač Enter alebo →";
+        "Press Enter or →";
 
     // keyboard shortcut for next
     document.getElementById("fc-next-btn").focus();
@@ -565,16 +565,16 @@ function renderFcFinal() {
         total > 0 ? Math.round((fcCorrect / total) * 100) : 0;
     const extraRetries = Math.max(total - fcSessionInitialLength, 0);
     let emoji = "";
-    let msg = "Nevzdávaj to!";
+    let msg = "Keep practicing!";
     if (pct >= 90) {
         emoji = "";
-        msg = "Výborné!";
+        msg = "Excellent!";
     } else if (pct >= 70) {
         emoji = "";
-        msg = "Dobré!";
+        msg = "Good!";
     } else if (pct >= 50) {
         emoji = "";
-        msg = "Treba precvičiť";
+        msg = "Needs practice";
     }
 
     document.getElementById("fc-body").innerHTML = `
@@ -583,14 +583,14 @@ function renderFcFinal() {
             <div class="fc-final-score">${msg}</div>
             <div class="fc-final-score fc-final-score-large">${fcCorrect} / ${total} (${pct}%)</div>
             <div class="fc-final-detail">
-                ${fcCorrect} správnych &nbsp;|&nbsp; ${fcWrong} nesprávnych
+                ${fcCorrect} correct &nbsp;|&nbsp; ${fcWrong} wrong
             </div>
             <div class="fc-final-detail">
-                ${extraRetries > 0 ? `Vrátané otázky navyše: ${extraRetries}` : "Bez vrátených otázok navyše"}
+                ${extraRetries > 0 ? `Extra returned questions: ${extraRetries}` : "No extra returned questions"}
             </div>
             <div class="fc-final-actions">
-                <button class="fc-btn fc-btn-next" data-fc-action="restart">Znovu (zamiešaj)</button>
-                <button class="fc-btn fc-btn-end" data-fc-action="close">Zavrieť</button>
+                <button class="fc-btn fc-btn-next" data-fc-action="restart">Restart (shuffle)</button>
+                <button class="fc-btn fc-btn-end" data-fc-action="close">Close</button>
             </div>
         </div>`;
     document.getElementById("fc-footer").style.display = "none";
@@ -600,7 +600,7 @@ function renderFcFinal() {
         `Hotovo! ${total} z ${total}`;
     document.getElementById("fc-progress-pct").textContent = "100%";
     document.getElementById("fc-left-count").textContent =
-        "0 zostáva";
+        "0 left";
     clearFlashcardProgress(fcSectionIds);
 }
 

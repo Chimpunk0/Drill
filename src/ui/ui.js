@@ -68,7 +68,7 @@ function closeShortcutSettings() {
 function startShortcutCapture() {
     capturingShortcut = true;
     const hint = document.getElementById("shortcut-capture-hint");
-    if (hint) hint.textContent = "Stlačte novú klávesovú skratku.";
+    if (hint) hint.textContent = "Press the new keyboard shortcut.";
 }
 
 function saveSidebarShortcut(e) {
@@ -92,7 +92,7 @@ function saveSidebarShortcut(e) {
     capturingShortcut = false;
     updateSidebarShortcutLabel();
     const hint = document.getElementById("shortcut-capture-hint");
-    if (hint) hint.textContent = "Skratka uložená.";
+    if (hint) hint.textContent = "Shortcut saved.";
     return true;
 }
 
@@ -120,16 +120,16 @@ function toggleRightSidebar() {
 }
 
 const COMMANDS = [
-    { id: "toggle-sidebar", label: "Prepnúť ľavý sidebar", action: () => toggleSidebar() },
-    { id: "toggle-structure", label: "Prepnúť štruktúru kvízu", action: () => toggleRightSidebar() },
-    { id: "toggle-theme", label: "Prepnúť svetlý / tmavý režim", action: () => toggleTheme() },
-    { id: "editor", label: "Upraviť kvízový set", action: () => openQuizEditor() },
-    { id: "evaluate", label: "Vyhodnotiť kvíz", action: () => evaluateQuiz() },
-    { id: "clear", label: "Vymazať odpovede", action: () => clearQuiz() },
-    { id: "flashcards", label: "Spustiť flashcard režim", action: () => openFlashcards() },
-    { id: "practice-wrong", label: "Precvičiť chyby", action: () => practiceWrongAnswers() },
-    { id: "review-wrong", label: "Zobraziť chyby", action: () => reviewWrongAnswers() },
-    { id: "shortcuts", label: "Nastavenia skratiek", action: () => openShortcutSettings() },
+    { id: "toggle-sidebar", label: "Toggle left sidebar", action: () => toggleSidebar() },
+    { id: "toggle-structure", label: "Toggle quiz structure", action: () => toggleRightSidebar() },
+    { id: "toggle-theme", label: "Toggle light / dark mode", action: () => toggleTheme() },
+    { id: "editor", label: "Edit quiz set", action: () => openQuizEditor() },
+    { id: "evaluate", label: "Evaluate quiz", action: () => evaluateQuiz() },
+    { id: "clear", label: "Clear answers", action: () => clearQuiz() },
+    { id: "flashcards", label: "Start flashcard mode", action: () => openFlashcards() },
+    { id: "practice-wrong", label: "Practice mistakes", action: () => practiceWrongAnswers() },
+    { id: "review-wrong", label: "Review mistakes", action: () => reviewWrongAnswers() },
+    { id: "shortcuts", label: "Shortcut settings", action: () => openShortcutSettings() },
 ];
 
 function isCommandPaletteOpen() {
@@ -301,9 +301,9 @@ function generateTreeNav() {
         const titleEl = section.querySelector(".section-title");
         const sectionTitle = titleEl
             ? titleEl.textContent
-            : `Sekcia ${index + 1}`;
+            : `Section ${index + 1}`;
 
-        // 1. Pridaj do filter listu
+        // 1. Add to the filter list.
         const filterItem = document.createElement("div");
         filterItem.className = "filter-item";
         filterItem.innerHTML = `
@@ -312,11 +312,11 @@ function generateTreeNav() {
         `;
         filterList.appendChild(filterItem);
 
-        // 2. Pridaj do tree navigácie (existujúci kód)
+        // 2. Add to the tree navigation.
         const treeSection = document.createElement("div");
         treeSection.className = "tree-section";
         treeSection.id = `tree-${sectionId}`;
-        treeSection.dataset.sectionId = sectionId; // dôležité pre filter
+        treeSection.dataset.sectionId = sectionId;
 
         const toggleBtn = document.createElement("button");
         toggleBtn.className = "tree-toggle";
@@ -347,10 +347,10 @@ function generateTreeNav() {
                 if (match) {
                     questionText = `${match[1]}. ${match[2].substring(0, 30)}${match[2].length > 30 ? "..." : ""}`;
                 } else {
-                    questionText = `Otázka ${qIndex + 1}`;
+                    questionText = `Question ${qIndex + 1}`;
                 }
             } else {
-                questionText = `Otázka ${qIndex + 1}`;
+                questionText = `Question ${qIndex + 1}`;
             }
 
             const li = document.createElement("li");
@@ -384,7 +384,7 @@ function generateTreeNav() {
     });
 }
 
-// Nové funkcie pre filter
+// Section filter controls.
 function toggleFilter() {
     document
         .querySelector(".filter-section")
@@ -416,7 +416,7 @@ function applySectionFilter() {
         ),
     ).map((cb) => cb.value);
 
-    // Skryj/zobraz sekcie v hlavnom obsahu
+    // Hide/show sections in the main content.
     document.querySelectorAll(".section").forEach((section) => {
         if (checkedSections.includes(section.id)) {
             section.style.display = "block";
@@ -425,7 +425,7 @@ function applySectionFilter() {
         }
     });
 
-    // Skryj/zobraz položky v tree navigácii
+    // Hide/show items in the tree navigation.
     document
         .querySelectorAll(".tree-section")
         .forEach((treeSec) => {
@@ -437,21 +437,18 @@ function applySectionFilter() {
             }
         });
 
-    // Zobraz info o filtri
+    // Keep a lightweight filter status for debugging.
     const totalSections =
         document.querySelectorAll(".section").length;
     const msg =
         checkedSections.length === totalSections
-            ? "Zobrazené všetky sekcie"
-            : `Filtrované: ${checkedSections.length} z ${totalSections} sekcii`;
+            ? "Showing all sections"
+            : `Filtered: ${checkedSections.length} of ${totalSections} sections`;
 
-    // Optional: zobraz alert alebo toast
     console.log(msg);
 
-    // Ak nie je nič vybraté, varuj
     if (checkedSections.length === 0) {
-        alert("Musíte vybrať aspoň jednu sekciu!");
-        // Obnov všetky
+        alert("Select at least one section.");
         selectAllSections(true);
         applySectionFilter();
     }

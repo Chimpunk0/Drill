@@ -68,7 +68,7 @@ function normalizeDraftData(data) {
     next.schemaVersion = next.schemaVersion || 1;
     next.setId = next.setId || window.QUIZ_SET_ID || "draft";
     next.label = next.label || window.getCurrentQuizSet?.()?.label || next.setId;
-    next.title = next.title || next.label || "Kvíz";
+    next.title = next.title || next.label || "Quiz";
     if (!Array.isArray(next.sections)) next.sections = [];
     next.sections.forEach((section, sectionIndex) => {
         section.id = section.id || `sec_${sectionIndex + 1}`;

@@ -25,7 +25,7 @@ function saveAnswers() {
         });
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(answersState));
-        updateSaveIndicator("Uložené");
+        updateSaveIndicator("Saved");
     } catch (e) {}
 }
 

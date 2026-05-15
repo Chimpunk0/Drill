@@ -36,7 +36,7 @@ window.QUIZ_FALLBACK_SETS = window.QUIZ_FALLBACK_SETS || [
   },
   {
     id: "sos-skuska/sos-skuska",
-    label: "SOS-SKUSKA (Skúška)",
+    label: "SOS-SKUSKA (Exam)",
     dataUrl: "quiz_sets/sos-skuska/sos-skuska.json",
     source: {
       type: "github",
@@ -48,7 +48,7 @@ window.QUIZ_FALLBACK_SETS = window.QUIZ_FALLBACK_SETS || [
   },
   {
     id: "bpc-ic1-2026/skuska",
-    label: "BPC-IC1 2026 – Skúška",
+    label: "BPC-IC1 2026 - Exam",
     dataUrl: "quiz_sets/bpc-ic1-2026/skuska.json",
     source: {
       type: "github",

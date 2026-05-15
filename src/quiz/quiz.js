@@ -13,7 +13,7 @@ function buildFeedbackHTML(
         html += `<div class="feedback-partial">${escapeHtml(extraText)}</div>`;
     }
     if (correctAnswerText) {
-        html += `<div class="feedback-correct-answer">Správna odpoveď: <strong>${escapeHtml(correctAnswerText)}</strong></div>`;
+        html += `<div class="feedback-correct-answer">Correct answer: <strong>${escapeHtml(correctAnswerText)}</strong></div>`;
     }
     if (explanation) {
         html += `<div class="feedback-explanation">${escapeHtml(explanation)}</div>`;
@@ -57,9 +57,10 @@ function evaluateQuiz() {
                 const correctText = getOptionText(q, correctVal);
                 if (!selected) {
                     incorrectQuestionIds.push(qId);
+                    setQuestionSingleOptionStates(q, null, correctVal);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
-                            "Nezodpovedané.",
+                            "Unanswered.",
                             "incorrect",
                             explanation,
                             correctText,
@@ -69,17 +70,19 @@ function evaluateQuiz() {
                     answered++;
                     feedbackEl.outerHTML = buildFeedbackHTML(
                         qId,
-                        "Správne!",
+                        "Correct!",
                         "correct",
                         explanation,
                         null,
                     );
+                    setQuestionSingleOptionStates(q, selected.value, correctVal);
                 } else {
                     answered++;
                     incorrectQuestionIds.push(qId);
+                    setQuestionSingleOptionStates(q, selected.value, correctVal);
                     feedbackEl.outerHTML = buildFeedbackHTML(
                         qId,
-                        "Nesprávne.",
+                        "Incorrect.",
                         "incorrect",
                         explanation,
                         correctText,
@@ -103,7 +106,7 @@ function evaluateQuiz() {
                     incorrectQuestionIds.push(qId);
                     feedbackEl.outerHTML = buildFeedbackHTML(
                         qId,
-                        "Nezodpovedané.",
+                        "Unanswered.",
                         "incorrect",
                         explanation,
                         correctText,
@@ -114,7 +117,7 @@ function evaluateQuiz() {
                         score++;
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
-                            "Správne!",
+                            "Correct!",
                             "correct",
                             explanation,
                             null,
@@ -123,7 +126,7 @@ function evaluateQuiz() {
                         incorrectQuestionIds.push(qId);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
-                            "Nesprávne.",
+                            "Incorrect.",
                             "incorrect",
                             explanation,
                             correctText,
@@ -149,7 +152,7 @@ function evaluateQuiz() {
                     incorrectQuestionIds.push(qId);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
-                            "Nezodpovedané.",
+                            "Unanswered.",
                             "incorrect",
                             explanation,
                             acceptedAnswers.length
@@ -179,7 +182,7 @@ function evaluateQuiz() {
                         score++;
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
-                            "Správne!",
+                            "Correct!",
                             "correct",
                             explanation,
                             null,
@@ -188,7 +191,7 @@ function evaluateQuiz() {
                         incorrectQuestionIds.push(qId);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
-                            "Nesprávne.",
+                            "Incorrect.",
                             "incorrect",
                             explanation,
                             acceptedAnswers.length
@@ -209,21 +212,21 @@ function evaluateQuiz() {
     const progressFill = document.getElementById("progress-fill");
 
     if (total === 0) {
-        resText.innerHTML = `Žiadne otázky na vyhodnotenie.`;
+        resText.innerHTML = `No questions to evaluate.`;
         progressFill.style.width = "0%";
     } else {
         const percent = Math.round((score / total) * 100);
         let message = "";
-        if (percent >= 90) message = "Výborné!";
-        else if (percent >= 70) message = "Dobré!";
-        else if (percent >= 50) message = "Treba precvičiť";
-        else message = "Nevzdávaj to!";
+        if (percent >= 90) message = "Excellent!";
+        else if (percent >= 70) message = "Good!";
+        else if (percent >= 50) message = "Needs practice";
+        else message = "Keep practicing!";
 
         const wrongCount = incorrectQuestionIds.length;
         resText.innerHTML = `
             ${message}<br>
-            Výsledok: <strong>${score} / ${total}</strong> (${percent}%)<br>
-            <small>Zodpovedané: ${answered}/${total} | Nesprávne: ${wrongCount}</small>
+            Result: <strong>${score} / ${total}</strong> (${percent}%)<br>
+            <small>Answered: ${answered}/${total} | Wrong: ${wrongCount}</small>
         `;
         progressFill.style.width = `${percent}%`;
     }
@@ -304,7 +307,7 @@ function getPartialMultiAnswerText(selectedValues, correctValues) {
     if (matchedCount <= 0 || matchedCount >= correctValues.length) {
         return null;
     }
-    return `Označené správne odpovede: ${matchedCount}/${correctValues.length}`;
+    return `Correct options selected: ${matchedCount}/${correctValues.length}`;
 }
 
 function parseTextKeywords(keywords) {
@@ -422,7 +425,25 @@ function getPartialTextKeywordAnswerText(matchedCount, totalCount) {
     ) {
         return null;
     }
-    return `Zadané správne časti odpovede: ${matchedCount}/${totalCount}`;
+    return `Correct answer parts entered: ${matchedCount}/${totalCount}`;
+}
+
+function setQuestionSingleOptionStates(questionEl, selectedValue, correctValue) {
+    if (!questionEl) return;
+    questionEl.querySelectorAll(".option").forEach((optionEl) => {
+        optionEl.classList.remove("partial-correct", "correct", "wrong");
+        const input = optionEl.querySelector('input[type="radio"]');
+        if (!input) return;
+        const isCorrect = input.value === correctValue;
+        const isSelected = input.value === selectedValue;
+        if (isCorrect && isSelected) {
+            optionEl.classList.add("correct");
+        } else if (isCorrect) {
+            optionEl.classList.add("partial-correct");
+        } else if (isSelected) {
+            optionEl.classList.add("wrong");
+        }
+    });
 }
 
 function setQuestionMultiOptionStates(questionEl, selectedValues, correctValues) {
@@ -461,21 +482,21 @@ function getAutoExplanationFromQuestionEl(questionEl) {
     const keywords = questionEl.getAttribute("data-keywords") || "";
     if (questionEl.querySelector('input[type="radio"]')) {
         const correctText = getOptionText(questionEl, correctVal);
-        return `Správná odpověď je ${correctText}.`;
+        return `The correct answer is ${correctText}.`;
     }
     if (questionEl.querySelector('input[type="checkbox"]')) {
         const parts = parseMultiAnswerValues(correctVal);
         const correctText = getOptionTextList(questionEl, parts);
-        return `Správné odpovědi jsou ${correctText}.`;
+        return `The correct answers are ${correctText}.`;
     }
     if (keywords) {
         const accepted = parseTextKeywords(keywords);
         if (accepted.length > 0) {
-            return `Akceptuje se odpověď: ${accepted.join(" / ")}.`;
+            return `Accepted answer: ${accepted.join(" / ")}.`;
         }
     }
     if (correctVal && correctVal !== "text") {
-        return `Správná odpověď je ${correctVal}.`;
+        return `The correct answer is ${correctVal}.`;
     }
     return null;
 }
@@ -488,7 +509,7 @@ function getAutoExplanationFromFcQuestion(q) {
         if (match) {
             const tmp = document.createElement("div");
             tmp.innerHTML = match.html;
-            return `Správná odpověď je ${tmp.textContent.trim()}.`;
+            return `The correct answer is ${tmp.textContent.trim()}.`;
         }
     } else if (q.kind === "checkbox") {
         const values = parseMultiAnswerValues(correctVal);
@@ -500,17 +521,17 @@ function getAutoExplanationFromFcQuestion(q) {
                 return tmp.textContent.trim();
             });
         if (texts.length > 0) {
-            return `Správné odpovědi jsou ${texts.join(" / ")}.`;
+            return `The correct answers are ${texts.join(" / ")}.`;
         }
     }
     if (q.keywords) {
         const accepted = parseTextKeywords(q.keywords);
         if (accepted.length > 0) {
-            return `Akceptuje se odpověď: ${accepted.join(" / ")}.`;
+            return `Accepted answer: ${accepted.join(" / ")}.`;
         }
     }
     if (correctVal && correctVal !== "text") {
-        return `Správná odpověď je ${correctVal}.`;
+        return `The correct answer is ${correctVal}.`;
     }
     return null;
 }

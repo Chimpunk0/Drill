@@ -40,7 +40,7 @@ function practiceWrongAnswers() {
         : loadWrongAnswerIds();
     if (ids.length === 0) {
         alert(
-            "Žiadne nesprávne odpovede na precvičenie!\nNajprv klikni na Vyhodnotiť kvíz.",
+            "No wrong answers to practice.\nEvaluate the quiz first.",
         );
         return;
     }
@@ -82,7 +82,7 @@ function practiceWrongAnswers() {
     document.getElementById("result-container").style.display =
         "none";
     const btn = document.getElementById("practice-btn");
-    btn.textContent = "Ukončiť precvičovanie";
+    btn.textContent = "End practice";
     btn.onclick = exitPracticeMode;
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -92,7 +92,7 @@ function reviewWrongAnswers() {
         ? incorrectQuestionIds
         : loadWrongAnswerIds();
     if (ids.length === 0) {
-        alert("Nie sú uložené žiadne nesprávne odpovede.");
+        alert("There are no saved wrong answers.");
         return;
     }
     document.querySelectorAll(".question").forEach((q) => {
@@ -121,7 +121,7 @@ function exitPracticeMode() {
     });
     applySectionFilter();
     const btn = document.getElementById("practice-btn");
-    btn.textContent = "Precvičiť chyby";
+    btn.textContent = "Practice mistakes";
     btn.onclick = practiceWrongAnswers;
     updateWrongAnswerControls();
 }

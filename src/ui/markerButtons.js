@@ -184,6 +184,12 @@ function setVariant(button, variant) {
         .join("");
 }
 
+function refreshCurrentVariant(button) {
+    const variantIndex = Number(button.dataset.markerVariant || 0);
+    const variant = SHAPE_VARIANTS[variantIndex] || SHAPE_VARIANTS[0];
+    setVariant(button, variant);
+}
+
 function chooseVariant(button) {
     const previous = Number(button.dataset.markerVariant || -1);
     let next = Math.floor(Math.random() * SHAPE_VARIANTS.length);
@@ -220,6 +226,14 @@ function enhanceButton(button) {
     button.insertAdjacentHTML("afterbegin", markerSvgTemplate(markerId));
     button.appendChild(content);
     chooseVariant(button);
+    requestAnimationFrame(() => refreshCurrentVariant(button));
+
+    if ("ResizeObserver" in window) {
+        const resizeObserver = new ResizeObserver(() => {
+            refreshCurrentVariant(button);
+        });
+        resizeObserver.observe(button);
+    }
 
     button.addEventListener("pointerenter", () => restartDraw(button));
     button.addEventListener("focus", () => restartDraw(button));

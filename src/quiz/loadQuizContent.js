@@ -23,7 +23,7 @@ function normalizeDataUrl(dataUrl, manifestUrl) {
 
 function normalizeManifestSets(manifest, manifestUrl) {
     if (!manifest || !Array.isArray(manifest.sets)) {
-        throw new Error("Manifest musí obsahovať pole sets.");
+        throw new Error("Manifest must contain a sets array.");
     }
     const sets = manifest.sets
         .filter((set) => set && set.id && set.label && set.dataUrl)
@@ -34,7 +34,7 @@ function normalizeManifestSets(manifest, manifestUrl) {
             source: normalizeQuizSetSource(set.source),
         }));
     if (!sets.length) {
-        throw new Error("Manifest neobsahuje žiadne platné quiz sety.");
+        throw new Error("Manifest does not contain any valid quiz sets.");
     }
     return sets;
 }
@@ -92,8 +92,8 @@ async function loadQuizSetData() {
     const set = getCurrentQuizSet();
     if (!set) {
         showAppError(
-            "Neznámy kvízový set.",
-            `Set "${window.QUIZ_SET_ID}" nie je zaregistrovaný v quiz_sets/index.json.`,
+            "Unknown quiz set.",
+            `Set "${window.QUIZ_SET_ID}" is not registered in quiz_sets/index.json.`,
         );
         return null;
     }
@@ -108,8 +108,8 @@ async function loadQuizSetData() {
     } catch (err) {
         console.error("loadQuizSetData", err);
         showAppError(
-            "Nepodarilo sa načítať kvízový set.",
-            err.message || "Skontrolujte cestu k JSON súboru quiz setu.",
+            "Could not load quiz set.",
+            err.message || "Check the path to the quiz set JSON file.",
         );
         return null;
     }
@@ -144,14 +144,14 @@ function applyTheme(theme) {
         html.setAttribute("data-theme", "dark");
         if (icon) {
             icon.src = "src/assets/sun-svgrepo-com.svg";
-            icon.alt = "Svetlý režim";
+            icon.alt = "Light mode";
             icon.dataset.themeIcon = "sun";
         }
     } else {
         html.removeAttribute("data-theme");
         if (icon) {
             icon.src = "src/assets/moon-stars-svgrepo-com.svg";
-            icon.alt = "Tmavý režim";
+            icon.alt = "Dark mode";
             icon.dataset.themeIcon = "moon";
         }
     }
@@ -464,7 +464,7 @@ function renderOptions(question, inputType) {
                 : escapeHtml(option.text || "");
             return `
                 <label class="option">
-                    <input type="${inputType}" name="${escapeHtml(question.id)}" value="${value}" /><span>${label}</span>
+                    <input type="${inputType}" name="${escapeHtml(question.id)}" value="${value}" /><span class="option-answer">${label}</span>
                 </label>
             `;
         })
@@ -510,7 +510,7 @@ function renderQuestion(question) {
             <div class="question-label">${labelHtml}</div>
             ${imageHtml}
             <div class="text-input-wrap">
-                <input type="text" id="${escapeHtml(question.id)}-input" placeholder="${escapeHtml(question.placeholder || "Napíšte odpoveď...")}" autocomplete="off" spellcheck="false" />
+                <input type="text" id="${escapeHtml(question.id)}-input" placeholder="${escapeHtml(question.placeholder || "Type your answer...")}" autocomplete="off" spellcheck="false" />
             </div>
             ${hintHtml ? `<div class="text-answer-hint">${hintHtml}</div>` : ""}
             ${feedback}
@@ -523,8 +523,8 @@ function renderQuizData(data) {
     if (!mount) return false;
     if (!data || !Array.isArray(data.sections)) {
         showAppError(
-            "Neplatný kvízový set.",
-            "JSON súbor musí obsahovať pole sections.",
+            "Invalid quiz set.",
+            "The JSON file must contain a sections array.",
         );
         return false;
     }
@@ -551,7 +551,7 @@ function renderQuizData(data) {
         .join("");
 
     mount.innerHTML = `
-        <h1>${escapeHtml(data.title || getCurrentQuizSet()?.label || "Kvíz")}</h1>
+        <h1>${escapeHtml(data.title || getCurrentQuizSet()?.label || "Quiz")}</h1>
         ${sections}
     `;
     normalizeQuizMediaUrls(mount);
