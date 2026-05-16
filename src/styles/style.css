@@ -12,8 +12,8 @@ body {
 }
 
 :root {
-    --sidebar-width: 320px;
-    --sidebar-collapsed: -320px;
+    --sidebar-width: 390px;
+    --sidebar-collapsed: -420px;
     --right-sidebar-width: 300px;
     --top-bar-height: 49px;
     --top-bar-content-gap: 3.5rem;
@@ -383,8 +383,8 @@ h1 {
 /* Mobile Responsive */
 @media (max-width: 768px) {
     :root {
-        --sidebar-width: 280px;
-        --sidebar-collapsed: -280px;
+        --sidebar-width: min(92vw, 360px);
+        --sidebar-collapsed: -100vw;
         --top-bar-height: 41px;
         --top-bar-content-gap: 2.7rem;
     }

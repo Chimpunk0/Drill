@@ -173,7 +173,7 @@
     padding: 0.7rem 0.9rem;
     border: 2px solid color-mix(in srgb, var(--quiz-ink) 28%, transparent);
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
     color: color-mix(in srgb, var(--quiz-ink) 82%, transparent);
     font-size: 1.03rem;
     line-height: 1.45;
@@ -190,7 +190,7 @@
 }
 
 [data-theme="dark"] .option:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.045);
     color: var(--quiz-ink);
 }
 

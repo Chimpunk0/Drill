@@ -1,8 +1,20 @@
 function initResponsiveSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const mainContent = document.getElementById("main-content");
+
+    if (!sidebar || !mainContent) {
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initResponsiveSidebar, {
+                once: true,
+            });
+        }
+        return;
+    }
+
     if (window.innerWidth > 768) return;
     window.sidebarVisible = false;
-    document.getElementById("sidebar")?.classList.add("hidden");
-    document.getElementById("main-content")?.classList.add("full-width");
+    sidebar.classList.add("hidden");
+    mainContent.classList.add("full-width");
 }
 
 function updateRightSidebarAvailability() {
