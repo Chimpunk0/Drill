@@ -192,10 +192,16 @@ body::before {
     width: 100%;
     padding: 0.55rem 3rem 0.65rem;
     min-height: var(--top-bar-height);
-    background: transparent;
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255, 243, 186, 0.72) 0%,
+            rgba(255, 251, 234, 0.34) 56%,
+            rgba(255, 251, 234, 0) 100%
+        );
     box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.35) inset,
-        0 10px 24px rgba(0, 0, 0, 0.08);
+        0 1px 0 rgba(255, 255, 255, 0.48) inset,
+        0 10px 24px rgba(126, 102, 25, 0.1);
 }
 
 .top-bar-paper-edge {
@@ -208,8 +214,11 @@ body::before {
     object-position: center center;
     opacity: 0.98;
     filter:
-        contrast(1.08)
-        drop-shadow(0 10px 14px rgba(0, 0, 0, 0.12));
+        sepia(0.18)
+        saturate(1.18)
+        brightness(1.04)
+        contrast(1.04)
+        drop-shadow(0 10px 14px rgba(126, 102, 25, 0.14));
     pointer-events: none;
     z-index: 1;
 }
@@ -223,6 +232,13 @@ body::before {
         hue-rotate(180deg)
         contrast(1.18)
         drop-shadow(0 10px 14px rgba(0, 0, 0, 0.34));
+}
+
+[data-theme="dark"] .top-bar-actions {
+    background: transparent;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.18) inset,
+        0 10px 24px rgba(0, 0, 0, 0.24);
 }
 
 .top-bar-actions .right-sidebar-toggle {
