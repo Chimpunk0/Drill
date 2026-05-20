@@ -25,21 +25,95 @@ function updateRightSidebarAvailability() {
     btn.classList.remove("hidden");
     if (!window.rightSidebarVisible) {
         rightSidebar.classList.add("hidden");
+        rightSidebar.classList.remove("paper-ready", "paper-opening", "paper-closing");
+        rightSidebar.dataset.paperFrame = "start";
         mainContent.classList.remove("with-right-sidebar");
     }
+}
+
+const rightSidebarFrameTimers = [];
+
+function clearRightSidebarFrameTimers() {
+    while (rightSidebarFrameTimers.length > 0) {
+        clearTimeout(rightSidebarFrameTimers.pop());
+    }
+}
+
+function stepRightSidebarPaper(rightSidebar, frames, duration, onComplete) {
+    clearRightSidebarFrameTimers();
+    rightSidebar.classList.remove("paper-ready", "paper-opening", "paper-closing");
+    rightSidebar.dataset.paperFrame = frames[0].frame;
+
+    frames.forEach(({ frame, at }) => {
+        const timer = setTimeout(() => {
+            rightSidebar.dataset.paperFrame = frame;
+        }, at);
+        rightSidebarFrameTimers.push(timer);
+    });
+
+    const doneTimer = setTimeout(() => {
+        onComplete();
+        clearRightSidebarFrameTimers();
+    }, duration);
+    rightSidebarFrameTimers.push(doneTimer);
+}
+
+function playRightSidebarPaperMotion(rightSidebar, className) {
+    rightSidebar.classList.remove("paper-ready", "paper-opening", "paper-closing");
+    void rightSidebar.offsetWidth;
+    rightSidebar.classList.add(className);
 }
 
 function toggleRightSidebar() {
     const rightSidebar = document.getElementById("right-sidebar");
     const mainContent = document.getElementById("main-content");
     if (!rightSidebar || !mainContent) return;
-    window.rightSidebarVisible = !window.rightSidebarVisible;
-    rightSidebar.classList.toggle("hidden", !window.rightSidebarVisible);
-    if (window.innerWidth > 768) {
-        mainContent.classList.toggle(
-            "with-right-sidebar",
-            window.rightSidebarVisible,
+
+    const willOpen = !window.rightSidebarVisible;
+    window.rightSidebarVisible = willOpen;
+
+    if (willOpen) {
+        rightSidebar.classList.remove("hidden");
+        rightSidebar.classList.remove("paper-ready");
+        // Paper frames are ordered 56_8 -> 56_7 -> paper-sidebar.
+        stepRightSidebarPaper(
+            rightSidebar,
+            [
+                { frame: "start", at: 0 },
+                { frame: "middle", at: 220 },
+                { frame: "end", at: 440 },
+            ],
+            680,
+            () => {
+                rightSidebar.classList.remove("paper-opening");
+                rightSidebar.dataset.paperFrame = "end";
+                rightSidebar.classList.add("paper-ready");
+            },
         );
+        playRightSidebarPaperMotion(rightSidebar, "paper-opening");
+        if (window.innerWidth > 768) {
+            mainContent.classList.add("with-right-sidebar");
+        }
+    } else {
+        rightSidebar.classList.remove("paper-ready");
+        stepRightSidebarPaper(
+            rightSidebar,
+            [
+                { frame: "end", at: 0 },
+                { frame: "middle", at: 180 },
+                { frame: "start", at: 360 },
+            ],
+            520,
+            () => {
+                rightSidebar.classList.remove("paper-closing");
+                rightSidebar.classList.add("hidden");
+                rightSidebar.dataset.paperFrame = "start";
+            },
+        );
+        playRightSidebarPaperMotion(rightSidebar, "paper-closing");
+        if (window.innerWidth > 768) {
+            mainContent.classList.remove("with-right-sidebar");
+        }
     }
 }
 
