@@ -48,6 +48,15 @@ body {
     --code-comment: #8b97a8;
     --grid-vignette: rgba(0, 0, 0, 0.42);
     --grid-pattern-opacity: 1;
+    --paper-bg: #f7f0d6;
+    --paper-bg-strong: #fff9df;
+    --paper-bg-muted: #eee2bd;
+    --paper-ink: #2d2416;
+    --paper-muted-ink: #6f5c35;
+    --paper-rule: rgba(93, 72, 33, 0.24);
+    --paper-rule-strong: rgba(93, 72, 33, 0.42);
+    --paper-highlight: #fff2a8;
+    --paper-shadow: 0 18px 36px rgba(65, 48, 21, 0.2);
 }
 
 [data-theme="dark"] {
@@ -80,6 +89,15 @@ body {
     --code-comment: #8491a3;
     --grid-vignette: rgba(0, 0, 0, 0.56);
     --grid-pattern-opacity: 0.75;
+    --paper-bg: #302f29;
+    --paper-bg-strong: #3a382f;
+    --paper-bg-muted: #26251f;
+    --paper-ink: #f4f0dc;
+    --paper-muted-ink: #c8bf9f;
+    --paper-rule: rgba(244, 240, 220, 0.2);
+    --paper-rule-strong: rgba(244, 240, 220, 0.34);
+    --paper-highlight: #d8b943;
+    --paper-shadow: 0 22px 42px rgba(0, 0, 0, 0.46);
 }
 
 body {

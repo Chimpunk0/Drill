@@ -2,6 +2,7 @@ const MARKER_BUTTON_SELECTOR = [
     ".btn",
     ".top-bar-btn",
     ".shortcut-settings-btn",
+    ".sidebar-command-strip button",
     ".filter-actions button",
     ".apply-filter-btn",
     ".quiz-set-btn",
@@ -11,15 +12,11 @@ const MARKER_BUTTON_SELECTOR = [
 
 const SKIP_MARKER_SELECTOR = [
     ".theme-toggle",
-    ".close-sidebar",
-    ".sidebar-command-strip button",
-    ".sidebar .shortcut-settings-btn",
-    ".sidebar .filter-actions button",
-    ".sidebar .apply-filter-btn",
-    ".sidebar .quiz-set-btn",
-    ".fc-close",
-    ".quiz-editor-close",
+    ".quiz-editor-btn",
     ".quiz-editor-mini-btn",
+    ".quiz-editor-close",
+    ".quiz-editor-list-item",
+    ".fc-close",
 ].join(",");
 
 const SHAPE_VARIANTS = [

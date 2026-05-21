@@ -3,11 +3,11 @@
 /* Filter Section Styles */
 .filter-section {
     border: 0;
-    border-top: 2px solid rgba(61, 64, 60, 0.38);
+    border-top: 2px solid rgba(17, 17, 17, 0.78);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    color: #0b0b0a;
+    color: #111111;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -17,14 +17,14 @@
 }
 
 .filter-header {
-    padding: 1.05rem 0.6rem 0.75rem;
+    padding: 0.82rem 0.2rem 0.58rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 1.05rem;
-    font-weight: 900;
-    color: #0b0b0a;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #111111;
     transition: background 0.2s;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .filter-header:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(17, 17, 17, 0.05);
 }
 
 .filter-icon {
@@ -54,8 +54,8 @@
 }
 
 .filter-content {
-    padding: 0.65rem 0.6rem 0.85rem;
-    border-top: 1px solid rgba(61, 64, 60, 0.26);
+    padding: 0.55rem 0.2rem 0.85rem;
+    border-top: 1px dashed rgba(17, 17, 17, 0.58);
     overflow: hidden;
     transition:
         max-height 0.3s ease,
@@ -82,29 +82,23 @@
     flex: 1;
     min-height: 38px;
     padding: 0.42rem 0.75rem;
-    background:
-        linear-gradient(180deg, #eeeeee 0%, #eeeeee 45%, #ffffff 100%);
-    border: 3px solid #ffffff;
-    color: #06071a;
-    border-radius: 14px;
+    background: transparent;
+    border: 2px solid #111111;
+    color: #111111;
+    border-radius: 12px 9px 14px 8px;
     cursor: pointer;
     font-size: 0.86rem;
     font-weight: 800;
-    box-shadow:
-        0 0 0.23px 0.23px rgba(0, 0, 0, 0.07),
-        0 0 0.23px 0.68px rgba(0, 0, 0, 0.05),
-        0 2.7px 2.9px -1.35px rgba(0, 0, 0, 0.25),
-        0 0.9px 3.6px 0.9px rgba(0, 0, 0, 0.12);
+    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.1);
     transition:
         filter 0.16s,
         transform 0.16s;
 }
 
 .filter-actions button:hover {
-    background:
-        linear-gradient(180deg, #f4f4f1 0%, #ffffff 100%);
-    border-color: #ffffff;
-    color: #0b0b0a;
+    background: rgba(255, 255, 255, 0.5);
+    border-color: #111111;
+    color: #111111;
 }
 
 .filter-list {
@@ -123,12 +117,12 @@
     padding: 0.28rem 0;
     cursor: pointer;
     font-size: 0.9rem;
-    font-weight: 800;
+    font-weight: 650;
     line-height: 1.25;
 }
 
 .filter-item input[type="checkbox"] {
-    accent-color: #0b0b0a;
+    accent-color: #111111;
     width: 1rem;
     height: 1rem;
     cursor: pointer;
@@ -138,51 +132,45 @@
 .filter-item label {
     cursor: pointer;
     flex: 1;
-    color: #3c413d;
+    color: #343434;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .filter-item:hover label {
-    color: #0b0b0a;
+    color: #111111;
 }
 
 .apply-filter-btn {
     width: 100%;
     min-height: 42px;
     padding: 0.55rem 0.85rem;
-    background:
-        linear-gradient(180deg, #eeeeee 0%, #eeeeee 45%, #ffffff 100%);
-    color: #06071a;
-    border: 3px solid #ffffff;
-    border-radius: 14px;
+    background: rgba(255, 242, 168, 0.78);
+    color: #111111;
+    border: 2px solid #111111;
+    border-radius: 13px 8px 12px 10px;
     cursor: pointer;
     font-size: 0.94rem;
     font-weight: 900;
-    box-shadow:
-        0 0 0.23px 0.23px rgba(0, 0, 0, 0.07),
-        0 0 0.23px 0.68px rgba(0, 0, 0, 0.05),
-        0 2.7px 2.9px -1.35px rgba(0, 0, 0, 0.25),
-        0 0.9px 3.6px 0.9px rgba(0, 0, 0, 0.12);
+    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.12);
     transition:
         filter 0.16s,
         transform 0.16s;
 }
 
 .apply-filter-btn:hover {
-    background:
-        linear-gradient(180deg, #f4f4f1 0%, #ffffff 100%);
+    background: #fff2a8;
 }
 
 /* ─── Quiz Set Selector ─────────────────────────────────────────── */
 .quiz-set-selector {
     background: transparent;
     border: 0;
-    border-top: 2px solid rgba(61, 64, 60, 0.38);
+    border-top: 2px solid rgba(17, 17, 17, 0.78);
     border-radius: 0;
     box-shadow: none;
-    color: #0b0b0a;
+    color: #111111;
     flex: 0 0 auto;
     margin-top: 0;
     overflow: hidden;
@@ -199,32 +187,32 @@
 }
 
 .quiz-set-selector-header {
-    padding: 1.05rem 0.6rem 0.75rem;
+    padding: 0.82rem 0.2rem 0.58rem;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 1.05rem;
-    font-weight: 900;
-    color: #0b0b0a;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #111111;
     transition: background 0.2s;
 }
 
 .quiz-set-selector-header::after {
-    content: "ACTIVE";
+    content: "";
     margin-left: auto;
-    color: #0b0b0a;
+    color: #343434;
     font-size: 0.68rem;
     font-weight: 900;
     letter-spacing: 0.08em;
 }
 
 .quiz-set-selector-header:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(17, 17, 17, 0.05);
 }
 
 .quiz-set-list {
-    padding: 0.45rem 0.6rem 1.05rem;
+    padding: 0.45rem 0.2rem 1.05rem;
     border-top: 0;
     overflow: hidden;
     transition: max-height 0.3s ease;
@@ -237,20 +225,15 @@
 .quiz-set-btn {
     min-height: 42px;
     padding: 0.58rem 1rem;
-    background:
-        linear-gradient(180deg, #eeeeee 0%, #eeeeee 45%, #ffffff 100%);
-    border: 3px solid #ffffff;
-    border-radius: 14px;
-    color: #06071a;
+    background: transparent;
+    border: 2px solid #111111;
+    border-radius: 13px 9px 12px 8px;
+    color: #111111;
     cursor: pointer;
     font-size: 0.9rem;
-    font-weight: 800;
-    text-align: center;
-    box-shadow:
-        0 0 0.23px 0.23px rgba(0, 0, 0, 0.07),
-        0 0 0.23px 0.68px rgba(0, 0, 0, 0.05),
-        0 2.7px 2.9px -1.35px rgba(0, 0, 0, 0.25),
-        0 0.9px 3.6px 0.9px rgba(0, 0, 0, 0.12);
+    font-weight: 700;
+    text-align: left;
+    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.1);
     transition:
         filter 0.16s,
         transform 0.16s;
@@ -259,51 +242,38 @@
 }
 
 .quiz-set-btn:hover {
-    background:
-        linear-gradient(180deg, #f4f4f1 0%, #ffffff 100%);
-    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.5);
+    border-color: #111111;
 }
 
 .quiz-set-btn.active {
-    background:
-        linear-gradient(180deg, #fff4b0 0%, #ffffff 100%);
-    border-color: #ffffff;
-    color: #06071a;
+    background: rgba(255, 242, 168, 0.78);
+    border-color: #111111;
+    color: #111111;
     font-weight: 900;
     box-shadow:
-        0 0 0 2px rgba(11, 11, 10, 0.2),
-        0 2.7px 2.9px -1.35px rgba(0, 0, 0, 0.25),
-        0 0.9px 3.6px 0.9px rgba(0, 0, 0, 0.12);
+        5px 0 0 rgba(17, 17, 17, 0.18) inset,
+        2px 3px 0 rgba(17, 17, 17, 0.12);
 }
 
 .filter-list::-webkit-scrollbar {
     width: 6px;
 }
 
-[data-theme="dark"] .sidebar .filter-header,
-[data-theme="dark"] .sidebar .quiz-set-selector-header,
-[data-theme="dark"] .sidebar .filter-item label {
-    color: #0b0b0a;
-}
-
-[data-theme="dark"] .sidebar .filter-item:hover label {
-    color: #0b0b0a;
-}
-
 .sidebar .quiz-set-btn:active,
 .sidebar .filter-actions button:active,
 .sidebar .apply-filter-btn:active {
-    animation: mechanical-button-clock 260ms steps(4, end);
+    transform: translateY(1px);
 }
 
 [data-theme="dark"] .sidebar .quiz-set-selector,
 [data-theme="dark"] .sidebar .filter-section {
-    border-top-color: rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(244, 240, 220, 0.62);
     color: #f4f0dc;
 }
 
 [data-theme="dark"] .sidebar .filter-content {
-    border-top-color: rgba(255, 255, 255, 0.1);
+    border-top-color: rgba(244, 240, 220, 0.42);
 }
 
 [data-theme="dark"] .sidebar .filter-header,
@@ -311,57 +281,57 @@
     color: #f4f0dc;
 }
 
+[data-theme="dark"] .sidebar .sidebar-header h2 {
+    color: #f4f0dc;
+}
+
 [data-theme="dark"] .sidebar .quiz-set-selector-header::after {
-    color: #ffd84a;
+    color: #d8b943;
 }
 
 [data-theme="dark"] .sidebar .filter-header:hover,
 [data-theme="dark"] .sidebar .quiz-set-selector-header:hover {
-    background: rgba(255, 216, 74, 0.1);
+    background: rgba(244, 240, 220, 0.08);
 }
 
 [data-theme="dark"] .sidebar .quiz-set-btn,
 [data-theme="dark"] .sidebar .filter-actions button,
 [data-theme="dark"] .sidebar .apply-filter-btn {
-    background:
-        linear-gradient(180deg, #3a3f3b 0%, #2c312e 45%, #1f2321 100%);
-    border-color: #5b615c;
+    background: rgba(244, 240, 220, 0.05);
+    border-color: #f4f0dc;
     color: #f4f0dc;
-    box-shadow:
-        0 0 0.23px 0.23px rgba(255, 255, 255, 0.07),
-        0 0 0.23px 0.68px rgba(255, 255, 255, 0.04),
-        0 2.7px 2.9px -1.35px rgba(0, 0, 0, 0.65),
-        0 0.9px 3.6px 0.9px rgba(0, 0, 0, 0.42);
+    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.22);
+}
+
+[data-theme="dark"] .sidebar .apply-filter-btn {
+    background: rgba(216, 185, 67, 0.28);
 }
 
 [data-theme="dark"] .sidebar .quiz-set-btn:hover,
 [data-theme="dark"] .sidebar .filter-actions button:hover,
 [data-theme="dark"] .sidebar .apply-filter-btn:hover {
-    background:
-        linear-gradient(180deg, #454b46 0%, #343a36 100%);
-    border-color: #737a74;
-    color: #fff9df;
+    background: rgba(244, 240, 220, 0.12);
+    border-color: #f4f0dc;
+    color: #f4f0dc;
 }
 
 [data-theme="dark"] .sidebar .quiz-set-btn.active {
-    background:
-        linear-gradient(180deg, #e8b900 0%, #ffd84a 52%, #ffeaa0 100%);
-    border-color: #ffe89a;
-    color: #050505;
+    background: rgba(216, 185, 67, 0.32);
+    border-color: #f4f0dc;
+    color: #f4f0dc;
     box-shadow:
-        0 0 0 2px rgba(255, 216, 74, 0.28),
-        0 2.7px 2.9px -1.35px rgba(0, 0, 0, 0.65),
-        0 0.9px 3.6px 0.9px rgba(0, 0, 0, 0.42);
+        5px 0 0 rgba(244, 240, 220, 0.16) inset,
+        2px 3px 0 rgba(0, 0, 0, 0.22);
 }
 
 [data-theme="dark"] .sidebar .filter-item label {
-    color: #d7d5c7;
+    color: #c8bf9f;
 }
 
 [data-theme="dark"] .sidebar .filter-item:hover label {
-    color: #fff9df;
+    color: #f4f0dc;
 }
 
 [data-theme="dark"] .sidebar .filter-item input[type="checkbox"] {
-    accent-color: #ffd84a;
+    accent-color: #d8b943;
 }
