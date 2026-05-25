@@ -87,6 +87,33 @@ Field meanings:
 - `dataUrl`: path to the quiz JSON, relative to `index.json`.
 - `source`: where the quiz file lives in GitHub for PR/export workflows.
 - `source.path`: repo-relative path, including the leading `quiz_sets/`.
+  Validation requires it to match `quiz_sets/` plus `dataUrl`.
+
+## Rich Text And Code
+
+Plain string fields remain valid, but quiz JSON can use explicit rich text
+parts where code should be recognized without renderer heuristics. Supported
+fields are `titleParts` on sections, `labelParts`, `hintParts`, and
+`explanationParts` on questions, and `textParts` on options.
+
+```json
+{
+  "labelParts": [
+    { "type": "text", "text": "What does " },
+    { "type": "inlineCode", "code": "git switch -c hotfix" },
+    { "type": "text", "text": " do?" },
+    {
+      "type": "codeBlock",
+      "language": "bash",
+      "code": "git switch -c hotfix main"
+    }
+  ]
+}
+```
+
+Each part must be one of `text`, `inlineCode`, or `codeBlock`. Code blocks may
+include a `language` such as `c`, `cpp`, `javascript`, `python`, `bash`, or
+`json`.
 
 ## Adding A Quiz Set
 

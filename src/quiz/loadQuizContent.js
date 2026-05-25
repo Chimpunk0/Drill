@@ -195,6 +195,8 @@ function htmlText(item, plainKey, htmlKey) {
     const snakeKey = htmlKey.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`);
     if (typeof item?.[htmlKey] === "string") return item[htmlKey];
     if (typeof item?.[snakeKey] === "string") return item[snakeKey];
+    const parts = richTextParts(item, plainKey);
+    if (parts) return renderRichTextParts(parts);
     return escapeHtml(item?.[plainKey] || "");
 }
 
@@ -202,7 +204,38 @@ function richText(item, plainKey, htmlKey) {
     const snakeKey = htmlKey.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`);
     if (typeof item?.[htmlKey] === "string") return item[htmlKey];
     if (typeof item?.[snakeKey] === "string") return item[snakeKey];
+    const parts = richTextParts(item, plainKey);
+    if (parts) return renderRichTextParts(parts);
     return renderFormattedText(item?.[plainKey] || "");
+}
+
+function richTextParts(item, plainKey) {
+    const camelKey = `${plainKey}Parts`;
+    const snakeKey = `${plainKey}_parts`;
+    if (Array.isArray(item?.[camelKey])) return item[camelKey];
+    if (Array.isArray(item?.[snakeKey])) return item[snakeKey];
+    return null;
+}
+
+function renderRichTextParts(parts) {
+    return parts
+        .map((part) => {
+            if (!part || typeof part !== "object") return "";
+            if (part.type === "text") {
+                return renderTextSegment(part.text || "");
+            }
+            if (part.type === "inlineCode") {
+                return `<code>${escapeHtml(part.code || "")}</code>`;
+            }
+            if (part.type === "codeBlock") {
+                const language = typeof part.language === "string" && part.language.trim()
+                    ? `${part.language.trim()}\n`
+                    : "";
+                return renderCodeBlock(`${language}${part.code || ""}`);
+            }
+            return "";
+        })
+        .join("");
 }
 
 function renderFormattedText(value) {
@@ -459,8 +492,11 @@ function renderOptions(question, inputType) {
     return (question.options || [])
         .map((option) => {
             const value = escapeHtml(option.value);
+            const textParts = richTextParts(option, "text");
             const label = typeof option.html === "string"
                 ? option.html
+                : textParts
+                  ? renderRichTextParts(textParts)
                 : escapeHtml(option.text || "");
             return `
                 <label class="option">
@@ -499,8 +535,11 @@ function renderQuestion(question) {
         ? ` data-answer-mode="${escapeHtml(question.answerMode)}"`
         : "";
     const hintHtmlValue = question.hintHtml || question.hint_html;
+    const hintParts = richTextParts(question, "hint");
     const hintHtml = typeof hintHtmlValue === "string"
         ? hintHtmlValue
+        : hintParts
+          ? renderRichTextParts(hintParts)
         : question.hint
           ? escapeHtml(question.hint)
           : "";
@@ -537,8 +576,9 @@ function renderQuizData(data) {
                 ? section.questions
                 : [];
             questions.forEach((question) => {
-                if (question.id && typeof question.explanation === "string") {
-                    explanations[question.id] = question.explanation;
+                const explanationHtml = richText(question, "explanation", "explanationHtml");
+                if (question.id && explanationHtml) {
+                    explanations[question.id] = { html: explanationHtml };
                 }
             });
             return `
@@ -583,6 +623,9 @@ Object.assign(window, {
     toggleTheme,
     loadTheme,
     normalizeQuizMediaUrls,
+    richTextParts,
+    renderRichTextParts,
+    renderFormattedText,
     renderQuizData,
     loadQuizContent,
 });
@@ -603,6 +646,9 @@ export {
     toggleTheme,
     loadTheme,
     normalizeQuizMediaUrls,
+    richTextParts,
+    renderRichTextParts,
+    renderFormattedText,
     renderQuizData,
     loadQuizContent,
 };

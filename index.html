@@ -160,6 +160,12 @@
                         <button class="quiz-editor-btn danger" id="quiz-editor-reset-btn">Reset draft</button>
                         <input id="quiz-editor-import-file" type="file" accept="application/json,.json" hidden />
                     </div>
+                    <div class="quiz-editor-helper" id="quiz-editor-helper" data-state="unknown">
+                        <span class="quiz-editor-helper-dot" aria-hidden="true"></span>
+                        <span id="quiz-editor-helper-status">Desktop helper not checked.</span>
+                        <button class="quiz-editor-mini-btn" id="quiz-editor-helper-refresh-btn">Check helper</button>
+                        <button class="quiz-editor-btn" id="quiz-editor-helper-pr-btn" disabled>Create PR with helper</button>
+                    </div>
                     <div class="quiz-editor-status" id="quiz-editor-status"></div>
                     <div class="quiz-editor-body">
                         <aside class="quiz-editor-column quiz-editor-sections">
