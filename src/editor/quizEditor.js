@@ -6,6 +6,7 @@ const EDITOR_DEFAULT_GITHUB_SOURCE = {
 };
 
 const DESKTOP_HELPER_BASE_URL = window.DRILL_DESKTOP_HELPER_URL || "http://127.0.0.1:47831";
+const DESKTOP_HELPER_SESSION_KEY = "drill_desktop_helper_session";
 
 const editorState = {
     draft: null,
@@ -74,6 +75,26 @@ function helperEndpoint(path) {
     return `${DESKTOP_HELPER_BASE_URL}${path}`;
 }
 
+function getHelperSessionToken() {
+    try {
+        return localStorage.getItem(DESKTOP_HELPER_SESSION_KEY) || "";
+    } catch (e) {
+        return "";
+    }
+}
+
+function saveHelperSessionToken(token) {
+    try {
+        localStorage.setItem(DESKTOP_HELPER_SESSION_KEY, token);
+    } catch (e) {}
+}
+
+function clearHelperSessionToken() {
+    try {
+        localStorage.removeItem(DESKTOP_HELPER_SESSION_KEY);
+    } catch (e) {}
+}
+
 function setHelperStatus(message, state = "unknown") {
     const container = document.getElementById("quiz-editor-helper");
     const label = document.getElementById("quiz-editor-helper-status");
@@ -94,12 +115,51 @@ async function fetchDesktopHelper(path, options = {}, timeoutMs = 1200) {
             signal: controller.signal,
             headers: {
                 "Content-Type": "application/json",
+                ...(getHelperSessionToken() ? { "X-Drill-Helper-Session": getHelperSessionToken() } : {}),
                 ...(options.headers || {}),
             },
         });
     } finally {
         window.clearTimeout(timeout);
     }
+}
+
+function wait(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function ensureDesktopHelperPairing() {
+    if (getHelperSessionToken()) return getHelperSessionToken();
+
+    const response = await fetchDesktopHelper("/pairing/request", {
+        method: "POST",
+        body: JSON.stringify({ origin: window.location.origin || window.location.href }),
+    }, 3000);
+    const started = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(started.error || `Pairing failed with HTTP ${response.status}`);
+    }
+    const request = started.request;
+    if (!request?.id) throw new Error("Desktop helper did not return a pairing request.");
+    editorStatus(`Approve browser pairing in the desktop helper. Code: ${request.userCode}`, "info");
+    setHelperStatus(`Pairing requested. Code: ${request.userCode}`, "checking");
+
+    const deadline = Date.now() + 120000;
+    while (Date.now() < deadline) {
+        await wait(1500);
+        const poll = await fetchDesktopHelper(`/pairing/status?id=${encodeURIComponent(request.id)}`, {}, 3000);
+        const status = await poll.json().catch(() => ({}));
+        if (!poll.ok) throw new Error(status.error || `Pairing status failed with HTTP ${poll.status}`);
+        if (status.request?.rejected) throw new Error("Pairing was rejected in the desktop helper.");
+        if (status.paired && status.token) {
+            saveHelperSessionToken(status.token);
+            setHelperStatus("Desktop helper paired.", "available");
+            editorStatus("Desktop helper pairing approved.", "success");
+            return status.token;
+        }
+    }
+
+    throw new Error("Pairing timed out. Try again and approve the request in the helper window.");
 }
 
 async function checkDesktopHelper({ silent = false } = {}) {
@@ -699,6 +759,7 @@ async function createPrWithDesktopHelper() {
     const source = getQuizSetGithubSource();
     setHelperStatus("Sending draft to desktop helper...", "checking");
     try {
+        await ensureDesktopHelperPairing();
         const response = await fetchDesktopHelper("/pull-requests/quiz-set", {
             method: "POST",
             body: JSON.stringify({
@@ -713,6 +774,7 @@ async function createPrWithDesktopHelper() {
         }, 6000);
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
+            if (response.status === 401) clearHelperSessionToken();
             const next = result.nextAction ? ` ${result.nextAction}` : "";
             throw new Error(`${result.error || `HTTP ${response.status}`}${next}`);
         }

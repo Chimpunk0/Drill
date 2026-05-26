@@ -47,6 +47,14 @@ function sourceReload() {
     const url = new URL(window.location.href);
     url.searchParams.delete("set");
     url.searchParams.delete("manifest");
+    window.location.replace(url.toString());
+}
+
+function hardResetToDefaultSource() {
+    clearStoredSource();
+    const url = new URL(window.location.href);
+    url.searchParams.delete("set");
+    url.searchParams.delete("manifest");
     window.location.href = url.toString();
 }
 
@@ -139,8 +147,7 @@ function saveBrowserSource() {
 }
 
 function resetDefaultSource() {
-    clearStoredSource();
-    sourceReload();
+    hardResetToDefaultSource();
 }
 
 async function openSourceSettings() {
@@ -192,6 +199,7 @@ Object.assign(window, {
     openSourceSettings,
     closeSourceSettings,
     bindSourceSettingsEvents,
+    resetQuizSourceToDefault: hardResetToDefaultSource,
 });
 
 export {

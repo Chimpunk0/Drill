@@ -5,6 +5,7 @@ function showAppError(title, detail) {
         <div class="app-error">
             <strong>${escapeHtml(title)}</strong>
             <p>${escapeHtml(detail)}</p>
+            ${window.resetQuizSourceToDefault ? `<button class="btn btn-secondary" type="button" onclick="window.resetQuizSourceToDefault()">Použiť zabudovaný zdroj</button>` : ""}
         </div>
     `;
 }
@@ -52,6 +53,10 @@ function normalizeQuizSetSource(source) {
 
 function chooseActiveQuizSet() {
     const sets = window.QUIZ_SETS || [];
+    if (!sets.length) {
+        window.QUIZ_SET_ID = null;
+        return;
+    }
     const requested = window.QUIZ_SET_ID;
     if (requested && sets.some((set) => set.id === requested)) return;
     window.QUIZ_SET_ID =
@@ -61,6 +66,8 @@ function chooseActiveQuizSet() {
 
 async function loadQuizManifest() {
     const manifestUrl = window.QUIZ_MANIFEST_URL || "quiz_sets/index.json";
+    const isDefaultManifest = manifestUrl === "quiz_sets/index.json";
+    window.QUIZ_MANIFEST_ERROR = null;
     try {
         const res = await fetch(manifestUrl, { cache: "no-cache" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -69,7 +76,8 @@ async function loadQuizManifest() {
         window.QUIZ_MANIFEST = manifest;
     } catch (err) {
         console.warn("loadQuizManifest; using fallback quiz sets", err);
-        window.QUIZ_SETS = window.QUIZ_FALLBACK_SETS || window.QUIZ_SETS || [];
+        window.QUIZ_MANIFEST_ERROR = `Could not load quiz source manifest from ${manifestUrl}: ${err.message || err}`;
+        window.QUIZ_SETS = isDefaultManifest ? (window.QUIZ_FALLBACK_SETS || window.QUIZ_SETS || []) : [];
         window.QUIZ_MANIFEST = null;
     }
     chooseActiveQuizSet();
@@ -90,6 +98,13 @@ function getQuizDataUrl() {
 
 async function loadQuizSetData() {
     const set = getCurrentQuizSet();
+    if (window.QUIZ_MANIFEST_ERROR && !(window.QUIZ_SETS || []).length) {
+        showAppError(
+            "Nepodarilo sa načítať zdroj kvízov.",
+            window.QUIZ_MANIFEST_ERROR,
+        );
+        return null;
+    }
     if (!set) {
         showAppError(
             "Neznámy kvízový set.",
