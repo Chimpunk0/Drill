@@ -228,12 +228,54 @@
                             editor
                             <span class="toolbar-alpha-badge">alpha</span>
                         </button>
+                        <button
+                            class="top-bar-btn source-settings-toolbar-btn"
+                            id="open-source-settings-btn"
+                            title="Zmeniť zdroj kvízov"
+                        >
+                            sources
+                        </button>
                         <img
                             class="top-bar-paper-edge"
                             src="src/assets/torn_paper_header.svg"
                             alt=""
                             aria-hidden="true"
                         />
+                    </div>
+                </div>
+
+                <div class="source-settings-overlay" id="source-settings-overlay" aria-hidden="true">
+                    <div class="source-settings-panel" role="dialog" aria-modal="true" aria-labelledby="source-settings-title">
+                        <div class="source-settings-header">
+                            <div>
+                                <p class="source-settings-kicker">Quiz sources</p>
+                                <h2 id="source-settings-title">Source settings</h2>
+                            </div>
+                            <button class="source-settings-close" id="source-settings-close-btn" title="Zavrieť zdroje">×</button>
+                        </div>
+                        <div class="source-settings-status" id="source-settings-status"></div>
+                        <section class="source-settings-section">
+                            <h3>Desktop helper sources</h3>
+                            <div class="source-settings-list" id="source-helper-list"></div>
+                        </section>
+                        <section class="source-settings-section">
+                            <h3>Browser source</h3>
+                            <div class="source-settings-grid">
+                                <label>
+                                    <span>Manifest URL</span>
+                                    <input id="source-manifest-url" type="url" placeholder="https://example.com/quiz_sets/index.json" />
+                                </label>
+                                <label>
+                                    <span>GitHub repo shortcut</span>
+                                    <input id="source-github-shortcut" type="text" placeholder="owner/repo/branch" />
+                                </label>
+                            </div>
+                            <div class="source-settings-actions">
+                                <button class="source-settings-btn primary" id="source-save-browser-btn">Use browser source</button>
+                                <button class="source-settings-btn" id="source-reset-default-btn">Use bundled source</button>
+                            </div>
+                            <p class="source-settings-note">Without the desktop helper, the web app stores one active source in this browser.</p>
+                        </section>
                     </div>
                 </div>
 

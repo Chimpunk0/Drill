@@ -8,6 +8,7 @@ import "./state/state.js";
 import "./storage/storage.js";
 import "./quiz/practice.js";
 import "./ui/ui.js";
+import "./ui/sourceSettings.js";
 import "./quiz/quiz.js";
 import "./flashcards/flashcards.js";
 import "./quiz/loadQuizContent.js";
