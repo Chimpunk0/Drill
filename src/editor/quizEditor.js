@@ -105,6 +105,32 @@ function helperEndpoint(path) {
     return `${DESKTOP_HELPER_BASE_URL.replace(/\/$/, "")}${path}`;
 }
 
+function confirmGitHubWrite(source, data) {
+    const repo = `${source.owner}/${source.repo}`;
+    return confirm([
+        "Create a GitHub pull request through the desktop helper?",
+        "",
+        `Repository: ${repo}`,
+        `Base branch: ${source.branch}`,
+        `File: ${source.path}`,
+        `Quiz set: ${data.label || data.setId}`,
+        "",
+        "The helper will create a branch, commit this quiz JSON, and open a pull request.",
+    ].join("\n"));
+}
+
+function confirmLocalSourceWrite(target, data) {
+    return confirm([
+        "Save this quiz draft to the local source file?",
+        "",
+        `Source ID: ${target.sourceId}`,
+        `File: ${target.relativePath}`,
+        `Quiz set: ${data.label || data.setId}`,
+        "",
+        "This writes directly to the configured local folder on this computer.",
+    ].join("\n"));
+}
+
 function getHelperSessionToken() {
     try {
         return localStorage.getItem(DESKTOP_HELPER_SESSION_KEY) || "";
@@ -789,6 +815,11 @@ async function createPrWithDesktopHelper() {
     }
 
     const source = getQuizSetGithubSource();
+    if (!confirmGitHubWrite(source, data)) {
+        editorStatus("GitHub PR creation cancelled.", "info");
+        return;
+    }
+
     setHelperStatus("Sending draft to desktop helper...", "checking");
     try {
         await ensureDesktopHelperPairing();
@@ -798,6 +829,7 @@ async function createPrWithDesktopHelper() {
                 setId: data.setId,
                 quizSet: data,
                 source,
+                confirmed: true,
                 pullRequest: {
                     title: `Update ${data.label || data.setId} quiz content`,
                     body: "Created from the Drill web editor through the local desktop helper.",
@@ -834,6 +866,11 @@ async function saveToLocalSourceWithDesktopHelper() {
         return;
     }
 
+    if (!confirmLocalSourceWrite(target, data)) {
+        editorStatus("Local source save cancelled.", "info");
+        return;
+    }
+
     if (!editorState.helper.available) {
         const available = await checkDesktopHelper({ silent: true });
         if (!available) {
@@ -851,6 +888,7 @@ async function saveToLocalSourceWithDesktopHelper() {
                 sourceId: target.sourceId,
                 relativePath: target.relativePath,
                 quizSet: data,
+                confirmed: true,
             }),
         }, 6000);
         const result = await response.json().catch(() => ({}));
