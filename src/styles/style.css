@@ -423,7 +423,23 @@ body::before {
 }
 
 .source-settings-toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 12rem;
     text-transform: lowercase;
+}
+
+.source-active-chip {
+    max-width: 7rem;
+    overflow: hidden;
+    border-left: 1px solid currentColor;
+    padding-left: 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .toolbar-alpha-badge {
