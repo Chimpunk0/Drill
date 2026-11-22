@@ -89,6 +89,82 @@ this to target PR exports and future local-helper PR creation:
 }
 ```
 
+## Source Workflows
+
+Drill can load quiz sets from four source types. They all use the same manifest
+shape, but they have different editing abilities.
+
+### Bundled Source
+
+The bundled source is the quiz content copied into the static build from
+`QUIZ_SETS_DIR`.
+
+- Works without the desktop helper.
+- Works on static hosting.
+- Is read-only from the browser after deployment.
+- Browser drafts stay in localStorage until exported.
+
+Use this for the public/default app experience.
+
+### Browser-Only Source
+
+The browser-only source lets a user paste a public manifest URL or GitHub raw
+manifest shortcut from the web app source settings.
+
+- Works without the desktop helper.
+- Requires the manifest and quiz JSON files to be publicly readable over HTTPS.
+- Can load alternate public quiz repositories on mobile or another computer.
+- Cannot access private GitHub repositories.
+- Cannot write back to GitHub or the local filesystem.
+
+Use `Download JSON` or `PR bundle` from the editor when working without the
+helper.
+
+### Helper GitHub Source
+
+A helper GitHub source is configured in the Drill Desktop Helper. The web app
+loads the manifest through the helper API on `127.0.0.1:47831`.
+
+- Can load private repositories if the helper is signed in with a token that can
+  read them.
+- Can create pull requests through the helper.
+- Requires browser-helper pairing before write operations.
+- PR writes are limited to GitHub sources configured in the helper.
+- The static web app never receives the GitHub token.
+
+For development, sign in with GitHub CLI first:
+
+```bash
+gh auth login --scopes repo
+```
+
+Then click **Use GitHub CLI auth** in the helper.
+
+### Helper Local Source
+
+A helper local source is a folder on this computer, configured in the desktop
+helper.
+
+- The folder must contain `index.json` or `quiz_sets/index.json`.
+- The web app loads local quiz JSON through the helper.
+- The editor can save directly to the loaded local quiz JSON file with
+  **Save to local source**.
+- Local writes require pairing and an explicit confirmation prompt.
+- The helper validates paths so writes stay inside the configured source folder.
+
+Use this when you are editing your local content checkout directly.
+
+## Pairing
+
+Pairing is the handshake between the browser web app and the desktop helper.
+Read-only helper checks and source loading can happen without pairing, but
+write operations require it.
+
+When the web app needs to create a PR or save to a local source, it asks the
+helper for a pairing code. Confirm the matching code in the Tauri helper window.
+The browser receives a local session token for helper requests. That token is
+only for the localhost helper API; it is not a GitHub token.
+
 ## Editing Quiz Sets and Making a PR
 
 The app has a browser-only quiz editor. Open the app, click **editor** in the paper toolbar, edit the current quiz set, then use **Preview in app** to check the result.
@@ -132,6 +208,15 @@ git push -u origin quiz-content-edit
 8. Open GitHub and create a pull request from `quiz-content-edit`.
 
 The editor also opens GitHub’s file editor for the active quiz JSON file. You can use that instead by replacing the file contents with the exported JSON, but the local patch workflow is safer for larger edits.
+
+With the desktop helper running and paired, **Create PR with helper** can create
+the branch, commit, and pull request for the active helper GitHub source. The
+editor shows a confirmation prompt with the repository, branch, file path, and
+quiz set before sending the write request.
+
+For helper local sources, use **Save to local source** instead of PR creation.
+That writes the edited JSON directly to the configured local source folder after
+confirmation.
 
 ## Project Structure
 

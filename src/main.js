@@ -10,6 +10,7 @@ import "./storage/storage.js";
 import "./quiz/practice.js";
 import "./ui/toast.js";
 import "./ui/ui.js";
+import "./ui/sourceSettings.js";
 import "./ui/markerButtons.js";
 import "./quiz/quiz.js";
 import "./flashcards/flashcards.js";

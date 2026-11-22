@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateSidebarShortcutLabel();
     updateRightSidebarAvailability();
     bindUiEvents();
+    bindSourceSettingsEvents();
     bindQuizEditorEvents();
 
     // Command palette input

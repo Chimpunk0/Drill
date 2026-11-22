@@ -314,7 +314,7 @@ function fcShowFeedback(isCorrect, correctText, qId, extraText = null) {
         ? `<div class="fc-feedback-partial">${escapeHtml(extraText)}</div>`
         : "";
     const expBlock = exp
-        ? `<div class="fc-explanation">${escapeHtml(exp)}</div>`
+        ? `<div class="fc-explanation">${renderExplanationHTML(exp)}</div>`
         : "";
 
     fb.className =

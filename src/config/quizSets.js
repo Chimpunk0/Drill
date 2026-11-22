@@ -6,8 +6,19 @@
  * the manifest is missing or malformed.
  */
 
+const ACTIVE_SOURCE_STORAGE_KEY = "drill_active_quiz_source";
+
+function getStoredManifestUrl() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(ACTIVE_SOURCE_STORAGE_KEY) || "null");
+    return stored?.manifestUrl || null;
+  } catch (e) {
+    return null;
+  }
+}
+
 window.QUIZ_MANIFEST_URL =
-  window.QUIZ_MANIFEST_URL || "quiz_sets/index.json";
+  window.QUIZ_MANIFEST_URL || getStoredManifestUrl() || "quiz_sets/index.json";
 
 window.QUIZ_FALLBACK_SETS = window.QUIZ_FALLBACK_SETS || [
   {
@@ -78,6 +89,20 @@ window.QUIZ_SETS = window.QUIZ_SETS || window.QUIZ_FALLBACK_SETS;
 // fallback after it knows which sets exist.
 (function () {
   const params = new URLSearchParams(window.location.search);
+  const manifestParam = params.get("manifest");
+  if (manifestParam) {
+    window.QUIZ_MANIFEST_URL = manifestParam;
+    try {
+      localStorage.setItem(
+        ACTIVE_SOURCE_STORAGE_KEY,
+        JSON.stringify({
+          mode: "single",
+          label: "URL source",
+          manifestUrl: manifestParam,
+        }),
+      );
+    } catch (e) {}
+  }
   const setParam = params.get("set");
   if (setParam) window.QUIZ_SET_ID = setParam;
 })();

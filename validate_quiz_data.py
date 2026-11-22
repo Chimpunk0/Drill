@@ -6,12 +6,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 
 ROOT = Path(__file__).resolve().parent
+GITHUB_OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+GITHUB_REPO_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+GITHUB_BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
+CODE_LANG_RE = re.compile(r"^[A-Za-z0-9_+#.-]+$")
 
 
 def load_dotenv_value(name: str) -> str | None:
@@ -73,8 +78,11 @@ def validate_file(path: Path) -> tuple[int, list[str], list[str]]:
         if not (
             isinstance(section.get("title"), str)
             or isinstance(section.get("titleHtml"), str)
+            or isinstance(section.get("titleParts"), list)
+            or isinstance(section.get("title_parts"), list)
         ):
-            errors.append(f"{prefix}: title or titleHtml is required")
+            errors.append(f"{prefix}: title, titleHtml, or titleParts is required")
+        validate_rich_text(section, "title", prefix, errors)
         questions = section.get("questions")
         if not isinstance(questions, list) or not questions:
             errors.append(f"{prefix}: questions must be a non-empty array")
@@ -96,8 +104,13 @@ def validate_file(path: Path) -> tuple[int, list[str], list[str]]:
             if not (
                 isinstance(question.get("label"), str)
                 or isinstance(question.get("labelHtml"), str)
+                or isinstance(question.get("labelParts"), list)
+                or isinstance(question.get("label_parts"), list)
             ):
-                errors.append(f"{qprefix}: label or labelHtml is required")
+                errors.append(f"{qprefix}: label, labelHtml, or labelParts is required")
+            validate_rich_text(question, "label", qprefix, errors)
+            validate_rich_text(question, "hint", qprefix, errors)
+            validate_rich_text(question, "explanation", qprefix, errors)
 
             qtype = question.get("type")
             if qtype not in {"mcq", "mcq_multi", "text"}:
@@ -125,6 +138,17 @@ def validate_file(path: Path) -> tuple[int, list[str], list[str]]:
             explanation = question.get("explanation")
             if explanation is not None and not isinstance(explanation, str):
                 errors.append(f"{qprefix}: explanation must be a string")
+            for field in (
+                "explanationHtml",
+                "explanation_html",
+                "hintHtml",
+                "hint_html",
+                "imageHtml",
+                "image_html",
+            ):
+                value = question.get(field)
+                if value is not None and not isinstance(value, str):
+                    errors.append(f"{qprefix}: {field} must be a string")
 
     return question_count, errors, warnings
 
@@ -165,7 +189,10 @@ def validate_manifest(path: Path) -> tuple[list[Path], list[str], list[str]]:
         if not isinstance(data_url, str) or not data_url.strip():
             errors.append(f"{prefix}: dataUrl is required")
             continue
-        validate_source(entry.get("source"), prefix, errors)
+        if data_url.startswith(("/", "#")) or ".." in Path(data_url).parts:
+            errors.append(f"{prefix}: dataUrl must be a relative manifest path")
+            continue
+        validate_source(entry.get("source"), data_url, prefix, errors)
         if "://" in data_url or data_url.startswith(("/", "#")):
             warnings.append(f"{prefix}: external/absolute dataUrl not validated: {data_url}")
             continue
@@ -177,25 +204,87 @@ def validate_manifest(path: Path) -> tuple[list[Path], list[str], list[str]]:
     return data_paths, errors, warnings
 
 
-def validate_source(source: Any, prefix: str, errors: list[str]) -> None:
+def validate_source(source: Any, data_url: str, prefix: str, errors: list[str]) -> None:
     if source is None:
+        errors.append(f"{prefix}: source is required")
         return
     if not isinstance(source, dict):
         errors.append(f"{prefix}: source must be an object")
         return
+    allowed_fields = {"type", "owner", "repo", "branch", "path"}
+    unknown_fields = sorted(set(source) - allowed_fields)
+    if unknown_fields:
+        errors.append(f"{prefix}: source has unknown fields: {unknown_fields!r}")
     source_type = source.get("type")
     if source_type != "github":
         errors.append(f"{prefix}: source.type must be github")
-        return
     for field in ("owner", "repo", "branch", "path"):
         value = source.get(field)
         if not isinstance(value, str) or not value.strip():
             errors.append(f"{prefix}: source.{field} is required")
+    owner = source.get("owner")
+    if isinstance(owner, str) and owner.strip() and not GITHUB_OWNER_RE.fullmatch(owner):
+        errors.append(f"{prefix}: source.owner is not a valid GitHub owner")
+    repo = source.get("repo")
+    if isinstance(repo, str) and repo.strip() and not GITHUB_REPO_RE.fullmatch(repo):
+        errors.append(f"{prefix}: source.repo is not a valid GitHub repo name")
+    branch = source.get("branch")
+    if isinstance(branch, str) and branch.strip():
+        if branch.startswith(("/", ".")) or branch.endswith("/") or ".." in Path(branch).parts:
+            errors.append(f"{prefix}: source.branch must be a relative branch name")
+        elif not GITHUB_BRANCH_RE.fullmatch(branch):
+            errors.append(f"{prefix}: source.branch contains invalid characters")
     path = source.get("path")
     if isinstance(path, str) and (
         path.startswith(("/", "#")) or "://" in path or ".." in Path(path).parts
     ):
         errors.append(f"{prefix}: source.path must be a relative repo path")
+    elif isinstance(path, str):
+        if not path.startswith("quiz_sets/"):
+            errors.append(f"{prefix}: source.path must start with quiz_sets/")
+        expected_path = PurePosixPath("quiz_sets", data_url).as_posix()
+        if data_url and path != expected_path:
+            errors.append(
+                f"{prefix}: source.path must match dataUrl as {expected_path!r}"
+            )
+
+
+def validate_rich_text(
+    item: dict[str, Any], base_key: str, prefix: str, errors: list[str]
+) -> None:
+    for key in (f"{base_key}Parts", f"{base_key}_parts"):
+        if key not in item:
+            continue
+        parts = item[key]
+        if not isinstance(parts, list) or not parts:
+            errors.append(f"{prefix}: {key} must be a non-empty array")
+            continue
+        for index, part in enumerate(parts, start=1):
+            part_prefix = f"{prefix}: {key}[{index}]"
+            if not isinstance(part, dict):
+                errors.append(f"{part_prefix} must be an object")
+                continue
+            part_type = part.get("type")
+            if part_type == "text":
+                if not isinstance(part.get("text"), str):
+                    errors.append(f"{part_prefix}.text is required")
+            elif part_type == "inlineCode":
+                if not isinstance(part.get("code"), str) or not part["code"]:
+                    errors.append(f"{part_prefix}.code is required")
+            elif part_type == "codeBlock":
+                if not isinstance(part.get("code"), str) or not part["code"]:
+                    errors.append(f"{part_prefix}.code is required")
+                language = part.get("language")
+                if language is not None and (
+                    not isinstance(language, str)
+                    or not language.strip()
+                    or not CODE_LANG_RE.fullmatch(language)
+                ):
+                    errors.append(f"{part_prefix}.language is invalid")
+            else:
+                errors.append(
+                    f"{part_prefix}.type must be text, inlineCode, or codeBlock"
+                )
 
 
 def validate_options_question(
@@ -218,8 +307,11 @@ def validate_options_question(
         if not (
             isinstance(option.get("text"), str)
             or isinstance(option.get("html"), str)
+            or isinstance(option.get("textParts"), list)
+            or isinstance(option.get("text_parts"), list)
         ):
-            errors.append(f"{prefix}: option {option_index} needs text or html")
+            errors.append(f"{prefix}: option {option_index} needs text, html, or textParts")
+        validate_rich_text(option, "text", f"{prefix}: option {option_index}", errors)
 
     answer = question.get("answer")
     if question.get("type") == "mcq":

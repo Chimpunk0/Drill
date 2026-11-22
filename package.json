@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && python3 tools/copy_static_assets.py",
+    "build": "python3 validate_quiz_data.py --all && vite build && python3 tools/copy_static_assets.py",
     "preview": "vite preview",
     "test": "node --test",
     "validate": "python3 validate_quiz_data.py --all"

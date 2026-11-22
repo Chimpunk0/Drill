@@ -5,11 +5,27 @@ const EDITOR_DEFAULT_GITHUB_SOURCE = {
     branch: "main",
 };
 
+const DESKTOP_HELPER_BASE_URL = window.DRILL_DESKTOP_HELPER_URL || "http://127.0.0.1:47831";
+const DESKTOP_HELPER_SESSION_KEY = "drill_desktop_helper_session";
+
+function getDesktopHelperOrigin() {
+    try {
+        return new URL(DESKTOP_HELPER_BASE_URL).origin;
+    } catch (e) {
+        return "http://127.0.0.1:47831";
+    }
+}
+
 const editorState = {
     draft: null,
     selectedSection: 0,
     selectedQuestion: 0,
     dirty: false,
+    helper: {
+        checked: false,
+        available: false,
+        health: null,
+    },
 };
 
 function editorStorageKey() {
@@ -61,6 +77,173 @@ function getQuizSetGithubSource() {
         ...EDITOR_DEFAULT_GITHUB_SOURCE,
         path: filePath,
     };
+}
+
+function getQuizSetLocalHelperTarget() {
+    const set = window.getCurrentQuizSet?.();
+    const dataUrl = set?.dataUrl || window.getQuizDataUrl?.();
+    if (!dataUrl) return null;
+    let url;
+    try {
+        url = new URL(dataUrl, window.location.href);
+    } catch (e) {
+        return null;
+    }
+    if (url.origin !== getDesktopHelperOrigin()) return null;
+    const prefix = "/sources/file/";
+    if (!url.pathname.startsWith(prefix)) return null;
+    const tail = url.pathname.slice(prefix.length);
+    const parts = tail.split("/").filter(Boolean).map((part) => decodeURIComponent(part));
+    if (parts.length < 2) return null;
+    return {
+        sourceId: parts[0],
+        relativePath: parts.slice(1).join("/"),
+    };
+}
+
+function helperEndpoint(path) {
+    return `${DESKTOP_HELPER_BASE_URL.replace(/\/$/, "")}${path}`;
+}
+
+function confirmGitHubWrite(source, data) {
+    const repo = `${source.owner}/${source.repo}`;
+    return confirm([
+        "Create a GitHub pull request through the desktop helper?",
+        "",
+        `Repository: ${repo}`,
+        `Base branch: ${source.branch}`,
+        `File: ${source.path}`,
+        `Quiz set: ${data.label || data.setId}`,
+        "",
+        "The helper will create a branch, commit this quiz JSON, and open a pull request.",
+    ].join("\n"));
+}
+
+function confirmLocalSourceWrite(target, data) {
+    return confirm([
+        "Save this quiz draft to the local source file?",
+        "",
+        `Source ID: ${target.sourceId}`,
+        `File: ${target.relativePath}`,
+        `Quiz set: ${data.label || data.setId}`,
+        "",
+        "This writes directly to the configured local folder on this computer.",
+    ].join("\n"));
+}
+
+function getHelperSessionToken() {
+    try {
+        return localStorage.getItem(DESKTOP_HELPER_SESSION_KEY) || "";
+    } catch (e) {
+        return "";
+    }
+}
+
+function saveHelperSessionToken(token) {
+    try {
+        localStorage.setItem(DESKTOP_HELPER_SESSION_KEY, token);
+    } catch (e) {}
+}
+
+function clearHelperSessionToken() {
+    try {
+        localStorage.removeItem(DESKTOP_HELPER_SESSION_KEY);
+    } catch (e) {}
+}
+
+function setHelperStatus(message, state = "unknown") {
+    const container = document.getElementById("quiz-editor-helper");
+    const label = document.getElementById("quiz-editor-helper-status");
+    const prButton = document.getElementById("quiz-editor-helper-pr-btn");
+    const localSaveButton = document.getElementById("quiz-editor-helper-local-save-btn");
+    if (container) container.dataset.state = state;
+    if (label) label.textContent = message;
+    if (prButton) prButton.disabled = state !== "available";
+    if (localSaveButton) localSaveButton.disabled = state !== "available" || !getQuizSetLocalHelperTarget();
+}
+
+async function fetchDesktopHelper(path, options = {}, timeoutMs = 1200) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(helperEndpoint(path), {
+            ...options,
+            mode: "cors",
+            credentials: "omit",
+            signal: controller.signal,
+            headers: {
+                "Content-Type": "application/json",
+                ...(getHelperSessionToken() ? { "X-Drill-Helper-Session": getHelperSessionToken() } : {}),
+                ...(options.headers || {}),
+            },
+        });
+    } finally {
+        window.clearTimeout(timeout);
+    }
+}
+
+function wait(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+async function ensureDesktopHelperPairing() {
+    if (getHelperSessionToken()) return getHelperSessionToken();
+
+    const response = await fetchDesktopHelper("/pairing/request", {
+        method: "POST",
+        body: JSON.stringify({ origin: window.location.origin || window.location.href }),
+    }, 3000);
+    const started = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(started.error || `Pairing failed with HTTP ${response.status}`);
+    }
+    const request = started.request;
+    if (!request?.id) throw new Error("Desktop helper did not return a pairing request.");
+    editorStatus(`Approve browser pairing in the desktop helper. Code: ${request.userCode}`, "info");
+    setHelperStatus(`Pairing requested. Code: ${request.userCode}`, "checking");
+
+    const deadline = Date.now() + 120000;
+    while (Date.now() < deadline) {
+        await wait(1500);
+        const poll = await fetchDesktopHelper(`/pairing/status?id=${encodeURIComponent(request.id)}`, {}, 3000);
+        const status = await poll.json().catch(() => ({}));
+        if (!poll.ok) throw new Error(status.error || `Pairing status failed with HTTP ${poll.status}`);
+        if (status.request?.rejected) throw new Error("Pairing was rejected in the desktop helper.");
+        if (status.paired && status.token) {
+            saveHelperSessionToken(status.token);
+            setHelperStatus("Desktop helper paired.", "available");
+            editorStatus("Desktop helper pairing approved.", "success");
+            return status.token;
+        }
+    }
+
+    throw new Error("Pairing timed out. Try again and approve the request in the helper window.");
+}
+
+async function checkDesktopHelper({ silent = false } = {}) {
+    setHelperStatus("Checking desktop helper...", "checking");
+    try {
+        const response = await fetchDesktopHelper("/health");
+        if (!response.ok) throw new Error(`Desktop helper returned HTTP ${response.status}.`);
+        const health = await response.json();
+        editorState.helper = {
+            checked: true,
+            available: Boolean(health?.ok),
+            health,
+        };
+        setHelperStatus(`Desktop helper connected (${health.version || "unknown version"}).`, "available");
+        if (!silent) editorStatus("Desktop helper is available.", "success");
+        return true;
+    } catch (e) {
+        editorState.helper = {
+            checked: true,
+            available: false,
+            health: null,
+        };
+        setHelperStatus("Desktop helper unavailable. Use PR bundle fallback.", "unavailable");
+        if (!silent) editorStatus(`Desktop helper unavailable: ${e.message}`, "error");
+        return false;
+    }
 }
 
 function normalizeDraftData(data) {
@@ -614,6 +797,117 @@ function exportPrBundle() {
     window.open(`https://github.com/${repoSlug}/edit/${source.branch}/${filePath}`, "_blank", "noopener");
 }
 
+async function createPrWithDesktopHelper() {
+    updateFromForm();
+    const data = normalizeDraftData(editorState.draft);
+    const issues = validateQuizData(data);
+    if (issues.length) {
+        editorStatus(`Desktop helper PR blocked: ${issues[0]}`, "error");
+        return;
+    }
+
+    if (!editorState.helper.available) {
+        const available = await checkDesktopHelper({ silent: true });
+        if (!available) {
+            editorStatus("Desktop helper is not running. Use PR bundle fallback for now.", "error");
+            return;
+        }
+    }
+
+    const source = getQuizSetGithubSource();
+    if (!confirmGitHubWrite(source, data)) {
+        editorStatus("GitHub PR creation cancelled.", "info");
+        return;
+    }
+
+    setHelperStatus("Sending draft to desktop helper...", "checking");
+    try {
+        await ensureDesktopHelperPairing();
+        const response = await fetchDesktopHelper("/pull-requests/quiz-set", {
+            method: "POST",
+            body: JSON.stringify({
+                setId: data.setId,
+                quizSet: data,
+                source,
+                confirmed: true,
+                pullRequest: {
+                    title: `Update ${data.label || data.setId} quiz content`,
+                    body: "Created from the Drill web editor through the local desktop helper.",
+                },
+            }),
+        }, 6000);
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            if (response.status === 401) clearHelperSessionToken();
+            const next = result.nextAction ? ` ${result.nextAction}` : "";
+            throw new Error(`${result.error || `HTTP ${response.status}`}${next}`);
+        }
+        if (result.prUrl) window.open(result.prUrl, "_blank", "noopener");
+        editorStatus(result.prUrl ? `Pull request created: ${result.prUrl}` : "Desktop helper accepted the draft.", "success");
+        setHelperStatus("Desktop helper connected.", "available");
+    } catch (e) {
+        setHelperStatus("Desktop helper connected, but PR creation is not ready.", "available");
+        editorStatus(`Desktop helper PR failed: ${e.message}`, "error");
+    }
+}
+
+async function saveToLocalSourceWithDesktopHelper() {
+    updateFromForm();
+    const data = normalizeDraftData(editorState.draft);
+    const issues = validateQuizData(data);
+    if (issues.length) {
+        editorStatus(`Local save blocked: ${issues[0]}`, "error");
+        return;
+    }
+
+    const target = getQuizSetLocalHelperTarget();
+    if (!target) {
+        editorStatus("Local save is available only for quiz sets loaded from a desktop-helper local source.", "error");
+        return;
+    }
+
+    if (!confirmLocalSourceWrite(target, data)) {
+        editorStatus("Local source save cancelled.", "info");
+        return;
+    }
+
+    if (!editorState.helper.available) {
+        const available = await checkDesktopHelper({ silent: true });
+        if (!available) {
+            editorStatus("Desktop helper is not running. Save draft or download JSON for now.", "error");
+            return;
+        }
+    }
+
+    setHelperStatus("Saving draft to local source...", "checking");
+    try {
+        await ensureDesktopHelperPairing();
+        const response = await fetchDesktopHelper("/local-source/quiz-set", {
+            method: "POST",
+            body: JSON.stringify({
+                sourceId: target.sourceId,
+                relativePath: target.relativePath,
+                quizSet: data,
+                confirmed: true,
+            }),
+        }, 6000);
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            if (response.status === 401) clearHelperSessionToken();
+            const next = result.nextAction ? ` ${result.nextAction}` : "";
+            throw new Error(`${result.error || `HTTP ${response.status}`}${next}`);
+        }
+        window.QUIZ_ORIGINAL_DATA = clone(data);
+        clearStoredDraft();
+        editorState.dirty = false;
+        editorStatus(`Saved ${result.relativePath || target.relativePath} to local source.`, "success");
+        setHelperStatus("Desktop helper connected.", "available");
+    } catch (e) {
+        setHelperStatus("Desktop helper connected, but local save failed.", "available");
+        editorStatus(`Local source save failed: ${e.message}`, "error");
+    }
+}
+
 function resetDraft() {
     if (!confirm("Reset local quiz editor draft for this set?")) return;
     clearStoredDraft();
@@ -649,6 +943,7 @@ function openQuizEditor() {
     renderEditor();
     const issues = validateQuizData(editorState.draft);
     editorStatus(issues.length ? `${issues.length} validation issue(s). First: ${issues[0]}` : "Draft is ready.", issues.length ? "error" : "success");
+    checkDesktopHelper({ silent: true });
 }
 
 function closeQuizEditor() {
@@ -679,6 +974,9 @@ function bindQuizEditorEvents() {
     });
     bind("quiz-editor-export-btn", "click", exportJson);
     bind("quiz-editor-pr-btn", "click", exportPrBundle);
+    bind("quiz-editor-helper-refresh-btn", "click", () => checkDesktopHelper());
+    bind("quiz-editor-helper-local-save-btn", "click", saveToLocalSourceWithDesktopHelper);
+    bind("quiz-editor-helper-pr-btn", "click", createPrWithDesktopHelper);
     bind("quiz-editor-reset-btn", "click", resetDraft);
     bind("quiz-editor-import-btn", "click", () => document.getElementById("quiz-editor-import-file")?.click());
     bind("quiz-editor-import-file", "change", (event) => importJsonFile(event.target.files?.[0]));

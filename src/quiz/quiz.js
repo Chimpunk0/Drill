@@ -16,10 +16,17 @@ function buildFeedbackHTML(
         html += `<div class="feedback-correct-answer">Correct answer: <strong>${escapeHtml(correctAnswerText)}</strong></div>`;
     }
     if (explanation) {
-        html += `<div class="feedback-explanation">${escapeHtml(explanation)}</div>`;
+        html += `<div class="feedback-explanation">${renderExplanationHTML(explanation)}</div>`;
     }
     html += `</div>`;
     return html;
+}
+
+function renderExplanationHTML(explanation) {
+    if (explanation && typeof explanation === "object" && typeof explanation.html === "string") {
+        return explanation.html;
+    }
+    return escapeHtml(explanation);
 }
 
 function evaluateQuiz() {
@@ -662,6 +669,7 @@ const quizApi = {
     evaluateTextKeywordAnswer,
     getPartialTextKeywordAnswerText,
     setQuestionMultiOptionStates,
+    renderExplanationHTML,
     escapeHtml,
     getAutoExplanationFromQuestionEl,
     getAutoExplanationFromFcQuestion,
@@ -691,6 +699,7 @@ export {
     evaluateTextKeywordAnswer,
     getPartialTextKeywordAnswerText,
     setQuestionMultiOptionStates,
+    renderExplanationHTML,
     escapeHtml,
     getAutoExplanationFromQuestionEl,
     getAutoExplanationFromFcQuestion,
