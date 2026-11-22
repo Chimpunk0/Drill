@@ -123,7 +123,7 @@ function openFlashcards(forceNew = false) {
     );
     if (fcQueue.length === 0) {
         clearFlashcardProgress(fcSectionIds);
-        alert("No sections are selected.");
+        showToast("No sections are selected.");
         return;
     }
     resetFlashcardFooter();

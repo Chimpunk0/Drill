@@ -39,9 +39,7 @@ function practiceWrongAnswers() {
         ? incorrectQuestionIds
         : loadWrongAnswerIds();
     if (ids.length === 0) {
-        alert(
-            "No wrong answers to practice.\nEvaluate the quiz first.",
-        );
+        showToast("No wrong answers to practice. Evaluate the quiz first.");
         return;
     }
     incorrectQuestionIds = ids;
@@ -92,7 +90,7 @@ function reviewWrongAnswers() {
         ? incorrectQuestionIds
         : loadWrongAnswerIds();
     if (ids.length === 0) {
-        alert("There are no saved wrong answers.");
+        showToast("There are no saved wrong answers.");
         return;
     }
     document.querySelectorAll(".question").forEach((q) => {

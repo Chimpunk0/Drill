@@ -67,10 +67,10 @@ function applySectionFilter({ announce = false } = {}) {
                   checkedSections.length,
                   totalSections,
               );
-    console.log(msg);
+    if (announce) showToast(msg);
 
     if (checkedSections.length === 0) {
-        alert(UI_STRINGS.filter.emptySelection);
+        showToast(UI_STRINGS.filter.emptySelection);
         selectAllSections(true);
         applySectionFilter();
     }

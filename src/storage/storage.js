@@ -117,6 +117,26 @@ function clearStorage() {
     } catch (e) {}
 }
 
+function getSavedAnswersSnapshot() {
+    try {
+        return localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+        return null;
+    }
+}
+
+function restoreSavedAnswersSnapshot(raw) {
+    try {
+        if (raw === null) {
+            localStorage.removeItem(STORAGE_KEY);
+        } else {
+            localStorage.setItem(STORAGE_KEY, raw);
+        }
+    } catch (e) {}
+    loadAnswers();
+    updateQuizProgress();
+}
+
 function normalizeSectionIds(sectionIds) {
     return Array.from(new Set(sectionIds || [])).sort();
 }
@@ -395,6 +415,8 @@ Object.assign(window, {
     updateWrongAnswerControls,
     loadAnswers,
     clearStorage,
+    getSavedAnswersSnapshot,
+    restoreSavedAnswersSnapshot,
     normalizeSectionIds,
     getFlashcardSectionKey,
     loadAllFlashcardProgress,
@@ -423,6 +445,8 @@ export {
     updateWrongAnswerControls,
     loadAnswers,
     clearStorage,
+    getSavedAnswersSnapshot,
+    restoreSavedAnswersSnapshot,
     normalizeSectionIds,
     getFlashcardSectionKey,
     loadAllFlashcardProgress,

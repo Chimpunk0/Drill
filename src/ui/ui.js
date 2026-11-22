@@ -33,6 +33,28 @@ import { generateTreeNav, handleScroll } from "./treeNav.js";
 
 initResponsiveSidebar();
 
+function snapshotHasAnswers(snapshot) {
+    if (!snapshot) return false;
+    try {
+        return Object.keys(JSON.parse(snapshot)).length > 0;
+    } catch (e) {
+        return false;
+    }
+}
+
+function clearAnswersWithUndo(message = "Answers cleared.") {
+    const snapshot = window.getSavedAnswersSnapshot?.();
+    window.clearQuiz?.();
+    if (snapshotHasAnswers(snapshot)) {
+        showToast(message, {
+            action: {
+                label: "Undo",
+                onClick: () => window.restoreSavedAnswersSnapshot?.(snapshot),
+            },
+        });
+    }
+}
+
 function bindUiEvents() {
     const bind = (id, event, handler) => {
         const el = document.getElementById(id);
@@ -64,15 +86,26 @@ function bindUiEvents() {
 
     bind("menu-toggle", "click", toggleSidebar);
     bind("shuffle-btn", "click", () => {
+        const snapshot = window.getSavedAnswersSnapshot?.();
         window.shuffleQuestions?.();
         window.shuffleOptions?.();
         window.clearQuiz?.();
+        if (snapshotHasAnswers(snapshot)) {
+            showToast("Questions shuffled — answers cleared.", {
+                action: {
+                    label: "Undo",
+                    onClick: () =>
+                        window.restoreSavedAnswersSnapshot?.(snapshot),
+                },
+            });
+        }
     });
     bind("practice-btn", "click", () => window.practiceWrongAnswers?.());
     bind("review-wrong-btn", "click", () => window.reviewWrongAnswers?.());
     bind("clear-wrong-btn", "click", () => window.clearWrongAnswerHistory?.());
     bind("eval-btn", "click", () => window.evaluateQuiz?.());
-    bind("clear-btn", "click", () => window.clearQuiz?.());
+    bind("clear-btn", "click", () => clearAnswersWithUndo());
+    bind("next-mistake-btn", "click", () => window.goToNextMistake?.());
 
     bind("fc-close-btn", "click", () => window.closeFlashcards?.());
     bind("fc-end-btn", "click", () => window.closeFlashcards?.());
@@ -130,6 +163,7 @@ function bindUiEvents() {
 }
 
 const exportedUi = {
+    clearAnswersWithUndo,
     getDefaultSidebarShortcut,
     getSidebarShortcut,
     formatShortcut,
@@ -160,6 +194,7 @@ const exportedUi = {
 Object.assign(window, exportedUi);
 
 export {
+    clearAnswersWithUndo,
     getDefaultSidebarShortcut,
     getSidebarShortcut,
     formatShortcut,
