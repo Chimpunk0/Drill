@@ -261,6 +261,7 @@ button.marker-button:disabled {
 
 button.marker-button {
     color: var(--marker-text, var(--marker-ink)) !important;
+    font-family: var(--font-hand);
 }
 
 button.marker-button:active {
@@ -360,7 +361,7 @@ button.marker-button.fc-btn-next:disabled {
     background-image: url("../assets/light-paper-fibers.png");
     background-size: 360px 360px;
     color: #111111;
-    font-family: "Segoe Print", "Comic Sans MS", "Comic Neue", cursive, system-ui, sans-serif;
+    font-family: var(--font-hand);
 }
 
 .quiz-editor-panel .quiz-editor-header,

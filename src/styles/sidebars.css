@@ -28,7 +28,7 @@
         8px 10px 0 rgba(17, 17, 17, 0.1),
         18px 22px 34px rgba(17, 17, 17, 0.18);
     color: #111111;
-    font-family: "Segoe Print", "Comic Sans MS", "Comic Neue", cursive, system-ui, sans-serif;
+    font-family: var(--font-hand);
     font-synthesis: none;
 }
 
@@ -99,9 +99,7 @@
     color: #111111;
     cursor: pointer;
     font:
-        800 0.82rem/1 "Segoe Print",
-        "Comic Sans MS",
-        sans-serif;
+        800 0.82rem/1 var(--font-hand);
     letter-spacing: 0;
     text-transform: none;
 }
@@ -672,22 +670,29 @@
 
 .command-palette {
     width: min(560px, 100%);
-    background: var(--secondary-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
+    background-color: var(--paper-bg);
+    background-image: url("../assets/light-paper-fibers.png");
+    background-size: 360px 360px;
+    border: 2px solid var(--paper-ink);
+    border-radius: 8px;
     overflow: hidden;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--paper-shadow);
+    color: var(--paper-ink);
 }
 
 .command-palette-input {
     width: 100%;
     padding: 1rem 1.1rem;
     border: none;
-    border-bottom: 1px solid var(--border-color);
-    background: var(--secondary-bg);
-    color: var(--text-primary);
+    border-bottom: 1px solid var(--paper-rule);
+    background: rgba(255, 249, 223, 0.38);
+    color: var(--paper-ink);
     font-size: 1rem;
     outline: none;
+}
+
+.command-palette-input::placeholder {
+    color: var(--paper-muted-ink);
 }
 
 .command-palette-list {
@@ -699,9 +704,9 @@
 .command-palette-item {
     width: 100%;
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     background: transparent;
-    color: var(--text-primary);
+    color: var(--paper-ink);
     cursor: pointer;
     padding: 0.75rem 0.9rem;
     text-align: left;
@@ -710,6 +715,20 @@
 
 .command-palette-item:hover,
 .command-palette-item.active {
-    background: color-mix(in srgb, var(--accent-color) 12%, transparent);
-    color: var(--accent-color);
+    background: var(--paper-highlight);
+    color: var(--paper-ink);
+}
+
+[data-theme="dark"] .command-palette {
+    background-blend-mode: overlay;
+}
+
+[data-theme="dark"] .command-palette-input {
+    background: rgba(244, 240, 220, 0.06);
+    color: var(--paper-ink);
+}
+
+[data-theme="dark"] .command-palette-item:hover,
+[data-theme="dark"] .command-palette-item.active {
+    color: #211800;
 }

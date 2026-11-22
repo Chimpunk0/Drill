@@ -2,10 +2,6 @@
 
 /* Section Styles */
 .section {
-    --quiz-paper: #efe7c9;
-    --quiz-ink: #2f2f2b;
-    --quiz-binding: #111111;
-    --quiz-pencil: #e0a72e;
     background: var(--quiz-paper);
     border: 2px solid var(--quiz-ink);
     border-radius: 10px;
@@ -22,10 +18,6 @@
 }
 
 [data-theme="dark"] .section {
-    --quiz-paper: #2f3136;
-    --quiz-ink: #f4f1e8;
-    --quiz-binding: #181a1f;
-    --quiz-pencil: #c3b266;
     border-color: #111318;
     box-shadow:
         rgba(255, 255, 255, 0.08) 0 2px 0 inset,

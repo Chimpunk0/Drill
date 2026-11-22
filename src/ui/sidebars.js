@@ -72,6 +72,29 @@ function toggleRightSidebar() {
     const willOpen = !window.rightSidebarVisible;
     window.rightSidebarVisible = willOpen;
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        clearRightSidebarFrameTimers();
+        rightSidebar.classList.remove(
+            "paper-ready",
+            "paper-opening",
+            "paper-closing",
+        );
+        rightSidebar.classList.toggle("hidden", !willOpen);
+        rightSidebar.dataset.paperFrame = "end";
+        if (willOpen) {
+            rightSidebar.classList.add("paper-ready");
+            if (window.innerWidth > 768) {
+                mainContent.classList.add("with-right-sidebar");
+            }
+        } else {
+            rightSidebar.dataset.paperFrame = "start";
+            if (window.innerWidth > 768) {
+                mainContent.classList.remove("with-right-sidebar");
+            }
+        }
+        return;
+    }
+
     if (willOpen) {
         rightSidebar.classList.remove("hidden");
         rightSidebar.classList.remove("paper-ready");

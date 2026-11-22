@@ -18,6 +18,13 @@ body {
     --top-bar-height: 49px;
     --top-bar-content-gap: 3.5rem;
 
+    --font-hand: "Shantell Sans Variable", "Segoe Print", "Comic Sans MS", cursive, system-ui, sans-serif;
+
+    --quiz-paper: #efe7c9;
+    --quiz-ink: #2f2f2b;
+    --quiz-binding: #111111;
+    --quiz-pencil: #e0a72e;
+
     /* Light mode — paper / school */
     /* Change the light background color here. */
     --primary-bg: #777b8f;
@@ -89,6 +96,10 @@ body {
     --code-comment: #8491a3;
     --grid-vignette: rgba(0, 0, 0, 0.56);
     --grid-pattern-opacity: 0.75;
+    --quiz-paper: #2f3136;
+    --quiz-ink: #f4f1e8;
+    --quiz-binding: #181a1f;
+    --quiz-pencil: #c3b266;
     --paper-bg: #302f29;
     --paper-bg-strong: #3a382f;
     --paper-bg-muted: #26251f;
@@ -550,4 +561,97 @@ h1 {
 
 [data-theme="dark"] .theme-toggle:hover {
     background: rgba(255, 255, 255, 0.08);
+}
+
+/* Focus visibility */
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--quiz-pencil) 72%, transparent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.option:has(input:focus-visible),
+.filter-item:has(input:focus-visible) {
+    outline: 2px dashed var(--quiz-pencil);
+    outline-offset: 2px;
+}
+
+/* Toast notifications */
+#toast-host {
+    position: fixed;
+    top: calc(var(--top-bar-height) + 0.9rem);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: min(92vw, 480px);
+    padding: 0.7rem 1.1rem;
+    background: var(--paper-highlight);
+    border: 2px solid var(--paper-ink);
+    border-radius: 4px;
+    box-shadow: 4px 5px 0 rgba(65, 48, 21, 0.28);
+    color: #2d2416;
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    font-weight: 700;
+    transform: rotate(-0.6deg);
+}
+
+.toast-action {
+    flex: 0 0 auto;
+    border: 2px solid #2d2416;
+    border-radius: 10px 8px 11px 9px;
+    background: rgba(255, 255, 255, 0.5);
+    color: #2d2416;
+    padding: 0.2rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.toast-action:hover {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="dark"] .toast {
+    background: var(--paper-highlight);
+    border-color: #211800;
+    color: #211800;
+    box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .toast-action {
+    border-color: #211800;
+    color: #211800;
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
 }
