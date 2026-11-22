@@ -1,19 +1,26 @@
 // ─── Sticky-note toast notifications ─────────────────────────────────────
 let toastTimer = null;
 
-function showToast(message, { action } = {}) {
+function ensureToastHost() {
     let host = document.getElementById("toast-host");
     if (!host) {
         host = document.createElement("div");
         host.id = "toast-host";
+        host.setAttribute("role", "status");
+        host.setAttribute("aria-live", "polite");
         document.body.appendChild(host);
     }
+    return host;
+}
+
+document.addEventListener("DOMContentLoaded", ensureToastHost);
+
+function showToast(message, { action } = {}) {
+    const host = ensureToastHost();
     host.innerHTML = "";
 
     const toast = document.createElement("div");
     toast.className = "toast";
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
 
     const text = document.createElement("span");
     text.textContent = message;
