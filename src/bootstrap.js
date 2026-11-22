@@ -64,7 +64,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             } else {
                 mainContent.classList.add("full-width");
             }
-            mainContent.classList.toggle("with-right-sidebar", rightSidebarVisible);
+            mainContent.classList.toggle(
+                "with-right-sidebar",
+                rightSidebarVisible && window.innerWidth > 1100,
+            );
         } else {
             if (sidebarVisible) {
                 overlay.classList.add("visible");

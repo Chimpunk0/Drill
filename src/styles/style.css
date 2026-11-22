@@ -464,6 +464,25 @@ h1 {
 }
 
 /* Mobile Responsive */
+@media (max-width: 1280px) {
+    :root {
+        --sidebar-width: 340px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .main-content.with-right-sidebar {
+        width: 100%;
+        max-width: 100%;
+        margin-right: 0;
+    }
+
+    .right-sidebar {
+        width: min(86vw, var(--right-sidebar-width));
+        z-index: 1100;
+    }
+}
+
 @media (max-width: 768px) {
     :root {
         --sidebar-width: min(92vw, 360px);
@@ -507,7 +526,8 @@ h1 {
 
     .top-bar-actions .flashcards-toolbar-btn {
         order: 2;
-        position: static;
+        position: relative;
+        left: auto;
         transform: none;
     }
 

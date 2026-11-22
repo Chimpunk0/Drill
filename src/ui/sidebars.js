@@ -83,12 +83,12 @@ function toggleRightSidebar() {
         rightSidebar.dataset.paperFrame = "end";
         if (willOpen) {
             rightSidebar.classList.add("paper-ready");
-            if (window.innerWidth > 768) {
+            if (window.innerWidth > 1100) {
                 mainContent.classList.add("with-right-sidebar");
             }
         } else {
             rightSidebar.dataset.paperFrame = "start";
-            if (window.innerWidth > 768) {
+            if (window.innerWidth > 1100) {
                 mainContent.classList.remove("with-right-sidebar");
             }
         }
@@ -114,7 +114,7 @@ function toggleRightSidebar() {
             },
         );
         playRightSidebarPaperMotion(rightSidebar, "paper-opening");
-        if (window.innerWidth > 768) {
+        if (window.innerWidth > 1100) {
             mainContent.classList.add("with-right-sidebar");
         }
     } else {
@@ -134,7 +134,7 @@ function toggleRightSidebar() {
             },
         );
         playRightSidebarPaperMotion(rightSidebar, "paper-closing");
-        if (window.innerWidth > 768) {
+        if (window.innerWidth > 1100) {
             mainContent.classList.remove("with-right-sidebar");
         }
     }
