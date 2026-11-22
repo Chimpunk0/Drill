@@ -261,7 +261,7 @@ function evaluateQuiz() {
     nextMistakeCursor = -1;
     updateNextMistakeButton();
     updateQuizProgress();
-    syncTreeNavResults?.();
+    window.syncTreeNavResults?.();
 }
 
 let nextMistakeCursor = -1;
@@ -269,15 +269,19 @@ let nextMistakeCursor = -1;
 function updateNextMistakeButton() {
     const btn = document.getElementById("next-mistake-btn");
     if (!btn) return;
-    const wrongCount = document.querySelectorAll(
-        '.question[data-result="wrong"]',
-    ).length;
-    const unansweredCount = document.querySelectorAll(
-        '.question[data-result="unanswered"]',
-    ).length;
-    const count = wrongCount || unansweredCount;
+    const isVisible = (q) =>
+        q.style.display !== "none" &&
+        q.closest(".section")?.style.display !== "none";
+    const wrongCount = Array.from(
+        document.querySelectorAll('.question[data-result="wrong"]'),
+    ).filter(isVisible).length;
+    const count =
+        wrongCount ||
+        Array.from(
+            document.querySelectorAll('.question[data-result="unanswered"]'),
+        ).filter(isVisible).length;
     btn.hidden = count === 0;
-    btn.textContent = `Next mistake (${count}) ↓`;
+    window.setButtonLabel?.(btn, `Next mistake (${count}) ↓`);
 }
 
 function goToNextMistake() {
@@ -377,7 +381,7 @@ function clearQuiz() {
     updateWrongAnswerControls();
     clearStorage();
     updateQuizProgress();
-    syncTreeNavResults?.();
+    window.syncTreeNavResults?.();
 }
 
 function getOptionText(questionEl, val) {

@@ -247,6 +247,15 @@ function enhanceButton(button) {
     });
 }
 
+function setButtonLabel(button, text) {
+    const content = button.querySelector(".marker-button__content");
+    if (content) {
+        content.textContent = text;
+    } else {
+        button.textContent = text;
+    }
+}
+
 function enhanceMarkerButtons(root = document) {
     if (root instanceof HTMLButtonElement && root.matches(MARKER_BUTTON_SELECTOR)) {
         enhanceButton(root);
@@ -272,3 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
         subtree: true,
     });
 });
+
+Object.assign(window, { setButtonLabel });
+
+export { setButtonLabel };

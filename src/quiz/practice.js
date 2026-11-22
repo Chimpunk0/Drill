@@ -81,7 +81,7 @@ function practiceWrongAnswers() {
     document.getElementById("result-container").style.display =
         "none";
     const btn = document.getElementById("practice-btn");
-    btn.textContent = "End practice";
+    window.setButtonLabel?.(btn, "End practice");
     btn.onclick = exitPracticeMode;
     window.scrollTo({ top: 0, behavior: "smooth" });
     updateQuizProgress();
@@ -122,7 +122,7 @@ function exitPracticeMode() {
     });
     applySectionFilter();
     const btn = document.getElementById("practice-btn");
-    btn.textContent = "Practice mistakes";
+    window.setButtonLabel?.(btn, "Practice mistakes");
     btn.onclick = practiceWrongAnswers;
     updateWrongAnswerControls();
     updateQuizProgress();
