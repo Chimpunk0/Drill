@@ -188,6 +188,12 @@ function renderHelperSources(payload) {
     }).join("");
 }
 
+function helperStatusMessage(error) {
+    return error instanceof TypeError
+        ? "Desktop helper is not running — you can still use a browser source below."
+        : error.message || "Desktop helper not available.";
+}
+
 async function loadHelperSources() {
     const response = await helperFetch("/sources");
     const payload = await response.json();
@@ -269,7 +275,7 @@ async function openSourceSettings() {
         if (list) {
             list.innerHTML = `<p class="source-settings-empty">Desktop helper not available. Browser source mode supports one active source.</p>`;
         }
-        setSourceStatus(error.message || "Desktop helper not available.", "info");
+        setSourceStatus(helperStatusMessage(error), "info");
     }
 }
 
@@ -296,7 +302,7 @@ function bindSourceSettingsEvents() {
         const item = event.target.closest("[data-helper-source-id]");
         if (!item) return;
         selectHelperSource(item.dataset.helperSourceId).catch((error) => {
-            setSourceStatus(error.message || String(error), "error");
+            setSourceStatus(helperStatusMessage(error), "error");
         });
     });
 }

@@ -241,7 +241,12 @@ async function checkDesktopHelper({ silent = false } = {}) {
             health: null,
         };
         setHelperStatus("Desktop helper unavailable. Use PR bundle fallback.", "unavailable");
-        if (!silent) editorStatus(`Desktop helper unavailable: ${e.message}`, "error");
+        if (!silent) {
+            editorStatus(
+                e instanceof TypeError ? "Desktop helper is not running." : `Desktop helper unavailable: ${e.message}`,
+                "error",
+            );
+        }
         return false;
     }
 }
