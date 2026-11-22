@@ -505,7 +505,12 @@ h1 {
 }
 
 @media (min-width: 769px) and (max-width: 1100px) {
+    .top-bar-actions .menu-toggle {
+        order: 1;
+    }
+
     .top-bar-actions .flashcards-toolbar-btn {
+        order: 2;
         position: relative;
         left: auto;
         margin-left: auto;
@@ -513,7 +518,20 @@ h1 {
     }
 
     .top-bar-actions .right-sidebar-toggle {
+        order: 3;
         margin-left: 0;
+    }
+
+    .top-bar-actions .quiz-editor-toolbar-btn {
+        order: 4;
+    }
+
+    .top-bar-actions .source-settings-toolbar-btn {
+        order: 5;
+    }
+
+    .source-active-chip {
+        display: none;
     }
 }
 
