@@ -188,6 +188,13 @@
     margin-top: 0.85rem;
 }
 
+.source-settings-btn {
+    min-height: 2.35rem;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
 .source-settings-note,
 .source-settings-empty {
     margin: 0.75rem 0 0;
