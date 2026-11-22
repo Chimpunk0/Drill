@@ -5,7 +5,7 @@ function showAppError(title, detail) {
         <div class="app-error">
             <strong>${escapeHtml(title)}</strong>
             <p>${escapeHtml(detail)}</p>
-            ${window.resetQuizSourceToDefault ? `<button class="btn btn-secondary" type="button" onclick="window.resetQuizSourceToDefault()">Použiť zabudovaný zdroj</button>` : ""}
+            ${window.resetQuizSourceToDefault ? `<button class="btn btn-secondary" type="button" onclick="window.resetQuizSourceToDefault()">Use bundled source</button>` : ""}
         </div>
     `;
 }
@@ -100,7 +100,7 @@ async function loadQuizSetData() {
     const set = getCurrentQuizSet();
     if (window.QUIZ_MANIFEST_ERROR && !(window.QUIZ_SETS || []).length) {
         showAppError(
-            "Nepodarilo sa načítať zdroj kvízov.",
+            "Could not load the quiz source.",
             window.QUIZ_MANIFEST_ERROR,
         );
         return null;
