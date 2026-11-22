@@ -80,6 +80,10 @@ function bindUiEvents() {
         if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
         window.openQuizEditor?.();
     });
+    bind("sidebar-open-sources-btn", "click", () => {
+        if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
+        window.openSourceSettings?.();
+    });
     bind("sidebar-overlay", "click", toggleSidebar);
 
     bind("right-sidebar-toggle", "click", toggleRightSidebar);

@@ -73,7 +73,8 @@
     transform: translateX(calc(-100% - 80px));
 }
 
-#sidebar-open-editor-btn {
+#sidebar-open-editor-btn,
+#sidebar-open-sources-btn {
     display: none;
     position: relative;
     padding: 0 0.7rem;
@@ -84,7 +85,8 @@
 }
 
 @media (max-width: 768px) {
-    #sidebar-open-editor-btn {
+    #sidebar-open-editor-btn,
+    #sidebar-open-sources-btn {
         display: inline-flex;
         align-items: center;
     }
