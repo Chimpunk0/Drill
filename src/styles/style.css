@@ -179,7 +179,7 @@ body::before {
         width 0.3s ease,
         max-width 0.3s ease;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .main-content.full-width {
@@ -287,8 +287,9 @@ body::before {
 
 .toolbar-alpha-badge {
     position: absolute;
-    top: -0.55rem;
-    right: -0.7rem;
+    top: -0.65rem;
+    right: -0.75rem;
+    z-index: 3;
     padding: 0.08rem 0.32rem;
     border-radius: 999px;
     background: var(--warning);
@@ -458,8 +459,28 @@ h1 {
     }
 
     .top-bar-actions {
-        padding: 0.45rem 2rem 0.55rem;
+        padding: 0.45rem 1.4rem 0.55rem;
         justify-content: flex-start;
+        gap: 0.5rem;
+    }
+
+    .top-bar-actions .menu-toggle {
+        order: 1;
+    }
+
+    .top-bar-actions .flashcards-toolbar-btn {
+        order: 2;
+        position: static;
+        transform: none;
+    }
+
+    .top-bar-actions .right-sidebar-toggle {
+        order: 3;
+        margin-left: auto;
+    }
+
+    .top-bar-actions .quiz-editor-toolbar-btn {
+        display: none;
     }
 
     .top-bar-paper-edge {
@@ -477,8 +498,16 @@ h1 {
     .flashcards-toolbar-btn {
         justify-content: center;
         flex: 0 0 auto;
+        padding: 0.4rem 0.7rem;
+        font-size: 0.9rem;
     }
 
+}
+
+@media (hover: none) and (pointer: coarse) {
+    #shortcut-settings-btn {
+        display: none;
+    }
 }
 
 /* Animation for sections */
@@ -498,8 +527,9 @@ h1 {
 }
 
 .storage-info-active {
-    color: var(--accent-color) !important;
-    font-weight: 600;
+    color: var(--quiz-ink) !important;
+    border-color: var(--quiz-ink) !important;
+    font-weight: 800;
 }
 
 .app-error {

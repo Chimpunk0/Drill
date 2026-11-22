@@ -32,12 +32,12 @@ const SHAPE_VARIANTS = [
     { top: [-0.3, 1.3, -1.0], bottom: [-0.5, 1.6, -1.2], left: 0.8, right: 0.3, highlight: [-1.0, 1.6], highlightStyle: "blob" },
 ];
 
-function markerSvgTemplate(id) {
+function markerSvgTemplate(id, seed) {
     return `
         <svg class="marker-button__svg" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <defs>
                 <filter id="marker-wobble-${id}" x="-8%" y="-18%" width="116%" height="136%">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.11" numOctaves="2" seed="${id}" result="noise" />
+                    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.11" numOctaves="2" seed="${seed}" result="noise" />
                     <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.25" xChannelSelector="R" yChannelSelector="G" />
                 </filter>
             </defs>
@@ -225,7 +225,8 @@ function enhanceButton(button) {
     const markerId = globalThis.crypto?.randomUUID
         ? globalThis.crypto.randomUUID().slice(0, 8)
         : String(Math.floor(Math.random() * 100000));
-    button.insertAdjacentHTML("afterbegin", markerSvgTemplate(markerId));
+    const markerSeed = 1 + Math.floor(Math.random() * 9999);
+    button.insertAdjacentHTML("afterbegin", markerSvgTemplate(markerId, markerSeed));
     button.appendChild(content);
     chooseVariant(button);
     requestAnimationFrame(() => refreshCurrentVariant(button));

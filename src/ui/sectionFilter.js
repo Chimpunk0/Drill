@@ -22,7 +22,24 @@ function selectAllSections(select) {
         });
 }
 
-function applySectionFilter() {
+function updateFilterListOverflow() {
+    const list = document.getElementById("filter-list");
+    if (!list) return;
+    const hasMore =
+        list.scrollHeight > list.clientHeight + 1 &&
+        list.scrollTop + list.clientHeight < list.scrollHeight - 1;
+    list.classList.toggle("has-more", hasMore);
+}
+
+function initFilterListOverflow() {
+    const list = document.getElementById("filter-list");
+    if (!list) return;
+    list.addEventListener("scroll", updateFilterListOverflow);
+    window.addEventListener("resize", updateFilterListOverflow);
+    updateFilterListOverflow();
+}
+
+function applySectionFilter({ announce = false } = {}) {
     const checkedSections = Array.from(
         document.querySelectorAll(
             '#filter-list input[type="checkbox"]:checked',
@@ -65,11 +82,17 @@ function applySectionFilter() {
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
+    window.updateQuizProgress?.();
 }
+
+document.addEventListener("DOMContentLoaded", initFilterListOverflow);
+
+Object.assign(window, { updateFilterListOverflow });
 
 export {
     toggleFilter,
     toggleQuizSetSelector,
     selectAllSections,
     applySectionFilter,
+    updateFilterListOverflow,
 };

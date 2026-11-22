@@ -403,6 +403,22 @@
     color: var(--accent-color);
 }
 
+.storage-info-wrap {
+    text-align: center;
+    margin-top: 1.25rem;
+}
+
+#storage-info {
+    display: inline-block;
+    padding: 0.25rem 0.8rem;
+    background: var(--quiz-paper);
+    border: 1px dashed color-mix(in srgb, var(--quiz-ink) 45%, transparent);
+    border-radius: 999px;
+    color: var(--quiz-ink);
+    font-size: 0.8rem;
+    font-weight: 650;
+}
+
 @media (max-width: 768px) {
     .section {
         padding: 1rem;

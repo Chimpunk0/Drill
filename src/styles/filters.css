@@ -110,6 +110,11 @@
     padding-right: 0;
 }
 
+.filter-list.has-more {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+}
+
 .filter-item {
     display: flex;
     align-items: center;

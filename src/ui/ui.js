@@ -46,8 +46,14 @@ function bindUiEvents() {
     bind("filter-header", "click", toggleFilter);
     bind("select-all-sections-btn", "click", () => selectAllSections(true));
     bind("select-no-sections-btn", "click", () => selectAllSections(false));
-    bind("apply-filter-btn", "click", applySectionFilter);
+    bind("apply-filter-btn", "click", () =>
+        applySectionFilter({ announce: true }),
+    );
     bind("open-flashcards-btn", "click", () => window.openFlashcards?.());
+    bind("sidebar-open-editor-btn", "click", () => {
+        if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
+        window.openQuizEditor?.();
+    });
     bind("sidebar-overlay", "click", toggleSidebar);
 
     bind("right-sidebar-toggle", "click", toggleRightSidebar);
