@@ -326,6 +326,18 @@
     border-left-color: var(--accent-color);
 }
 
+.tree-question a[data-result="correct"]::before {
+    content: "✓ ";
+    color: var(--success);
+    font-weight: 900;
+}
+
+.tree-question a[data-result="wrong"]::before {
+    content: "✗ ";
+    color: var(--error);
+    font-weight: 900;
+}
+
 /* Overlay for mobile */
 .sidebar-overlay {
     position: fixed;

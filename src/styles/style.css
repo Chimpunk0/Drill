@@ -392,25 +392,62 @@ h1 {
 
 .result-container {
     display: none;
-    text-align: center;
     margin-top: 2rem;
     padding: 1.5rem;
-    background: var(--secondary-bg);
-    border: 1px solid var(--accent-color);
-    border-radius: 12px;
+    background: var(--quiz-paper);
+    border: 2px solid var(--quiz-ink);
+    border-radius: 10px;
+    box-shadow:
+        rgba(255, 255, 255, 0.35) 0 2px 0 inset,
+        rgba(78, 82, 96, 0.55) 8px 10px 0;
     font-size: 1.2rem;
-    color: var(--text-primary);
+    color: var(--quiz-ink);
 }
 
-.result-container strong {
-    color: var(--accent-color);
+[data-theme="dark"] .result-container {
+    border-color: #111318;
+    box-shadow:
+        rgba(255, 255, 255, 0.08) 0 2px 0 inset,
+        rgba(9, 10, 13, 0.58) 8px 10px 0;
+}
+
+.result-message {
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.result-score {
+    margin-top: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.result-score strong {
+    color: var(--quiz-ink);
     font-size: 1.5rem;
 }
 
+.result-legend {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: color-mix(in srgb, var(--quiz-ink) 80%, transparent);
+}
+
+.result-subline {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: color-mix(in srgb, var(--quiz-ink) 70%, transparent);
+}
+
 .progress-bar {
+    display: flex;
     width: 100%;
     height: 8px;
-    background: var(--border-color);
+    background: color-mix(in srgb, var(--quiz-ink) 18%, transparent);
     border-radius: 4px;
     margin-top: 1rem;
     overflow: hidden;
@@ -418,12 +455,12 @@ h1 {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(
-        90deg,
-        var(--accent-color),
-        var(--accent-hover)
-    );
+    background: var(--success);
     transition: width 0.5s ease;
+}
+
+.progress-fill-wrong {
+    background: var(--error);
 }
 
 /* Mobile Responsive */

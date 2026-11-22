@@ -56,6 +56,7 @@ function evaluateQuiz() {
                 );
                 const correctText = getOptionText(q, correctVal);
                 if (!selected) {
+                    q.dataset.result = "unanswered";
                     incorrectQuestionIds.push(qId);
                     setQuestionSingleOptionStates(q, null, correctVal);
                         feedbackEl.outerHTML = buildFeedbackHTML(
@@ -66,6 +67,7 @@ function evaluateQuiz() {
                             correctText,
                         );
                 } else if (selected.value === correctVal) {
+                    q.dataset.result = "correct";
                     score++;
                     answered++;
                     feedbackEl.outerHTML = buildFeedbackHTML(
@@ -77,6 +79,7 @@ function evaluateQuiz() {
                     );
                     setQuestionSingleOptionStates(q, selected.value, correctVal);
                 } else {
+                    q.dataset.result = "wrong";
                     answered++;
                     incorrectQuestionIds.push(qId);
                     setQuestionSingleOptionStates(q, selected.value, correctVal);
@@ -103,6 +106,7 @@ function evaluateQuiz() {
                     selected.length === correctValues.length &&
                     selected.every((value) => correctValues.includes(value));
                 if (selected.length === 0) {
+                    q.dataset.result = "unanswered";
                     incorrectQuestionIds.push(qId);
                     feedbackEl.outerHTML = buildFeedbackHTML(
                         qId,
@@ -114,6 +118,7 @@ function evaluateQuiz() {
                 } else {
                     answered++;
                     if (isCorrect) {
+                        q.dataset.result = "correct";
                         score++;
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
@@ -123,6 +128,7 @@ function evaluateQuiz() {
                             null,
                         );
                     } else {
+                        q.dataset.result = "wrong";
                         incorrectQuestionIds.push(qId);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
@@ -149,6 +155,7 @@ function evaluateQuiz() {
                       : [];
 
                 if (!userVal) {
+                    q.dataset.result = "unanswered";
                     incorrectQuestionIds.push(qId);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
@@ -179,6 +186,7 @@ function evaluateQuiz() {
                     }
                     answered++;
                     if (isCorrect) {
+                        q.dataset.result = "correct";
                         score++;
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
@@ -188,6 +196,7 @@ function evaluateQuiz() {
                             null,
                         );
                     } else {
+                        q.dataset.result = "wrong";
                         incorrectQuestionIds.push(qId);
                         feedbackEl.outerHTML = buildFeedbackHTML(
                             qId,
@@ -210,10 +219,16 @@ function evaluateQuiz() {
         document.getElementById("result-container");
     const resText = document.getElementById("result-text");
     const progressFill = document.getElementById("progress-fill");
+    const progressFillWrong = document.getElementById("progress-fill-wrong");
+    const resultLegend = document.getElementById("result-legend");
+    const resultSubline = document.getElementById("result-subline");
 
     if (total === 0) {
         resText.innerHTML = `No questions to evaluate.`;
         progressFill.style.width = "0%";
+        progressFillWrong.style.width = "0%";
+        resultLegend.textContent = "";
+        resultSubline.textContent = "";
     } else {
         const percent = Math.round((score / total) * 100);
         let message = "";
@@ -222,13 +237,20 @@ function evaluateQuiz() {
         else if (percent >= 50) message = "Needs practice";
         else message = "Keep practicing!";
 
-        const wrongCount = incorrectQuestionIds.length;
+        const wrongCount = answered - score;
+        const unansweredCount = total - answered;
         resText.innerHTML = `
-            ${message}<br>
-            Result: <strong>${score} / ${total}</strong> (${percent}%)<br>
-            <small>Answered: ${answered}/${total} | Wrong: ${wrongCount}</small>
+            <div class="result-message">${message}</div>
+            <div class="result-score">Score <strong>${score} / ${total}</strong> (${percent}%)</div>
         `;
-        progressFill.style.width = `${percent}%`;
+        progressFill.style.width = `${(score / total) * 100}%`;
+        progressFillWrong.style.width = `${(wrongCount / total) * 100}%`;
+        resultLegend.textContent =
+            `${score} correct · ${wrongCount} wrong · ${unansweredCount} unanswered`;
+        resultSubline.textContent =
+            answered < total && answered > 0
+                ? `Of the ${answered} you answered, ${score} correct (${Math.round((score / answered) * 100)}%)`
+                : "";
     }
     saveWrongAnswerIds(incorrectQuestionIds);
     resContainer.style.display = "block";
@@ -236,6 +258,71 @@ function evaluateQuiz() {
         behavior: "smooth",
         block: "nearest",
     });
+    nextMistakeCursor = -1;
+    updateNextMistakeButton();
+    updateQuizProgress();
+    syncTreeNavResults?.();
+}
+
+let nextMistakeCursor = -1;
+
+function updateNextMistakeButton() {
+    const btn = document.getElementById("next-mistake-btn");
+    if (!btn) return;
+    const wrongCount = document.querySelectorAll(
+        '.question[data-result="wrong"]',
+    ).length;
+    const unansweredCount = document.querySelectorAll(
+        '.question[data-result="unanswered"]',
+    ).length;
+    const count = wrongCount || unansweredCount;
+    btn.hidden = count === 0;
+    btn.textContent = `Next mistake (${count}) ↓`;
+}
+
+function goToNextMistake() {
+    const isVisible = (q) =>
+        q.style.display !== "none" &&
+        q.closest(".section")?.style.display !== "none";
+    let pool = Array.from(
+        document.querySelectorAll('.question[data-result="wrong"]'),
+    ).filter(isVisible);
+    if (pool.length === 0) {
+        pool = Array.from(
+            document.querySelectorAll('.question[data-result="unanswered"]'),
+        ).filter(isVisible);
+    }
+    if (pool.length === 0) return;
+    nextMistakeCursor = (nextMistakeCursor + 1) % pool.length;
+    const q = pool[nextMistakeCursor];
+    q.scrollIntoView({ block: "start" });
+    q.querySelector("input")?.focus({ preventScroll: true });
+}
+
+function updateQuizProgress() {
+    const label = document.getElementById("quiz-dock-label");
+    const fill = document.getElementById("quiz-dock-fill");
+    if (!label) return;
+    let total = 0;
+    let answered = 0;
+    document.querySelectorAll(".section").forEach((sec) => {
+        if (sec.style.display === "none") return;
+        sec.querySelectorAll(".question").forEach((q) => {
+            if (q.style.display === "none") return;
+            total++;
+            if (
+                q.querySelector('input[type="radio"]:checked') ||
+                q.querySelector('input[type="checkbox"]:checked')
+            ) {
+                answered++;
+            } else {
+                const text = q.querySelector('input[type="text"]');
+                if (text && text.value.trim()) answered++;
+            }
+        });
+    });
+    label.textContent = `${answered} / ${total} answered`;
+    if (fill) fill.style.width = total ? `${(answered / total) * 100}%` : "0%";
 }
 
 function clearQuiz() {
@@ -273,9 +360,18 @@ function clearQuiz() {
     document.getElementById("result-container").style.display =
         "none";
     document.getElementById("progress-fill").style.width = "0%";
+    const progressFillWrong = document.getElementById("progress-fill-wrong");
+    if (progressFillWrong) progressFillWrong.style.width = "0%";
+    document
+        .querySelectorAll(".question[data-result]")
+        .forEach((q) => delete q.dataset.result);
+    nextMistakeCursor = -1;
+    updateNextMistakeButton();
     incorrectQuestionIds = [];
     updateWrongAnswerControls();
     clearStorage();
+    updateQuizProgress();
+    syncTreeNavResults?.();
 }
 
 function getOptionText(questionEl, val) {
@@ -544,6 +640,9 @@ const quizApi = {
     buildFeedbackHTML,
     evaluateQuiz,
     clearQuiz,
+    goToNextMistake,
+    updateNextMistakeButton,
+    updateQuizProgress,
     getOptionText,
     parseMultiAnswerValues,
     getOptionTextList,
@@ -567,6 +666,9 @@ export {
     buildFeedbackHTML,
     evaluateQuiz,
     clearQuiz,
+    goToNextMistake,
+    updateNextMistakeButton,
+    updateQuizProgress,
     getOptionText,
     parseMultiAnswerValues,
     getOptionTextList,

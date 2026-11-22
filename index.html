@@ -243,9 +243,18 @@
                         <div id="quiz-sections-mount"></div>
 
                         <!-- Akcie a výsledok -->
-                        <div class="actions">
-                            <button class="btn btn-secondary" id="clear-btn">Clear answers</button>
-                            <button class="btn btn-primary" id="eval-btn">Evaluate quiz</button>
+                        <div class="quiz-dock" id="quiz-dock">
+                            <div class="quiz-dock-progress">
+                                <span class="quiz-dock-label" id="quiz-dock-label">0 / 0 answered</span>
+                                <div class="quiz-dock-track">
+                                    <div class="quiz-dock-fill" id="quiz-dock-fill"></div>
+                                </div>
+                            </div>
+                            <div class="quiz-dock-actions">
+                                <button class="btn btn-secondary" id="clear-btn">Clear answers</button>
+                                <button class="btn btn-primary" id="eval-btn">Evaluate quiz</button>
+                                <button class="btn btn-secondary" id="next-mistake-btn" hidden>Next mistake ↓</button>
+                            </div>
                         </div>
                         <div class="actions actions-secondary">
                             <button
@@ -278,7 +287,13 @@
                                     class="progress-fill"
                                     id="progress-fill"
                                 ></div>
+                                <div
+                                    class="progress-fill progress-fill-wrong"
+                                    id="progress-fill-wrong"
+                                ></div>
                             </div>
+                            <div class="result-legend" id="result-legend"></div>
+                            <div class="result-subline" id="result-subline"></div>
                         </div>
                     </div>
 

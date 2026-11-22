@@ -28,6 +28,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     generateTreeNav();
     loadAnswers();
+    updateQuizProgress();
     updateWrongAnswerControls();
 
     // Auto-save on any input change
@@ -35,12 +36,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (e.target.closest(".quiz-editor-overlay")) return;
         if (e.target.matches('input[type="radio"], input[type="checkbox"], input[type="text"]')) {
             saveAnswers();
+            updateQuizProgress();
         }
     });
     document.addEventListener("input", (e) => {
         if (e.target.closest(".quiz-editor-overlay")) return;
         if (e.target.matches('input[type="text"]')) {
             saveAnswers();
+            updateQuizProgress();
             if (e.target.id === "fc-text-input") saveFlashcardProgress();
         }
     });

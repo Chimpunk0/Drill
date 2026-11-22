@@ -18,6 +18,7 @@ function shuffleQuestions() {
     });
     document.getElementById("tree-nav").innerHTML = "";
     generateTreeNav();
+    updateQuizProgress();
 }
 
 function shuffleOptions() {
@@ -83,6 +84,7 @@ function practiceWrongAnswers() {
     btn.textContent = "End practice";
     btn.onclick = exitPracticeMode;
     window.scrollTo({ top: 0, behavior: "smooth" });
+    updateQuizProgress();
 }
 
 function reviewWrongAnswers() {
@@ -108,6 +110,7 @@ function reviewWrongAnswers() {
     });
     document.getElementById("result-container").style.display = "none";
     window.scrollTo({ top: 0, behavior: "smooth" });
+    updateQuizProgress();
 }
 
 function exitPracticeMode() {
@@ -122,6 +125,7 @@ function exitPracticeMode() {
     btn.textContent = "Practice mistakes";
     btn.onclick = practiceWrongAnswers;
     updateWrongAnswerControls();
+    updateQuizProgress();
 }
 
 Object.assign(window, {

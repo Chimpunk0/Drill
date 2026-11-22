@@ -555,7 +555,7 @@ function renderQuizData(data) {
         ${sections}
     `;
     normalizeQuizMediaUrls(mount);
-    document.title = data.title || getCurrentQuizSet()?.label || document.title;
+    document.title = `${data.title || getCurrentQuizSet()?.label || "Quiz"} – Drill`;
     EXPLANATIONS = explanations;
     window.QUIZ_DATA = data;
     return true;

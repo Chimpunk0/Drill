@@ -84,6 +84,21 @@ function generateTreeNav() {
         treeSection.appendChild(questionsList);
         treeNav?.appendChild(treeSection);
     });
+
+    syncTreeNavResults();
+    window.updateFilterListOverflow?.();
+}
+
+function syncTreeNavResults() {
+    document.querySelectorAll(".tree-question a").forEach((link) => {
+        const questionId = (link.getAttribute("href") || "").slice(1);
+        const result = document.getElementById(questionId)?.dataset.result;
+        if (result === "correct" || result === "wrong") {
+            link.dataset.result = result;
+        } else {
+            delete link.dataset.result;
+        }
+    });
 }
 
 function handleScroll() {
@@ -106,4 +121,6 @@ function handleScroll() {
     });
 }
 
-export { generateTreeNav, handleScroll };
+Object.assign(window, { syncTreeNavResults });
+
+export { generateTreeNav, handleScroll, syncTreeNavResults };
