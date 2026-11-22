@@ -335,6 +335,20 @@ button.marker-button.fc-btn-next:disabled {
     --marker-highlight: rgba(72, 238, 48, 0.5);
 }
 
+.source-settings-panel button.marker-button.primary {
+    --marker-paper: rgba(255, 242, 168, 0.76);
+    --marker-ink: #111111;
+    --marker-text: #111111;
+    --marker-highlight: rgba(72, 238, 48, 0.5);
+}
+
+[data-theme="dark"] .source-settings-panel button.marker-button.primary {
+    --marker-paper: rgba(216, 185, 67, 0.28);
+    --marker-ink: #f4f0dc;
+    --marker-text: #f4f0dc;
+    --marker-highlight: rgba(244, 240, 220, 0.18);
+}
+
 .sidebar button.marker-button .marker-button__svg,
 .quiz-editor-panel button.marker-button .marker-button__svg {
     inset: -5px -7px;

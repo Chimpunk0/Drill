@@ -17,10 +17,13 @@
     max-height: calc(100vh - 2rem);
     margin: auto;
     overflow: auto;
-    background: var(--secondary-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+    background-color: var(--paper-bg);
+    background-image: url("../assets/light-paper-fibers.png");
+    background-size: 360px 360px;
+    border: 2px solid var(--paper-ink);
+    border-radius: 8px;
+    box-shadow: var(--paper-shadow);
+    color: var(--paper-ink);
 }
 
 .source-settings-header {
@@ -29,43 +32,50 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.25rem;
-    background: var(--tertiary-bg);
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--paper-rule);
+    background: rgba(255, 249, 223, 0.38);
 }
 
 .source-settings-kicker {
-    color: var(--text-secondary);
-    font-size: 0.76rem;
+    color: var(--paper-muted-ink);
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
 .source-settings-header h2 {
-    color: var(--text-primary);
+    color: var(--paper-ink);
+    font-family: var(--font-hand);
     font-size: 1.35rem;
     line-height: 1.1;
 }
 
 .source-settings-close {
     background: transparent;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    color: var(--text-primary);
+    border: 2px solid var(--paper-ink);
+    border-radius: 48% 42% 52% 46%;
+    color: var(--paper-ink);
     cursor: pointer;
-    font-size: 1.6rem;
+    font-size: 1.4rem;
     line-height: 1;
-    padding: 0.25rem 0.65rem;
+    padding: 0.15rem 0.6rem;
 }
 
 .source-settings-status {
     margin: 1rem 1.25rem 0;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--paper-ink);
     border-radius: 8px;
     padding: 0.75rem;
-    color: var(--text-secondary);
-    background: var(--primary-bg);
+    color: var(--paper-muted-ink);
+    background: rgba(255, 253, 244, 0.6);
+    box-shadow: 3px 4px 0 rgba(93, 72, 33, 0.1);
     overflow-wrap: anywhere;
+}
+
+.source-settings-status:empty {
+    display: none;
 }
 
 .source-settings-status[data-type="success"] {
@@ -78,7 +88,7 @@
 
 .source-settings-section {
     padding: 1rem 1.25rem 1.25rem;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--paper-rule);
 }
 
 .source-settings-section:first-of-type {
@@ -87,8 +97,9 @@
 
 .source-settings-section h3 {
     margin-bottom: 0.75rem;
-    color: var(--text-primary);
-    font-size: 1rem;
+    color: var(--paper-ink);
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
 }
 
 .source-settings-list {
@@ -102,18 +113,19 @@
     gap: 0.75rem;
     align-items: center;
     width: 100%;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border: 2px solid var(--paper-ink);
+    border-radius: 10px;
     padding: 0.75rem;
-    background: var(--primary-bg);
-    color: var(--text-primary);
+    background: rgba(255, 253, 244, 0.55);
+    color: var(--paper-ink);
     cursor: pointer;
+    font: inherit;
     text-align: left;
 }
 
 .source-settings-source.selected {
-    border-color: var(--accent-color);
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-color) 18%, transparent);
+    border-width: 3px;
+    background: var(--paper-highlight);
 }
 
 .source-settings-source img {
@@ -130,7 +142,7 @@
 }
 
 .source-settings-source small {
-    color: var(--text-secondary);
+    color: var(--paper-muted-ink);
 }
 
 .source-settings-source em {
@@ -149,18 +161,24 @@
 .source-settings-grid label {
     display: grid;
     gap: 0.35rem;
-    color: var(--text-secondary);
+    color: var(--paper-muted-ink);
     font-size: 0.86rem;
     font-weight: 800;
 }
 
 .source-settings-grid input {
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 0.75rem;
-    background: var(--primary-bg);
-    color: var(--text-primary);
+    border: 2px solid var(--paper-ink);
+    border-radius: 6px;
+    padding: 0.65rem 0.8rem;
+    background: rgba(255, 255, 255, 0.3);
+    color: var(--paper-ink);
     font: inherit;
+}
+
+.source-settings-grid input:focus {
+    outline: none;
+    border-color: var(--paper-ink);
+    box-shadow: rgba(93, 72, 33, 0.16) 4px 4px 0;
 }
 
 .source-settings-actions {
@@ -170,26 +188,32 @@
     margin-top: 0.85rem;
 }
 
-.source-settings-btn {
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 0.65rem 0.9rem;
-    background: var(--primary-bg);
-    color: var(--text-primary);
-    cursor: pointer;
-    font-weight: 800;
-}
-
-.source-settings-btn.primary {
-    background: var(--text-primary);
-    color: var(--primary-bg);
-}
-
 .source-settings-note,
 .source-settings-empty {
     margin: 0.75rem 0 0;
-    color: var(--text-secondary);
+    color: var(--paper-muted-ink);
     font-size: 0.9rem;
+}
+
+[data-theme="dark"] .source-settings-panel {
+    background-blend-mode: overlay;
+}
+
+[data-theme="dark"] .source-settings-header {
+    background: rgba(244, 240, 220, 0.06);
+}
+
+[data-theme="dark"] .source-settings-source {
+    background: rgba(244, 240, 220, 0.06);
+}
+
+[data-theme="dark"] .source-settings-source.selected {
+    background: color-mix(in srgb, var(--paper-highlight) 40%, var(--paper-bg));
+}
+
+[data-theme="dark"] .source-settings-status,
+[data-theme="dark"] .source-settings-grid input {
+    background: rgba(244, 240, 220, 0.05);
 }
 
 @media (max-width: 900px) {

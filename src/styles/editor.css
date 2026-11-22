@@ -417,17 +417,17 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.65rem 1.25rem;
-    color: var(--text-secondary);
+    color: var(--paper-muted-ink);
     font-size: 0.9rem;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--paper-rule);
 }
 
 .quiz-editor-helper-dot {
     width: 0.7rem;
     height: 0.7rem;
-    border: 1.5px solid var(--text-primary);
+    border: 1.5px solid var(--paper-ink);
     border-radius: 999px;
-    background: var(--text-secondary);
+    background: var(--paper-muted-ink);
 }
 
 .quiz-editor-helper[data-state="checking"] .quiz-editor-helper-dot {

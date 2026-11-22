@@ -5,6 +5,7 @@ const MARKER_BUTTON_SELECTOR = [
     ".sidebar-command-strip button",
     ".filter-actions button",
     ".apply-filter-btn",
+    ".source-settings-btn",
     ".quiz-set-btn",
     ".fc-btn",
     ".fc-submit-text",

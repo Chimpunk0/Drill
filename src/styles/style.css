@@ -557,6 +557,10 @@ h1 {
         margin-left: auto;
     }
 
+    #open-source-settings-btn {
+        display: none;
+    }
+
     .top-bar-actions .quiz-editor-toolbar-btn {
         display: none;
     }
@@ -611,10 +615,15 @@ h1 {
 }
 
 .app-error {
-    background: color-mix(in srgb, var(--error) 10%, var(--secondary-bg));
-    border: 1px solid color-mix(in srgb, var(--error) 35%, var(--border-color));
-    border-radius: 12px;
-    color: var(--text-primary);
+    background-color: var(--paper-bg);
+    background-image: url("../assets/light-paper-fibers.png");
+    background-size: 360px 360px;
+    border: 2px solid var(--error);
+    border-radius: 10px;
+    box-shadow:
+        rgba(255, 255, 255, 0.35) 0 2px 0 inset,
+        rgba(78, 82, 96, 0.55) 6px 8px 0;
+    color: var(--quiz-ink);
     margin: 2rem 0;
     padding: 1.25rem;
 }
