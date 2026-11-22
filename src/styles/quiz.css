@@ -361,6 +361,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 1rem;
     margin-top: 2rem;
     padding: 0.75rem 1.1rem;
@@ -413,7 +414,8 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    min-width: 0;
 }
 
 .quiz-dock .btn {
@@ -422,11 +424,15 @@
     white-space: nowrap;
 }
 
+.quiz-dock .marker-button__svg {
+    inset-inline: 0;
+}
+
 #next-mistake-btn[hidden] {
     display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
     .quiz-dock {
         flex-direction: column;
         align-items: stretch;
