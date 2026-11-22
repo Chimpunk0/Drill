@@ -79,6 +79,10 @@
     padding: 0 0.7rem;
 }
 
+#sidebar-open-editor-btn .marker-button__content {
+    position: static;
+}
+
 @media (max-width: 768px) {
     #sidebar-open-editor-btn {
         display: inline-flex;
@@ -375,12 +379,12 @@
     transform: scale(-1, -1);
     transform-origin: center;
     transition: none;
-    mask-image: url("../assets/paper-sidebar.svg");
+    mask-image: url("../assets/paper-sidebar-mask.svg");
     mask-repeat: no-repeat;
     mask-size: 100% 100%;
     mask-position: center;
     mask-mode: alpha;
-    -webkit-mask-image: url("../assets/paper-sidebar.svg");
+    -webkit-mask-image: url("../assets/paper-sidebar-mask.svg");
     -webkit-mask-repeat: no-repeat;
     -webkit-mask-size: 100% 100%;
     -webkit-mask-position: center;
@@ -436,10 +440,10 @@
 }
 
 .right-sidebar[data-paper-frame="end"] {
-    mask-image: url("../assets/paper-sidebar.svg");
+    mask-image: url("../assets/paper-sidebar-mask.svg");
     mask-position: center;
     mask-size: 100% 100%;
-    -webkit-mask-image: url("../assets/paper-sidebar.svg");
+    -webkit-mask-image: url("../assets/paper-sidebar-mask.svg");
     -webkit-mask-position: center;
     -webkit-mask-size: 100% 100%;
 }
