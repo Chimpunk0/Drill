@@ -36,7 +36,11 @@ initResponsiveSidebar();
 function snapshotHasAnswers(snapshot) {
     if (!snapshot) return false;
     try {
-        return Object.keys(JSON.parse(snapshot)).length > 0;
+        return Object.values(JSON.parse(snapshot)).some(
+            (v) =>
+                (typeof v === "string" && v.length > 0) ||
+                (Array.isArray(v) && v.length > 0),
+        );
     } catch (e) {
         return false;
     }
@@ -86,19 +90,9 @@ function bindUiEvents() {
 
     bind("menu-toggle", "click", toggleSidebar);
     bind("shuffle-btn", "click", () => {
-        const snapshot = window.getSavedAnswersSnapshot?.();
         window.shuffleQuestions?.();
         window.shuffleOptions?.();
-        window.clearQuiz?.();
-        if (snapshotHasAnswers(snapshot)) {
-            showToast("Questions shuffled — answers cleared.", {
-                action: {
-                    label: "Undo",
-                    onClick: () =>
-                        window.restoreSavedAnswersSnapshot?.(snapshot),
-                },
-            });
-        }
+        clearAnswersWithUndo("Questions shuffled — answers cleared.");
     });
     bind("practice-btn", "click", () => window.practiceWrongAnswers?.());
     bind("review-wrong-btn", "click", () => window.reviewWrongAnswers?.());

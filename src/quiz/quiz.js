@@ -326,17 +326,23 @@ function updateQuizProgress() {
 }
 
 function clearQuiz() {
-    document
+    const mount = document.getElementById("quiz-sections-mount");
+    (mount || document)
         .querySelectorAll('input[type="radio"]')
         .forEach((r) => (r.checked = false));
-    document
+    (mount || document)
         .querySelectorAll('input[type="checkbox"]')
         .forEach((c) => (c.checked = false));
-    document
+    (mount || document)
         .querySelectorAll('input[type="text"]')
         .forEach((i) => (i.value = ""));
+    (mount || document)
+        .querySelectorAll(".option")
+        .forEach((el) =>
+            el.classList.remove("partial-correct", "correct", "wrong"),
+        );
     document
-        .querySelectorAll(".option, .fc-option")
+        .querySelectorAll(".fc-option")
         .forEach((el) =>
             el.classList.remove("partial-correct", "correct", "wrong"),
         );

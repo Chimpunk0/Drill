@@ -7,19 +7,18 @@ const FLASHCARD_STORAGE_KEY = `${STORAGE_KEY}_flashcards`;
 
 function saveAnswers() {
     const answersState = {};
-    document
-        .querySelectorAll('input[type="radio"]:checked')
+    const mount = document.getElementById("quiz-sections-mount");
+    if (!mount) return;
+    mount.querySelectorAll('input[type="radio"]:checked')
         .forEach((r) => {
             answersState["r_" + r.name] = r.value;
         });
-    document
-        .querySelectorAll('input[type="checkbox"]')
+    mount.querySelectorAll('input[type="checkbox"]')
         .forEach((cb) => {
             if (!answersState["c_" + cb.name]) answersState["c_" + cb.name] = [];
             if (cb.checked) answersState["c_" + cb.name].push(cb.value);
         });
-    document
-        .querySelectorAll('input[type="text"]')
+    mount.querySelectorAll('input[type="text"]')
         .forEach((inp) => {
             if (inp.value) answersState["t_" + inp.id] = inp.value;
         });
