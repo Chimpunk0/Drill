@@ -243,8 +243,6 @@ function renderFcCard(snapshot = null) {
             </div>
             <button class="fc-submit-text" data-fc-submit-multi="true">Confirm selection</button>
         `;
-        document.getElementById("fc-hint").textContent =
-            "Select all correct options and confirm with Enter";
     } else {
         const hint = document
             .getElementById(q.qId)
@@ -276,6 +274,16 @@ function renderFcCard(snapshot = null) {
 
     if (snapshot) {
         restoreFlashcardSnapshot(snapshot);
+    }
+
+    const hintEl = document.getElementById("fc-hint");
+    if (hintEl && !fcAnswered) {
+        hintEl.textContent =
+            q.kind === "radio"
+                ? "1–9 to answer · ← back"
+                : q.kind === "checkbox"
+                  ? "1–9 to toggle · Enter to check"
+                  : "Enter to check";
     }
 
     saveFlashcardProgress();
