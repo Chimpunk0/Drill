@@ -150,6 +150,14 @@ function bindUiEvents() {
                 }
                 return;
             }
+            const submitInteractiveBtn = e.target.closest("[data-fc-submit-interactive]");
+            if (submitInteractiveBtn) {
+                const current = window.fcQueue?.[window.fcIndex];
+                if (current) {
+                    window.fcSubmitInteractive?.(current.qId, current.kind);
+                }
+                return;
+            }
             const action = e.target.closest("[data-fc-action]");
             if (action?.dataset.fcAction === "restart") {
                 window.resetFlashcardsProgress?.();

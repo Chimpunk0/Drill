@@ -29,6 +29,194 @@ function renderExplanationHTML(explanation) {
     return escapeHtml(explanation);
 }
 
+function normalizeClozeAnswer(value, matchMode = "flexible") {
+    let text = String(value || "")
+        .trim()
+        .replace(/[\u2018\u2019\u2032]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, "-")
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+    if (matchMode !== "strict") {
+        text = text.replace(/\s+([,.;:?!])/g, "$1").replace(/[?!.]+$/g, "").trim();
+    }
+    return text;
+}
+
+function parseClozeAnswers(raw) {
+    if (Array.isArray(raw)) {
+        return raw.map((item) => String(item).trim()).filter(Boolean);
+    }
+    try {
+        const parsed = JSON.parse(String(raw || "[]"));
+        if (Array.isArray(parsed)) {
+            return parsed.map((item) => String(item).trim()).filter(Boolean);
+        }
+    } catch (e) {}
+    return [];
+}
+
+function evaluateClozeBlankAnswer(userVal, acceptedAnswers, matchMode = "flexible") {
+    const trimmed = String(userVal || "").trim();
+    if (!trimmed) {
+        return { answered: false, isCorrect: false };
+    }
+    const answers = parseClozeAnswers(acceptedAnswers);
+    const normalizedUser = normalizeClozeAnswer(trimmed, matchMode);
+    const isCorrect = answers.some(
+        (ans) => normalizeClozeAnswer(ans, matchMode) === normalizedUser,
+    );
+    return { answered: true, isCorrect };
+}
+
+function evaluateWordOrderAnswer(actualTokens, expectedTokens) {
+    const actual = Array.isArray(actualTokens) ? actualTokens.map(String) : [];
+    const expected = Array.isArray(expectedTokens) ? expectedTokens.map(String) : [];
+    if (actual.length === 0) {
+        return {
+            answered: false,
+            isCorrect: false,
+            tileResults: [],
+        };
+    }
+    const tileResults = actual.map((token, idx) => {
+        if (idx >= expected.length) return false;
+        return (
+            normalizeClozeAnswer(token, "strict") ===
+            normalizeClozeAnswer(expected[idx], "strict")
+        );
+    });
+    const isCorrect =
+        actual.length === expected.length &&
+        expected.length > 0 &&
+        tileResults.every(Boolean);
+    return {
+        answered: true,
+        isCorrect,
+        tileResults,
+    };
+}
+
+function formatWordOrderSentence(tokens) {
+    return (tokens || [])
+        .join(" ")
+        .replace(/\s+([?!.,;:])/g, "$1");
+}
+
+function getClozeControlValue(control) {
+    if (!control) return "";
+    if (control.dataset.blankInput === "bank") {
+        return (control.dataset.value || "").trim();
+    }
+    return (control.value || "").trim();
+}
+
+function evaluateClozeContainer(containerEl) {
+    const controls = Array.from(
+        containerEl.querySelectorAll("[data-blank-input]"),
+    );
+    let score = 0;
+    let answered = 0;
+    const total = controls.length;
+
+    controls.forEach((control) => {
+        const wrap = control.closest(".cloze-blank-wrap");
+        const answers = parseClozeAnswers(control.dataset.answers);
+        const matchMode = control.dataset.matchMode || "flexible";
+        const userVal = getClozeControlValue(control);
+        const result = evaluateClozeBlankAnswer(userVal, answers, matchMode);
+
+        if (result.answered) answered++;
+        if (result.isCorrect) score++;
+
+        if (wrap) {
+            wrap.classList.remove("is-correct", "is-wrong", "is-unanswered");
+            control.classList.remove("correct", "wrong");
+            const badge = wrap.querySelector(".cloze-blank-badge");
+            const correction = wrap.querySelector(".cloze-blank-correction");
+            if (result.isCorrect) {
+                wrap.classList.add("is-correct");
+                control.classList.add("correct");
+                if (badge) badge.textContent = "✓";
+                if (correction) {
+                    correction.hidden = true;
+                    correction.textContent = "";
+                }
+            } else {
+                wrap.classList.add(result.answered ? "is-wrong" : "is-unanswered");
+                control.classList.add("wrong");
+                if (badge) badge.textContent = "✗";
+                if (correction) {
+                    correction.hidden = false;
+                    correction.textContent = answers[0] || "";
+                }
+            }
+        }
+    });
+
+    return {
+        score,
+        total,
+        answered,
+        isFullyCorrect: total > 0 && score === total,
+        isUnanswered: answered === 0,
+    };
+}
+
+function evaluateWordOrderContainer(containerEl) {
+    const items = Array.from(containerEl.querySelectorAll(".word-order-item"));
+    let score = 0;
+    let answered = 0;
+    const total = items.length;
+
+    items.forEach((itemEl) => {
+        let expected = [];
+        try {
+            expected = JSON.parse(itemEl.dataset.expected || "[]");
+        } catch (e) {}
+        const tray = itemEl.querySelector("[data-order-tray]");
+        const trayTiles = tray
+            ? Array.from(tray.querySelectorAll(".word-order-tile"))
+            : [];
+        const actual = trayTiles.map((tile) => tile.dataset.token || "");
+        const result = evaluateWordOrderAnswer(actual, expected);
+
+        if (result.answered) answered++;
+        if (result.isCorrect) score++;
+
+        itemEl.classList.remove("is-correct", "is-wrong", "is-unanswered");
+        itemEl.querySelectorAll(".word-order-tile").forEach((tile) => {
+            tile.classList.remove("tile-correct", "tile-wrong");
+        });
+        trayTiles.forEach((tile, idx) => {
+            tile.classList.add(result.tileResults[idx] ? "tile-correct" : "tile-wrong");
+        });
+
+        const fb = itemEl.querySelector(".word-order-item-feedback");
+        if (result.isCorrect) {
+            itemEl.classList.add("is-correct");
+            if (fb) {
+                fb.hidden = true;
+                fb.innerHTML = "";
+            }
+        } else {
+            itemEl.classList.add(result.answered ? "is-wrong" : "is-unanswered");
+            if (fb) {
+                fb.hidden = false;
+                fb.innerHTML = `<span class="word-order-correct-label">Correct order:</span> <strong>${escapeHtml(formatWordOrderSentence(expected))}</strong>`;
+            }
+        }
+    });
+
+    return {
+        score,
+        total,
+        answered,
+        isFullyCorrect: total > 0 && score === total,
+        isUnanswered: answered === 0,
+    };
+}
+
 function evaluateQuiz() {
     let score = 0;
     let total = 0;
@@ -45,7 +233,6 @@ function evaluateQuiz() {
                   ".question:not([style*='display: none'])",
               );
         questions.forEach((q) => {
-            total++;
             const qId = q.id;
             const feedbackEl = document.getElementById(`${qId}-fb`);
             const correctVal = q.getAttribute("data-answer");
@@ -56,6 +243,74 @@ function evaluateQuiz() {
                 getAutoExplanationFromQuestionEl(q),
             );
             if (!feedbackEl) return;
+
+            if (q.dataset.questionType === "cloze") {
+                const res = evaluateClozeContainer(q);
+                total += res.total;
+                score += res.score;
+                answered += res.answered;
+                if (res.isFullyCorrect) {
+                    q.dataset.result = "correct";
+                    feedbackEl.outerHTML = buildFeedbackHTML(
+                        qId,
+                        `Correct! (${res.score}/${res.total})`,
+                        "correct",
+                        explanation,
+                        null,
+                    );
+                } else {
+                    q.dataset.result = res.isUnanswered ? "unanswered" : "wrong";
+                    incorrectQuestionIds.push(qId);
+                    feedbackEl.outerHTML = buildFeedbackHTML(
+                        qId,
+                        res.isUnanswered
+                            ? `Unanswered (0/${res.total}).`
+                            : `${res.score} / ${res.total} correct.`,
+                        "incorrect",
+                        explanation,
+                        null,
+                        res.isUnanswered
+                            ? null
+                            : "Check the highlighted gaps above for the expected answers.",
+                    );
+                }
+                return;
+            }
+
+            if (q.dataset.questionType === "word_order") {
+                const res = evaluateWordOrderContainer(q);
+                total += res.total;
+                score += res.score;
+                answered += res.answered;
+                if (res.isFullyCorrect) {
+                    q.dataset.result = "correct";
+                    feedbackEl.outerHTML = buildFeedbackHTML(
+                        qId,
+                        `Correct! (${res.score}/${res.total})`,
+                        "correct",
+                        explanation,
+                        null,
+                    );
+                } else {
+                    q.dataset.result = res.isUnanswered ? "unanswered" : "wrong";
+                    incorrectQuestionIds.push(qId);
+                    feedbackEl.outerHTML = buildFeedbackHTML(
+                        qId,
+                        res.isUnanswered
+                            ? `Unanswered (0/${res.total}).`
+                            : `${res.score} / ${res.total} sentences correct.`,
+                        "incorrect",
+                        explanation,
+                        null,
+                        res.isUnanswered
+                            ? null
+                            : "See the correct word order shown under each highlighted sentence.",
+                    );
+                }
+                return;
+            }
+
+            total++;
 
             if (q.querySelector('input[type="radio"]')) {
                 const selected = document.querySelector(
@@ -307,7 +562,9 @@ function goToNextMistake() {
     nextMistakeCursor = (nextMistakeCursor + 1) % pool.length;
     const q = pool[nextMistakeCursor];
     q.scrollIntoView({ block: "start" });
-    q.querySelector("input")?.focus({ preventScroll: true });
+    q.querySelector("input, select, .cloze-slot, .word-order-tile")?.focus({
+        preventScroll: true,
+    });
 }
 
 function updateQuizProgress() {
@@ -320,6 +577,23 @@ function updateQuizProgress() {
         if (sec.style.display === "none") return;
         sec.querySelectorAll(".question").forEach((q) => {
             if (q.style.display === "none") return;
+            if (q.dataset.questionType === "cloze") {
+                const controls = q.querySelectorAll("[data-blank-input]");
+                total += controls.length;
+                controls.forEach((control) => {
+                    if (getClozeControlValue(control)) answered++;
+                });
+                return;
+            }
+            if (q.dataset.questionType === "word_order") {
+                const items = q.querySelectorAll(".word-order-item");
+                total += items.length;
+                items.forEach((item) => {
+                    const tray = item.querySelector("[data-order-tray]");
+                    if (tray?.querySelector(".word-order-tile")) answered++;
+                });
+                return;
+            }
             total++;
             if (
                 q.querySelector('input[type="radio"]:checked') ||
@@ -338,20 +612,24 @@ function updateQuizProgress() {
 
 function clearQuiz() {
     const mount = document.getElementById("quiz-sections-mount");
-    (mount || document)
-        .querySelectorAll('input[type="radio"]')
-        .forEach((r) => (r.checked = false));
-    (mount || document)
-        .querySelectorAll('input[type="checkbox"]')
-        .forEach((c) => (c.checked = false));
-    (mount || document)
-        .querySelectorAll('input[type="text"]')
-        .forEach((i) => (i.value = ""));
-    (mount || document)
-        .querySelectorAll(".option")
-        .forEach((el) =>
-            el.classList.remove("partial-correct", "correct", "wrong"),
-        );
+    const root = mount || document;
+    root.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+    root.querySelectorAll('input[type="checkbox"]').forEach((c) => (c.checked = false));
+    root.querySelectorAll('input[type="text"]').forEach((i) => (i.value = ""));
+    root.querySelectorAll("select.cloze-select").forEach((s) => (s.value = ""));
+    root.querySelectorAll(".cloze-slot").forEach((slot) => {
+        window.setClozeSlotValue?.(slot, "", { silent: true });
+        slot.classList.remove("is-active");
+    });
+    root.querySelectorAll("[data-blank-input]").forEach((control) => {
+        window.clearClozeBlankVisualState?.(control);
+    });
+    root.querySelectorAll(".word-order-item").forEach((item) => {
+        window.resetWordOrderItem?.(item, { silent: true });
+    });
+    root.querySelectorAll(".option").forEach((el) =>
+        el.classList.remove("partial-correct", "correct", "wrong"),
+    );
     document
         .querySelectorAll(".fc-option")
         .forEach((el) =>
@@ -591,6 +869,12 @@ function escapeHtml(text) {
 
 function getAutoExplanationFromQuestionEl(questionEl) {
     if (!questionEl) return null;
+    if (
+        questionEl.dataset.questionType === "cloze" ||
+        questionEl.dataset.questionType === "word_order"
+    ) {
+        return null;
+    }
     const correctVal = questionEl.getAttribute("data-answer") || "";
     const keywords = questionEl.getAttribute("data-keywords") || "";
     if (questionEl.querySelector('input[type="radio"]')) {
@@ -668,6 +952,14 @@ const quizApi = {
     normalizeTextAnswer,
     evaluateTextKeywordAnswer,
     getPartialTextKeywordAnswerText,
+    normalizeClozeAnswer,
+    parseClozeAnswers,
+    evaluateClozeBlankAnswer,
+    evaluateWordOrderAnswer,
+    formatWordOrderSentence,
+    getClozeControlValue,
+    evaluateClozeContainer,
+    evaluateWordOrderContainer,
     setQuestionMultiOptionStates,
     renderExplanationHTML,
     escapeHtml,
@@ -698,6 +990,14 @@ export {
     inferTextAnswerMode,
     evaluateTextKeywordAnswer,
     getPartialTextKeywordAnswerText,
+    normalizeClozeAnswer,
+    parseClozeAnswers,
+    evaluateClozeBlankAnswer,
+    evaluateWordOrderAnswer,
+    formatWordOrderSentence,
+    getClozeControlValue,
+    evaluateClozeContainer,
+    evaluateWordOrderContainer,
     setQuestionMultiOptionStates,
     renderExplanationHTML,
     escapeHtml,

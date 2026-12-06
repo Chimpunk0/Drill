@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     bindUiEvents();
     bindSourceSettingsEvents();
     bindQuizEditorEvents();
+    window.bindInteractiveQuestionEvents?.();
 
     // Command palette input
     const commandInput = document.getElementById("command-palette-input");
@@ -35,7 +36,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Auto-save on any input change
     document.addEventListener("change", (e) => {
         if (e.target.closest(".quiz-editor-overlay")) return;
-        if (e.target.matches('input[type="radio"], input[type="checkbox"], input[type="text"]')) {
+        if (e.target.matches('input[type="radio"], input[type="checkbox"], input[type="text"], select.cloze-select')) {
+            if (e.target.closest("#flashcard-view")) return;
             saveAnswers();
             updateQuizProgress();
         }
@@ -43,9 +45,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener("input", (e) => {
         if (e.target.closest(".quiz-editor-overlay")) return;
         if (e.target.matches('input[type="text"]')) {
+            if (e.target.closest("#flashcard-view")) {
+                if (e.target.id === "fc-text-input") saveFlashcardProgress();
+                return;
+            }
             saveAnswers();
             updateQuizProgress();
-            if (e.target.id === "fc-text-input") saveFlashcardProgress();
         }
     });
     window.addEventListener("beforeunload", saveFlashcardProgress);

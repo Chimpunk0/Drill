@@ -511,11 +511,49 @@ function renderQuestionForm() {
     const form = document.getElementById("quiz-editor-form");
     if (!form) return;
     if (!section) {
-        form.innerHTML = `<p class="quiz-editor-empty">No section selected.</p>`;
+        if (question.type === "cloze" || question.type === "word_order") {
+        form.innerHTML = `
+            <div class="quiz-editor-subhead">
+                <h3>Edit question (${escapeAttr(question.type)})</h3>
+                <div class="quiz-editor-inline-actions">
+                    <button class="quiz-editor-mini-btn" data-editor-question-move="up">↑</button>
+                    <button class="quiz-editor-mini-btn" data-editor-question-move="down">↓</button>
+                    <button class="quiz-editor-mini-btn" data-editor-question-duplicate>Duplicate</button>
+                    <button class="quiz-editor-mini-btn danger" data-editor-question-delete>Delete</button>
+                </div>
+            </div>
+            <div class="quiz-editor-grid-2">
+                ${field("Section id", "quiz-editor-section-id", section.id)}
+                ${field("Section title", "quiz-editor-section-title", section.title)}
+            </div>
+            ${textarea("Question JSON", "quiz-editor-question-raw-json", JSON.stringify(question, null, 2), 'rows="18"')}
+        `;
+        return;
+    }
+    form.innerHTML = `<p class="quiz-editor-empty">No section selected.</p>`;
         return;
     }
     if (!question) {
+        if (question.type === "cloze" || question.type === "word_order") {
         form.innerHTML = `
+            <div class="quiz-editor-subhead">
+                <h3>Edit question (${escapeAttr(question.type)})</h3>
+                <div class="quiz-editor-inline-actions">
+                    <button class="quiz-editor-mini-btn" data-editor-question-move="up">↑</button>
+                    <button class="quiz-editor-mini-btn" data-editor-question-move="down">↓</button>
+                    <button class="quiz-editor-mini-btn" data-editor-question-duplicate>Duplicate</button>
+                    <button class="quiz-editor-mini-btn danger" data-editor-question-delete>Delete</button>
+                </div>
+            </div>
+            <div class="quiz-editor-grid-2">
+                ${field("Section id", "quiz-editor-section-id", section.id)}
+                ${field("Section title", "quiz-editor-section-title", section.title)}
+            </div>
+            ${textarea("Question JSON", "quiz-editor-question-raw-json", JSON.stringify(question, null, 2), 'rows="18"')}
+        `;
+        return;
+    }
+    form.innerHTML = `
             <div class="quiz-editor-subhead">
                 <h3>Edit section</h3>
                 <div class="quiz-editor-inline-actions">
@@ -527,6 +565,25 @@ function renderQuestionForm() {
             ${field("Section id", "quiz-editor-section-id", section.id)}
             ${field("Section title", "quiz-editor-section-title", section.title)}
             <p class="quiz-editor-empty">Add a question to this section.</p>
+        `;
+        return;
+    }
+    if (question.type === "cloze" || question.type === "word_order") {
+        form.innerHTML = `
+            <div class="quiz-editor-subhead">
+                <h3>Edit question (${escapeAttr(question.type)})</h3>
+                <div class="quiz-editor-inline-actions">
+                    <button class="quiz-editor-mini-btn" data-editor-question-move="up">↑</button>
+                    <button class="quiz-editor-mini-btn" data-editor-question-move="down">↓</button>
+                    <button class="quiz-editor-mini-btn" data-editor-question-duplicate>Duplicate</button>
+                    <button class="quiz-editor-mini-btn danger" data-editor-question-delete>Delete</button>
+                </div>
+            </div>
+            <div class="quiz-editor-grid-2">
+                ${field("Section id", "quiz-editor-section-id", section.id)}
+                ${field("Section title", "quiz-editor-section-title", section.title)}
+            </div>
+            ${textarea("Question JSON", "quiz-editor-question-raw-json", JSON.stringify(question, null, 2), 'rows="18"')}
         `;
         return;
     }
@@ -591,6 +648,17 @@ function updateFromForm() {
     section.id = document.getElementById("quiz-editor-section-id")?.value.trim() || section.id;
     section.title = document.getElementById("quiz-editor-section-title")?.value.trim() || section.title;
     if (!question) return;
+    const rawJsonEl = document.getElementById("quiz-editor-question-raw-json");
+    if (rawJsonEl) {
+        try {
+            const parsed = JSON.parse(rawJsonEl.value);
+            if (parsed && typeof parsed === "object") {
+                Object.keys(question).forEach((key) => delete question[key]);
+                Object.assign(question, parsed);
+            }
+        } catch (e) {}
+        return;
+    }
     question.id = document.getElementById("quiz-editor-question-id")?.value.trim() || question.id;
     const nextType = document.getElementById("quiz-editor-question-type")?.value || question.type;
     if (nextType !== question.type) {
@@ -696,7 +764,20 @@ function validateQuizData(data = ensureDraft()) {
             if (questionIds.has(question.id)) issues.push(`Duplicate question id: ${question.id}`);
             questionIds.add(question.id);
             if (!question.label) issues.push(`Question ${label} has no text.`);
-            if (!["mcq", "mcq_multi", "text"].includes(question.type)) issues.push(`Question ${label} has unsupported type.`);
+            if (!["mcq", "mcq_multi", "text", "cloze", "word_order"].includes(question.type)) issues.push(`Question ${label} has unsupported type.`);
+            if (question.type === "cloze") {
+                if (!Array.isArray(question.items) || question.items.length === 0) {
+                    issues.push(`Cloze question ${label} needs at least one item.`);
+                }
+                if (!question.blanks || typeof question.blanks !== "object" || Object.keys(question.blanks).length === 0) {
+                    issues.push(`Cloze question ${label} needs blanks.`);
+                }
+            }
+            if (question.type === "word_order") {
+                if (!Array.isArray(question.items) || question.items.length === 0) {
+                    issues.push(`Word-order question ${label} needs at least one sentence item.`);
+                }
+            }
             if (question.type === "mcq" || question.type === "mcq_multi") {
                 const values = (question.options || []).map((option) => option.value).filter(Boolean);
                 if (values.length < 2) issues.push(`Question ${label} needs at least two options.`);

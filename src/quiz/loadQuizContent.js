@@ -193,8 +193,8 @@ function loadTheme() {
 function normalizeQuizMediaUrls(root) {
     if (!root) return;
     const base = getCurrentQuizSetAssetBase();
-    root.querySelectorAll("img[src]").forEach((img) => {
-        const src = img.getAttribute("src");
+    const rewriteAttr = (el, attr) => {
+        const src = el.getAttribute(attr);
         if (
             !src ||
             /^(?:[a-z]+:|\/|#)/i.test(src) ||
@@ -202,7 +202,23 @@ function normalizeQuizMediaUrls(root) {
         ) {
             return;
         }
-        img.setAttribute("src", base + src);
+        el.setAttribute(attr, base + src);
+    };
+    root.querySelectorAll("img[src]").forEach((img) => rewriteAttr(img, "src"));
+    root.querySelectorAll("audio[src], audio source[src]").forEach((el) =>
+        rewriteAttr(el, "src"),
+    );
+    root.querySelectorAll(".question-audio").forEach((wrap) => {
+        const audio = wrap.querySelector("audio");
+        const missing = wrap.querySelector(".question-audio-missing");
+        if (!audio || !missing || audio.dataset.errorBound) return;
+        audio.dataset.errorBound = "1";
+        audio.addEventListener("error", () => {
+            missing.hidden = false;
+        });
+        audio.addEventListener("loadedmetadata", () => {
+            missing.hidden = true;
+        });
     });
 }
 
@@ -503,6 +519,266 @@ function renderQuestionImage(question) {
     return "";
 }
 
+function renderQuestionAudio(question) {
+    if (typeof question.audio !== "string" || !question.audio.trim()) return "";
+    const title = question.audioTitle || question.audio_title || "Listening track";
+    const src = escapeHtml(question.audio.trim());
+    return `
+        <div class="question-audio">
+            <div class="question-audio-header">
+                <span class="question-audio-badge">Audio</span>
+                <span class="question-audio-title">${escapeHtml(title)}</span>
+            </div>
+            <audio class="question-audio-player" controls preload="metadata" src="${src}"></audio>
+            <div class="question-audio-missing" hidden>
+                Audio track not found at <code>${src}</code>. Place the audio file in the quiz set folder to enable playback.
+            </div>
+        </div>
+    `;
+}
+
+function renderInlineEmphasis(text) {
+    return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n{2,}/g, "<br><br>")
+        .replace(/\n/g, "<br>");
+}
+
+function renderClozeBlank(question, blankId) {
+    const blanks = question.blanks || {};
+    const blank = blanks[blankId];
+    if (!blank) return escapeHtml(`{{${blankId}}}`);
+    const qid = escapeHtml(question.id);
+    const bid = escapeHtml(blankId);
+    const inputType = blank.input || "text";
+    const answersJson = escapeHtml(JSON.stringify(Array.isArray(blank.answers) ? blank.answers : []));
+    const matchMode = escapeHtml(blank.matchMode || "flexible");
+
+    if (inputType === "select") {
+        const options = Array.isArray(blank.options)
+            ? blank.options
+            : Array.isArray(question.options)
+              ? question.options
+              : [];
+        const optionsHtml = options
+            .map((opt) => {
+                const val = typeof opt === "object" && opt !== null ? opt.value ?? opt.text ?? "" : opt;
+                const txt = typeof opt === "object" && opt !== null ? opt.text ?? opt.value ?? "" : opt;
+                return `<option value="${escapeHtml(String(val))}">${escapeHtml(String(txt))}</option>`;
+            })
+            .join("");
+        return `<span class="cloze-blank-wrap" data-blank-id="${bid}"><select class="cloze-select" id="${qid}-${bid}" data-blank-id="${bid}" data-blank-input="select" data-answers="${answersJson}" aria-label="Choose answer for ${bid}"><option value="">— choose —</option>${optionsHtml}</select><span class="cloze-blank-badge" aria-hidden="true"></span><span class="cloze-blank-correction" hidden></span></span>`;
+    }
+
+    if (inputType === "bank") {
+        return `<span class="cloze-blank-wrap" data-blank-id="${bid}"><button type="button" class="cloze-slot" id="${qid}-${bid}" data-blank-id="${bid}" data-blank-input="bank" data-answers="${answersJson}" data-value="" aria-label="Word bank slot ${bid}"><span class="cloze-slot-text">...</span></button><span class="cloze-blank-badge" aria-hidden="true"></span><span class="cloze-blank-correction" hidden></span></span>`;
+    }
+
+    const canonical = Array.isArray(blank.answers) && blank.answers[0] ? String(blank.answers[0]) : "";
+    const size = Number.isFinite(blank.size)
+        ? Math.max(4, Math.min(60, Math.round(blank.size)))
+        : Math.max(7, Math.min(44, canonical.length + 3));
+    const placeholder = escapeHtml(blank.placeholder || "");
+    return `<span class="cloze-blank-wrap" data-blank-id="${bid}"><input type="text" class="cloze-input" id="${qid}-${bid}" data-blank-id="${bid}" data-blank-input="text" data-answers="${answersJson}" data-match-mode="${matchMode}" size="${size}" style="--cloze-ch: ${size}ch" placeholder="${placeholder}" autocomplete="off" spellcheck="false" aria-label="Fill blank ${bid}" /><span class="cloze-blank-badge" aria-hidden="true"></span><span class="cloze-blank-correction" hidden></span></span>`;
+}
+
+function renderClozeTemplate(question, template) {
+    const raw = String(template || "");
+    const parts = raw.split(/(\{\{[A-Za-z0-9_-]+\}\})/g);
+    return parts
+        .map((part) => {
+            const match = part.match(/^\{\{([A-Za-z0-9_-]+)\}\}$/);
+            if (match) return renderClozeBlank(question, match[1]);
+            return renderInlineEmphasis(part);
+        })
+        .join("");
+}
+
+function renderClozeWordBank(question) {
+    if (!Array.isArray(question.wordBank) || question.wordBank.length === 0) return "";
+    const blanks = Object.values(question.blanks || {});
+    const hasBankSlots = blanks.some((b) => b && b.input === "bank");
+    const mode = question.wordBankMode || (hasBankSlots ? "slots" : "reference");
+    const reusable = question.wordBankReusable ? ' data-bank-reusable="true"' : "";
+
+    if (mode === "slots") {
+        const chips = question.wordBank
+            .map(
+                (word, idx) =>
+                    `<button type="button" class="cloze-bank-chip" draggable="true" data-bank-value="${escapeHtml(String(word))}" data-bank-idx="${idx}">${escapeHtml(String(word))}</button>`,
+            )
+            .join("");
+        return `
+            <div class="cloze-word-bank cloze-word-bank-slots"${reusable}>
+                <div class="cloze-word-bank-hint">Click a word (or drag it) to place it into a gap. Click a filled gap to remove it.</div>
+                <div class="cloze-word-bank-chips">${chips}</div>
+            </div>
+        `;
+    }
+
+    const items = question.wordBank
+        .map((word) => `<span class="cloze-bank-ref-item">${escapeHtml(String(word))}</span>`)
+        .join("");
+    return `
+        <div class="cloze-word-bank cloze-word-bank-reference">
+            ${items}
+        </div>
+    `;
+}
+
+function renderClozeQuestion(question, labelHtml, audioHtml, imageHtml, feedback) {
+    const layout = question.layout || "list";
+    const wordBankHtml = renderClozeWordBank(question);
+    const items = Array.isArray(question.items) ? question.items : [];
+    let bodyHtml = "";
+
+    if (layout === "photo_rows") {
+        bodyHtml = items
+            .map((item) => {
+                const imgHtml = item.image
+                    ? `<div class="cloze-photo-thumb"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt || "")}" loading="lazy" /></div>`
+                    : "";
+                const prefixHtml = item.prefix
+                    ? `<span class="cloze-item-prefix">${escapeHtml(item.prefix)}</span>`
+                    : "";
+                return `
+                    <div class="cloze-photo-row">
+                        ${imgHtml}
+                        <div class="cloze-photo-control">${prefixHtml}${renderClozeTemplate(question, item.template)}</div>
+                    </div>
+                `;
+            })
+            .join("");
+    } else if (layout === "photo_grid") {
+        bodyHtml = items
+            .map((item) => {
+                const imgHtml = item.image
+                    ? `<div class="cloze-photo-card-img"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.imageAlt || "")}" loading="lazy" /></div>`
+                    : "";
+                const prefixHtml = item.prefix
+                    ? `<span class="cloze-photo-card-num">${escapeHtml(item.prefix)}</span>`
+                    : "";
+                const captionHtml = item.staticNote
+                    ? `<span class="cloze-static-example">${escapeHtml(item.staticNote)}</span>`
+                    : renderClozeTemplate(question, item.template);
+                return `
+                    <div class="cloze-photo-card">
+                        ${imgHtml}
+                        <div class="cloze-photo-card-caption">${prefixHtml}${captionHtml}</div>
+                    </div>
+                `;
+            })
+            .join("");
+    } else if (layout === "passage") {
+        bodyHtml = items
+            .map((item) => {
+                const heading = item.heading
+                    ? `<div class="cloze-subheading">${escapeHtml(item.heading)}</div>`
+                    : "";
+                const para = item.template
+                    ? `<p class="cloze-paragraph">${renderClozeTemplate(question, item.template)}</p>`
+                    : "";
+                return `${heading}${para}`;
+            })
+            .join("");
+    } else {
+        bodyHtml = items
+            .map((item) => {
+                const prefixHtml = item.prefix
+                    ? `<span class="cloze-item-prefix">${escapeHtml(item.prefix)}</span>`
+                    : "";
+                return `
+                    <div class="cloze-item">
+                        ${prefixHtml}
+                        <div class="cloze-item-content">${renderClozeTemplate(question, item.template)}</div>
+                    </div>
+                `;
+            })
+            .join("");
+    }
+
+    return `
+        <div class="question question-cloze" id="${escapeHtml(question.id)}" data-question-type="cloze" data-answer="cloze">
+            <div class="question-label">${labelHtml}</div>
+            ${audioHtml}
+            ${imageHtml}
+            ${wordBankHtml}
+            <div class="cloze-body cloze-layout-${escapeHtml(layout)}">${bodyHtml}</div>
+            ${feedback}
+        </div>
+    `;
+}
+
+function deterministicShuffleTokens(tokens, seedStr) {
+    const indexed = tokens.map((token, tokenIdx) => ({ token: String(token), tokenIdx }));
+    if (indexed.length < 2) return indexed;
+    let hash = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+        hash ^= seedStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+    const nextRand = () => {
+        hash += 0x6d2b79f5;
+        let t = hash;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const arr = [...indexed];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(nextRand() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    const sameOrder = arr.every((entry, idx) => entry.token === tokens[idx]);
+    if (sameOrder) {
+        [arr[0], arr[arr.length - 1]] = [arr[arr.length - 1], arr[0]];
+    }
+    return arr;
+}
+
+function renderWordOrderQuestion(question, labelHtml, audioHtml, imageHtml, feedback) {
+    const qid = escapeHtml(question.id);
+    const items = Array.isArray(question.items) ? question.items : [];
+    const itemsHtml = items
+        .map((item, idx) => {
+            const itemId = escapeHtml(item.id || `s${idx + 1}`);
+            const tokens = Array.isArray(item.tokens) ? item.tokens.map(String) : [];
+            const shuffled = deterministicShuffleTokens(tokens, `${question.id}:${item.id || idx}`);
+            const prefix = escapeHtml(item.prefix || `${idx + 1}.`);
+            const expectedJson = escapeHtml(JSON.stringify(tokens));
+            const tilesHtml = shuffled
+                .map(
+                    ({ token, tokenIdx }) =>
+                        `<button type="button" class="word-order-tile" draggable="true" data-token-idx="${tokenIdx}" data-token="${escapeHtml(token)}">${escapeHtml(token)}</button>`,
+                )
+                .join("");
+            return `
+                <div class="word-order-item" id="${qid}-${itemId}" data-order-item-id="${itemId}" data-expected="${expectedJson}">
+                    <div class="word-order-item-head">
+                        <span class="word-order-prefix">${prefix}</span>
+                        <button type="button" class="word-order-reset-btn" data-order-reset title="Reset sentence">↺ Reset</button>
+                    </div>
+                    <div class="word-order-tray" data-order-tray aria-label="Ordered sentence ${prefix}">
+                        <span class="word-order-tray-placeholder">Click or drag words below in the correct order...</span>
+                    </div>
+                    <div class="word-order-pool" data-order-pool aria-label="Word bank for ${prefix}">${tilesHtml}</div>
+                    <div class="word-order-item-feedback" hidden></div>
+                </div>
+            `;
+        })
+        .join("");
+
+    return `
+        <div class="question question-word-order" id="${qid}" data-question-type="word_order" data-answer="word_order">
+            <div class="question-label">${labelHtml}</div>
+            ${audioHtml}
+            ${imageHtml}
+            <div class="word-order-list">${itemsHtml}</div>
+            ${feedback}
+        </div>
+    `;
+}
+
 function renderOptions(question, inputType) {
     return (question.options || [])
         .map((option) => {
@@ -524,8 +800,17 @@ function renderOptions(question, inputType) {
 
 function renderQuestion(question) {
     const labelHtml = richText(question, "label", "labelHtml");
+    const audioHtml = renderQuestionAudio(question);
     const imageHtml = renderQuestionImage(question);
     const feedback = `<div class="feedback" id="${escapeHtml(question.id)}-fb"></div>`;
+
+    if (question.type === "cloze") {
+        return renderClozeQuestion(question, labelHtml, audioHtml, imageHtml, feedback);
+    }
+
+    if (question.type === "word_order") {
+        return renderWordOrderQuestion(question, labelHtml, audioHtml, imageHtml, feedback);
+    }
 
     if (question.type === "mcq" || question.type === "mcq_multi") {
         const answer = Array.isArray(question.answer)
@@ -535,6 +820,7 @@ function renderQuestion(question) {
         return `
             <div class="question" id="${escapeHtml(question.id)}" data-answer="${escapeHtml(answer)}">
                 <div class="question-label">${labelHtml}</div>
+                ${audioHtml}
                 ${imageHtml}
                 <div class="options">${renderOptions(question, inputType)}</div>
                 ${feedback}
@@ -562,6 +848,7 @@ function renderQuestion(question) {
     return `
         <div class="question" id="${escapeHtml(question.id)}" data-answer="text" data-keywords="${escapeHtml(keywords)}"${answerMode}>
             <div class="question-label">${labelHtml}</div>
+            ${audioHtml}
             ${imageHtml}
             <div class="text-input-wrap">
                 <input type="text" id="${escapeHtml(question.id)}-input" placeholder="${escapeHtml(question.placeholder || "Type your answer...")}" autocomplete="off" spellcheck="false" />

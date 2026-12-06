@@ -113,12 +113,16 @@ def validate_file(path: Path) -> tuple[int, list[str], list[str]]:
             validate_rich_text(question, "explanation", qprefix, errors)
 
             qtype = question.get("type")
-            if qtype not in {"mcq", "mcq_multi", "text"}:
+            if qtype not in {"mcq", "mcq_multi", "text", "cloze", "word_order"}:
                 errors.append(f"{qprefix}: invalid type '{qtype}'")
                 continue
 
             if qtype in {"mcq", "mcq_multi"}:
                 validate_options_question(question, qprefix, errors)
+            elif qtype == "cloze":
+                validate_cloze_question(question, qprefix, errors)
+            elif qtype == "word_order":
+                validate_word_order_question(question, qprefix, errors)
             else:
                 keywords = question.get("keywords")
                 if not isinstance(keywords, list) or not all(
@@ -134,6 +138,18 @@ def validate_file(path: Path) -> tuple[int, list[str], list[str]]:
                     errors.append(
                         f"{qprefix}: answerMode must be contains_any, contains_all, or sequence"
                     )
+
+            audio = question.get("audio")
+            if audio is not None:
+                if not isinstance(audio, str) or not audio.strip():
+                    errors.append(f"{qprefix}: audio must be a non-empty string")
+                elif not audio.startswith(("http://", "https://", "/")):
+                    audio_path = (path.parent / audio).resolve()
+                    if not audio_path.exists():
+                        warnings.append(f"{qprefix}: audio file not found yet: {audio}")
+            audio_title = question.get("audioTitle")
+            if audio_title is not None and not isinstance(audio_title, str):
+                errors.append(f"{qprefix}: audioTitle must be a string")
 
             explanation = question.get("explanation")
             if explanation is not None and not isinstance(explanation, str):
@@ -285,6 +301,96 @@ def validate_rich_text(
                 errors.append(
                     f"{part_prefix}.type must be text, inlineCode, or codeBlock"
                 )
+
+
+def validate_cloze_question(
+    question: dict[str, Any], prefix: str, errors: list[str]
+) -> None:
+    layout = question.get("layout")
+    if layout is not None and layout not in {"list", "passage", "photo_rows", "photo_grid"}:
+        errors.append(
+            f"{prefix}: layout must be list, passage, photo_rows, or photo_grid"
+        )
+    items = question.get("items")
+    if not isinstance(items, list) or not items:
+        errors.append(f"{prefix}: cloze items must be a non-empty array")
+        return
+    blanks = question.get("blanks")
+    if not isinstance(blanks, dict) or not blanks:
+        errors.append(f"{prefix}: cloze blanks must be a non-empty object")
+        return
+
+    shared_options = question.get("options")
+    if shared_options is not None and (
+        not isinstance(shared_options, list) or not shared_options
+    ):
+        errors.append(f"{prefix}: cloze options must be a non-empty array")
+
+    word_bank = question.get("wordBank")
+    if word_bank is not None and (
+        not isinstance(word_bank, list)
+        or not all(isinstance(w, str) and w.strip() for w in word_bank)
+    ):
+        errors.append(f"{prefix}: wordBank must be an array of non-empty strings")
+
+    referenced_blanks: set[str] = set()
+    blank_re = re.compile(r"\{\{([A-Za-z0-9_-]+)\}\}")
+    for idx, item in enumerate(items, start=1):
+        if not isinstance(item, dict):
+            errors.append(f"{prefix}: item {idx} must be an object")
+            continue
+        template = item.get("template")
+        if template is not None:
+            if not isinstance(template, str):
+                errors.append(f"{prefix}: item {idx} template must be a string")
+            else:
+                for match in blank_re.finditer(template):
+                    bid = match.group(1)
+                    referenced_blanks.add(bid)
+                    if bid not in blanks:
+                        errors.append(f"{prefix}: item {idx} references unknown blank '{bid}'")
+
+    if not referenced_blanks:
+        errors.append(f"{prefix}: cloze items must reference at least one blank")
+
+    for bid, blank in blanks.items():
+        bprefix = f"{prefix}: blank '{bid}'"
+        if not isinstance(blank, dict):
+            errors.append(f"{bprefix} must be an object")
+            continue
+        input_type = blank.get("input", "text")
+        if input_type not in {"text", "select", "bank"}:
+            errors.append(f"{bprefix}: input must be text, select, or bank")
+        answers = blank.get("answers")
+        if not isinstance(answers, list) or not answers or not all(
+            isinstance(a, str) and a.strip() for a in answers
+        ):
+            errors.append(f"{bprefix}: answers must be a non-empty array of strings")
+        if input_type == "select":
+            opts = blank.get("options", shared_options)
+            if not isinstance(opts, list) or len(opts) < 2:
+                errors.append(f"{bprefix}: select blank requires at least two options")
+        if input_type == "bank" and (not isinstance(word_bank, list) or not word_bank):
+            errors.append(f"{bprefix}: bank blank requires a non-empty wordBank")
+
+
+def validate_word_order_question(
+    question: dict[str, Any], prefix: str, errors: list[str]
+) -> None:
+    items = question.get("items")
+    if not isinstance(items, list) or not items:
+        errors.append(f"{prefix}: word_order items must be a non-empty array")
+        return
+    for idx, item in enumerate(items, start=1):
+        iprefix = f"{prefix}: item {idx}"
+        if not isinstance(item, dict):
+            errors.append(f"{iprefix} must be an object")
+            continue
+        tokens = item.get("tokens")
+        if not isinstance(tokens, list) or len(tokens) < 2 or not all(
+            isinstance(t, str) and t.strip() for t in tokens
+        ):
+            errors.append(f"{iprefix}: tokens must be an array of at least 2 non-empty strings")
 
 
 def validate_options_question(

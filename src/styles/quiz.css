@@ -526,3 +526,660 @@
         padding: 1rem;
     }
 }
+
+/* ─── Audio Player ─────────────────────────────────────────────────── */
+.question-audio {
+    margin: 0.75rem 0 1.1rem;
+    padding: 0.75rem 0.95rem;
+    border: 2px solid color-mix(in srgb, var(--quiz-ink) 38%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--quiz-binding) 7%, var(--quiz-paper));
+    box-shadow: rgba(47, 47, 43, 0.1) 4px 4px 0;
+}
+
+.question-audio-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.55rem;
+}
+
+.question-audio-badge {
+    display: inline-block;
+    padding: 0.14rem 0.5rem;
+    border-radius: 3px;
+    background: var(--quiz-binding);
+    color: var(--quiz-paper);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.question-audio-title {
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: var(--quiz-ink);
+}
+
+.question-audio-player {
+    width: 100%;
+    max-width: 480px;
+    height: 40px;
+    display: block;
+}
+
+.question-audio-missing {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: color-mix(in srgb, var(--warning) 85%, var(--quiz-ink));
+}
+
+.question-audio-missing code {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: color-mix(in srgb, var(--quiz-ink) 10%, transparent);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+}
+
+/* ─── Cloze Word Bank ──────────────────────────────────────────────── */
+.cloze-word-bank {
+    margin: 0.65rem 0 1.1rem;
+    padding: 0.75rem 0.95rem;
+    border: 2px solid color-mix(in srgb, var(--quiz-binding) 48%, var(--quiz-ink));
+    border-left-width: 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--quiz-binding) 6%, var(--quiz-paper));
+}
+
+.cloze-word-bank-reference {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.6rem;
+    align-items: center;
+}
+
+.cloze-bank-ref-item {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border: 1.5px solid color-mix(in srgb, var(--quiz-ink) 28%, transparent);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.36);
+    color: var(--quiz-ink);
+    font-size: 0.94rem;
+    font-weight: 750;
+}
+
+[data-theme="dark"] .cloze-bank-ref-item {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.cloze-word-bank-hint {
+    font-size: 0.84rem;
+    font-weight: 650;
+    font-style: italic;
+    color: color-mix(in srgb, var(--quiz-ink) 72%, transparent);
+    margin-bottom: 0.55rem;
+}
+
+.cloze-word-bank-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.cloze-bank-chip {
+    padding: 0.32rem 0.7rem;
+    border: 2px solid var(--quiz-ink);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.68);
+    color: var(--quiz-ink);
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 750;
+    cursor: grab;
+    box-shadow: rgba(47, 47, 43, 0.14) 2px 2px 0;
+    transition: transform 0.12s, background 0.15s, opacity 0.15s;
+}
+
+[data-theme="dark"] .cloze-bank-chip {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.cloze-bank-chip:hover:not(.is-used) {
+    background: rgba(255, 246, 211, 0.92);
+    transform: translateY(-1px);
+}
+
+[data-theme="dark"] .cloze-bank-chip:hover:not(.is-used) {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.cloze-bank-chip.is-used {
+    opacity: 0.38;
+    text-decoration: line-through;
+    cursor: default;
+    box-shadow: none;
+}
+
+/* ─── Cloze Layouts ────────────────────────────────────────────────── */
+.cloze-body {
+    color: var(--quiz-ink);
+    font-size: 1.02rem;
+    line-height: 1.8;
+    font-weight: 550;
+}
+
+.cloze-layout-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.72rem;
+}
+
+.cloze-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+}
+
+.cloze-item-prefix {
+    flex: 0 0 auto;
+    font-weight: 850;
+    min-width: 1.65rem;
+    color: var(--quiz-ink);
+}
+
+.cloze-item-content {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cloze-layout-passage {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    line-height: 2;
+}
+
+.cloze-subheading {
+    font-size: 1.04rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-decoration: underline;
+    margin-top: 0.35rem;
+}
+
+.cloze-paragraph {
+    margin: 0;
+}
+
+/* Photo rows layout (Image 1: Label the photos) */
+.cloze-layout-photo_rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.cloze-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.55rem 0.75rem;
+    border: 1.5px dashed color-mix(in srgb, var(--quiz-ink) 26%, transparent);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .cloze-photo-row {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.cloze-photo-thumb {
+    flex: 0 0 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cloze-photo-thumb img {
+    display: block;
+    max-width: 124px;
+    max-height: 92px;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    border: 2px solid color-mix(in srgb, var(--quiz-ink) 35%, transparent);
+    background: #fff;
+}
+
+.cloze-photo-control {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Photo grid layout (Image 10: 10 energy photos) */
+.cloze-layout-photo_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 1rem;
+}
+
+.cloze-photo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.65rem;
+    border: 2px solid color-mix(in srgb, var(--quiz-ink) 28%, transparent);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.24);
+}
+
+[data-theme="dark"] .cloze-photo-card {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.cloze-photo-card-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 132px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 5px;
+    overflow: hidden;
+    padding: 0.25rem;
+}
+
+.cloze-photo-card-img img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    border-radius: 3px;
+}
+
+.cloze-photo-card-caption {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.cloze-photo-card-num {
+    font-weight: 900;
+    font-size: 0.96rem;
+    min-width: 1.4rem;
+}
+
+.cloze-static-example {
+    font-weight: 800;
+    font-style: italic;
+    color: var(--quiz-binding);
+    border-bottom: 2px solid color-mix(in srgb, var(--quiz-binding) 45%, transparent);
+    padding: 0.1rem 0.25rem;
+}
+
+/* ─── Cloze Inline Controls (Input, Select, Bank Slot) ─────────────── */
+.cloze-blank-wrap {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+    vertical-align: baseline;
+    margin: 0.08rem 0.14rem;
+    max-width: 100%;
+}
+
+.cloze-input,
+.cloze-select {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--quiz-ink);
+    background: rgba(255, 255, 255, 0.56);
+    border: 2px solid color-mix(in srgb, var(--quiz-ink) 58%, transparent);
+    border-radius: 4px;
+    padding: 0.24rem 0.5rem;
+    min-height: 34px;
+    max-width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+[data-theme="dark"] .cloze-input,
+[data-theme="dark"] .cloze-select {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--quiz-ink);
+}
+
+[data-theme="dark"] .cloze-select option {
+    background: #1f222a;
+    color: #f3f4f6;
+}
+
+.cloze-input {
+    width: min(var(--cloze-ch, 14ch), 100%);
+    min-width: 5.5ch;
+}
+
+.cloze-select {
+    cursor: pointer;
+    padding-right: 1.5rem;
+}
+
+.cloze-photo-card-caption .cloze-blank-wrap,
+.cloze-photo-card-caption .cloze-select {
+    flex: 1 1 130px;
+    width: 100%;
+}
+
+.cloze-input:focus,
+.cloze-select:focus {
+    outline: none;
+    border-color: var(--quiz-pencil);
+    box-shadow: rgba(47, 47, 43, 0.14) 3px 3px 0;
+}
+
+.cloze-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 7.5rem;
+    min-height: 34px;
+    padding: 0.22rem 0.65rem;
+    border: 2px dashed color-mix(in srgb, var(--quiz-ink) 55%, transparent);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.32);
+    color: color-mix(in srgb, var(--quiz-ink) 55%, transparent);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+[data-theme="dark"] .cloze-slot {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.cloze-slot.is-filled {
+    border-style: solid;
+    border-color: var(--quiz-ink);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--quiz-ink);
+    box-shadow: rgba(47, 47, 43, 0.12) 2px 2px 0;
+}
+
+[data-theme="dark"] .cloze-slot.is-filled {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.cloze-slot.is-active,
+.cloze-slot.is-drag-over {
+    border-style: solid;
+    border-color: var(--quiz-pencil);
+    background: rgba(255, 246, 211, 0.85);
+    box-shadow: rgba(47, 47, 43, 0.16) 3px 3px 0;
+}
+
+[data-theme="dark"] .cloze-slot.is-active,
+[data-theme="dark"] .cloze-slot.is-drag-over {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* Evaluation states for cloze controls */
+.cloze-input.correct,
+.cloze-select.correct,
+.cloze-slot.correct {
+    border-color: var(--success);
+    background: color-mix(in srgb, var(--success) 14%, var(--quiz-paper));
+    color: var(--success);
+}
+
+.cloze-input.wrong,
+.cloze-select.wrong,
+.cloze-slot.wrong {
+    border-color: var(--error);
+    background: color-mix(in srgb, var(--error) 12%, var(--quiz-paper));
+    color: var(--error);
+}
+
+.cloze-blank-badge {
+    display: none;
+    font-size: 0.9rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.cloze-blank-wrap.is-correct .cloze-blank-badge {
+    display: inline-block;
+    color: var(--success);
+}
+
+.cloze-blank-wrap.is-wrong .cloze-blank-badge,
+.cloze-blank-wrap.is-unanswered .cloze-blank-badge {
+    display: inline-block;
+    color: var(--error);
+}
+
+.cloze-blank-correction {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--success) 16%, var(--quiz-paper));
+    border: 1.5px solid color-mix(in srgb, var(--success) 55%, transparent);
+    color: var(--success);
+    font-size: 0.86rem;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.cloze-blank-correction[hidden] {
+    display: none;
+}
+
+/* ─── Word Order Exercise ──────────────────────────────────────────── */
+.word-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.word-order-item {
+    padding: 0.85rem 1rem;
+    border: 2px solid color-mix(in srgb, var(--quiz-ink) 26%, transparent);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.18);
+    transition: border-color 0.15s;
+}
+
+[data-theme="dark"] .word-order-item {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.word-order-item.is-correct {
+    border-color: color-mix(in srgb, var(--success) 65%, transparent);
+}
+
+.word-order-item.is-wrong,
+.word-order-item.is-unanswered {
+    border-color: color-mix(in srgb, var(--error) 60%, transparent);
+}
+
+.word-order-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.word-order-prefix {
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--quiz-ink);
+}
+
+.word-order-reset-btn {
+    padding: 0.2rem 0.55rem;
+    border: 1.5px solid color-mix(in srgb, var(--quiz-ink) 35%, transparent);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--quiz-ink);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.word-order-reset-btn:hover {
+    background: color-mix(in srgb, var(--quiz-ink) 10%, transparent);
+}
+
+.word-order-tray {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    padding: 0.5rem 0.65rem;
+    border: 2px dashed color-mix(in srgb, var(--quiz-ink) 42%, transparent);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.42);
+    margin-bottom: 0.6rem;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+[data-theme="dark"] .word-order-tray {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.word-order-tray.is-drag-over,
+.word-order-pool.is-drag-over {
+    border-color: var(--quiz-pencil);
+    background: rgba(255, 246, 211, 0.55);
+}
+
+[data-theme="dark"] .word-order-tray.is-drag-over,
+[data-theme="dark"] .word-order-pool.is-drag-over {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.word-order-tray-placeholder {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: color-mix(in srgb, var(--quiz-ink) 52%, transparent);
+    pointer-events: none;
+}
+
+.word-order-tray-placeholder[hidden] {
+    display: none;
+}
+
+.word-order-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+    min-height: 36px;
+    padding: 0.25rem;
+    border-radius: 5px;
+}
+
+.word-order-tile {
+    padding: 0.34rem 0.68rem;
+    border: 2px solid var(--quiz-ink);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--quiz-ink);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: rgba(47, 47, 43, 0.14) 2px 2px 0;
+    transition: transform 0.12s, background 0.15s, border-color 0.15s;
+}
+
+[data-theme="dark"] .word-order-tile {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.word-order-tile:hover {
+    background: rgba(255, 246, 211, 0.92);
+    transform: translateY(-1px);
+}
+
+[data-theme="dark"] .word-order-tile:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.word-order-tile.is-dragging {
+    opacity: 0.45;
+}
+
+.word-order-tile.tile-correct {
+    border-color: var(--success);
+    background: color-mix(in srgb, var(--success) 18%, var(--quiz-paper));
+    color: var(--success);
+}
+
+.word-order-tile.tile-correct::before {
+    content: "✓ ";
+}
+
+.word-order-tile.tile-wrong {
+    border-color: var(--error);
+    background: color-mix(in srgb, var(--error) 16%, var(--quiz-paper));
+    color: var(--error);
+}
+
+.word-order-tile.tile-wrong::before {
+    content: "✗ ";
+}
+
+.word-order-item-feedback {
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--success) 12%, var(--quiz-paper));
+    border-left: 4px solid var(--success);
+    font-size: 0.92rem;
+    color: var(--quiz-ink);
+}
+
+.word-order-item-feedback[hidden] {
+    display: none;
+}
+
+.word-order-correct-label {
+    font-weight: 700;
+    opacity: 0.8;
+    margin-right: 0.25rem;
+}
+
+/* Flashcard interactive container */
+.fc-interactive-card {
+    margin-bottom: 1rem;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.fc-question-audio {
+    margin-bottom: 0.85rem;
+}
+
+@media (max-width: 640px) {
+    .cloze-photo-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cloze-photo-thumb {
+        flex: 0 0 auto;
+    }
+
+    .cloze-layout-photo_grid {
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    }
+}

@@ -22,6 +22,20 @@ function saveAnswers() {
         .forEach((inp) => {
             if (inp.value) answersState["t_" + inp.id] = inp.value;
         });
+    mount.querySelectorAll("select.cloze-select")
+        .forEach((sel) => {
+            if (sel.value) answersState["s_" + sel.id] = sel.value;
+        });
+    mount.querySelectorAll(".cloze-slot")
+        .forEach((slot) => {
+            const val = (slot.dataset.value || "").trim();
+            if (val) answersState["b_" + slot.id] = val;
+        });
+    mount.querySelectorAll(".word-order-item")
+        .forEach((item) => {
+            const indices = window.getWordOrderItemIndices?.(item) || [];
+            if (indices.length > 0) answersState["w_" + item.id] = indices;
+        });
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(answersState));
         updateSaveIndicator("Saved");
@@ -105,6 +119,23 @@ function loadAnswers() {
                 const textInput = document.getElementById(id);
                 if (textInput && textInput.type === "text")
                     textInput.value = val;
+            } else if (key.startsWith("s_")) {
+                const id = key.slice(2);
+                const selectEl = document.getElementById(id);
+                if (selectEl && selectEl.tagName === "SELECT")
+                    selectEl.value = val;
+            } else if (key.startsWith("b_")) {
+                const id = key.slice(2);
+                const slotEl = document.getElementById(id);
+                if (slotEl && slotEl.classList.contains("cloze-slot")) {
+                    window.setClozeSlotValue?.(slotEl, val, { silent: true });
+                }
+            } else if (key.startsWith("w_")) {
+                const id = key.slice(2);
+                const itemEl = document.getElementById(id);
+                if (itemEl && itemEl.classList.contains("word-order-item")) {
+                    window.setWordOrderItemIndices?.(itemEl, val, { silent: true });
+                }
             }
         });
     } catch (e) {}
@@ -197,6 +228,9 @@ function buildFlashcardSnapshot() {
             document.getElementById("fc-feedback")?.className || "fc-feedback",
         feedbackHTML: document.getElementById("fc-feedback")?.innerHTML || "",
     };
+    if (current.kind === "cloze" || current.kind === "word_order") {
+        return snapshot;
+    }
     if (current.kind === "text") {
         const input = document.getElementById("fc-text-input");
         snapshot.inputValue = input ? input.value : "";
@@ -280,22 +314,31 @@ function refreshFlashcardCardFromDom(card) {
     if (!questionEl) return card;
 
     const labelEl = questionEl.querySelector(".question-label");
-    const imageEl = questionEl.querySelector("img");
+    const audioEl = questionEl.querySelector(".question-audio");
+    const imageEl = questionEl.querySelector(".question-image > img, :scope > img");
+    const qType = questionEl.dataset.questionType || "";
+    const kind =
+        qType === "cloze"
+            ? "cloze"
+            : qType === "word_order"
+              ? "word_order"
+              : questionEl.querySelector('input[type="text"]')
+                ? "text"
+                : questionEl.querySelector('input[type="checkbox"]')
+                  ? "checkbox"
+                  : "radio";
     const refreshed = {
         ...card,
         correctVal: questionEl.getAttribute("data-answer"),
         keywords: questionEl.getAttribute("data-keywords"),
         answerMode: questionEl.getAttribute("data-answer-mode"),
-        kind: questionEl.querySelector('input[type="text"]')
-            ? "text"
-            : questionEl.querySelector('input[type="checkbox"]')
-              ? "checkbox"
-              : "radio",
+        kind,
         labelHTML: labelEl ? labelEl.innerHTML : card.labelHTML || "",
+        audioHTML: audioEl ? audioEl.outerHTML : card.audioHTML || "",
         imageHTML: imageEl ? imageEl.outerHTML : card.imageHTML || "",
     };
 
-    if (refreshed.kind !== "text") {
+    if (refreshed.kind === "radio" || refreshed.kind === "checkbox") {
         refreshed.options = Array.from(
             questionEl.querySelectorAll(".option"),
         ).map((optionEl) => {

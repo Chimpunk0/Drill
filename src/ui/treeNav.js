@@ -6,10 +6,13 @@ function generateQuestionLabel(question, qIndex) {
     if (!questionLabel) return UI_STRINGS.navigation.questionFallback(qIndex);
 
     const text = questionLabel.textContent.trim();
+    if (!text) return UI_STRINGS.navigation.questionFallback(qIndex);
     const match = text.match(/^(\d+)\.?\s*(.+?)(?:\?|$)/);
-    if (!match) return UI_STRINGS.navigation.questionFallback(qIndex);
-
-    return `${match[1]}. ${match[2].substring(0, 30)}${match[2].length > 30 ? "..." : ""}`;
+    if (match) {
+        return `${match[1]}. ${match[2].substring(0, 30)}${match[2].length > 30 ? "..." : ""}`;
+    }
+    const clean = text.replace(/\s+/g, " ");
+    return clean.length > 34 ? `${clean.substring(0, 34)}...` : clean;
 }
 
 function generateTreeNav() {

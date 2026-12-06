@@ -243,6 +243,66 @@ function renderFcCard(snapshot = null) {
             </div>
             <button class="fc-submit-text" data-fc-submit-multi="true">Confirm selection</button>
         `;
+    } else if (q.kind === "cloze" || q.kind === "word_order") {
+        const sourceQuestion = document.getElementById(q.qId);
+        let interactiveHTML = "";
+        if (sourceQuestion) {
+            const clone = sourceQuestion.cloneNode(true);
+            clone.querySelector(".question-label")?.remove();
+            clone.querySelector(".question-audio")?.remove();
+            clone.querySelector(".question-image")?.remove();
+            clone.querySelector(".feedback")?.remove();
+            // Avoid duplicate element IDs inside flashcard overlay
+            clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+            // Reset inputs & states in flashcard copy
+            clone.querySelectorAll('input[type="text"]').forEach((el) => (el.value = ""));
+            clone.querySelectorAll("select.cloze-select").forEach((el) => (el.value = ""));
+            clone.querySelectorAll(".cloze-slot").forEach((slot) => {
+                slot.dataset.value = "";
+                slot.draggable = false;
+                slot.classList.remove("is-filled", "is-active", "correct", "wrong");
+                const txt = slot.querySelector(".cloze-slot-text");
+                if (txt) txt.textContent = "...";
+            });
+            clone.querySelectorAll(".cloze-bank-chip").forEach((chip) => {
+                chip.classList.remove("is-used");
+            });
+            clone.querySelectorAll(".cloze-blank-wrap").forEach((wrap) => {
+                wrap.classList.remove("is-correct", "is-wrong", "is-unanswered");
+                const badge = wrap.querySelector(".cloze-blank-badge");
+                if (badge) badge.textContent = "";
+                const corr = wrap.querySelector(".cloze-blank-correction");
+                if (corr) {
+                    corr.hidden = true;
+                    corr.textContent = "";
+                }
+            });
+            clone.querySelectorAll(".word-order-item").forEach((item) => {
+                const tray = item.querySelector("[data-order-tray]");
+                const pool = item.querySelector("[data-order-pool]");
+                if (tray && pool) {
+                    Array.from(tray.querySelectorAll(".word-order-tile")).forEach((tile) => {
+                        tile.classList.remove("tile-correct", "tile-wrong");
+                        pool.appendChild(tile);
+                    });
+                    const ph = tray.querySelector(".word-order-tray-placeholder");
+                    if (ph) ph.hidden = false;
+                }
+                item.classList.remove("is-correct", "is-wrong", "is-unanswered");
+                const fb = item.querySelector(".word-order-item-feedback");
+                if (fb) {
+                    fb.hidden = true;
+                    fb.innerHTML = "";
+                }
+            });
+            interactiveHTML = clone.innerHTML;
+        }
+        optionsHTML = `
+            <div class="fc-interactive-card" data-fc-interactive-kind="${q.kind}" data-fc-qid="${q.qId}">
+                ${interactiveHTML}
+            </div>
+            <button class="fc-submit-text" data-fc-submit-interactive="true">Check</button>
+        `;
     } else {
         const hint = document
             .getElementById(q.qId)
@@ -267,10 +327,12 @@ function renderFcCard(snapshot = null) {
             <span class="fc-question-badge">${fcIndex + 1}</span>
             <div class="fc-question-text">${q.labelHTML}</div>
         </div>
+        ${q.audioHTML ? `<div class="fc-question-audio">${q.audioHTML}</div>` : ""}
         ${q.imageHTML ? `<div class="fc-question-image">${q.imageHTML}</div>` : ""}
         ${optionsHTML}
         <div class="fc-feedback" id="fc-feedback"></div>
     `;
+    window.normalizeQuizMediaUrls?.(body);
 
     if (snapshot) {
         restoreFlashcardSnapshot(snapshot);
@@ -283,7 +345,9 @@ function renderFcCard(snapshot = null) {
                 ? "1–9 to answer · ← back"
                 : q.kind === "checkbox"
                   ? "1–9 to toggle · Enter to check"
-                  : "Enter to check";
+                  : q.kind === "cloze" || q.kind === "word_order"
+                    ? "Complete the exercise, then click Check"
+                    : "Enter to check";
     }
 
     saveFlashcardProgress();
@@ -413,6 +477,33 @@ function fcGetCorrectText(qId, correctVal) {
     return correctVal;
 }
 
+function fcSubmitInteractive(qId, kind) {
+    if (fcAnswered) return;
+    const card = document.querySelector(".fc-interactive-card");
+    if (!card) return;
+    const res =
+        kind === "word_order"
+            ? window.evaluateWordOrderContainer?.(card)
+            : window.evaluateClozeContainer?.(card);
+    if (!res) return;
+
+    card.dataset.locked = "true";
+    card.querySelectorAll("input, select, button").forEach((el) => {
+        el.disabled = true;
+    });
+    const submitBtn = document.querySelector("[data-fc-submit-interactive]");
+    if (submitBtn) submitBtn.disabled = true;
+
+    const isCorrect = res.isFullyCorrect;
+    if (!isCorrect) {
+        fcQueue.push({ ...fcQueue[fcIndex] });
+    }
+    const extraText = isCorrect
+        ? null
+        : `${res.score} / ${res.total} correct`;
+    fcShowFeedback(isCorrect, null, qId, extraText);
+}
+
 function fcSubmitText(qId, keywords, correctVal, answerMode = null) {
     if (fcAnswered) return;
     const inp = document.getElementById("fc-text-input");
@@ -479,6 +570,7 @@ document.addEventListener("keydown", (e) => {
         target &&
         (target.tagName === "INPUT" ||
             target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
             target.isContentEditable);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -631,6 +723,7 @@ Object.assign(window, {
     fcToggleMultiOption,
     fcSubmitMulti,
     fcGetCorrectText,
+    fcSubmitInteractive,
     fcSubmitText,
     fcNext,
     fcPrev,
@@ -656,6 +749,7 @@ export {
     fcToggleMultiOption,
     fcSubmitMulti,
     fcGetCorrectText,
+    fcSubmitInteractive,
     fcSubmitText,
     fcNext,
     fcPrev,

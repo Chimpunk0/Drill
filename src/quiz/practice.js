@@ -24,13 +24,40 @@ function shuffleQuestions() {
 function shuffleOptions() {
     document.querySelectorAll(".question").forEach((q) => {
         const optionsDiv = q.querySelector(".options");
-        if (!optionsDiv) return;
-        const options = Array.from(
-            optionsDiv.querySelectorAll(".option"),
-        );
-        if (options.length < 2) return;
-        shuffleArray(options);
-        options.forEach((opt) => optionsDiv.appendChild(opt));
+        if (optionsDiv) {
+            const options = Array.from(optionsDiv.querySelectorAll(".option"));
+            if (options.length >= 2) {
+                shuffleArray(options);
+                options.forEach((opt) => optionsDiv.appendChild(opt));
+            }
+        }
+        q.querySelectorAll("select.cloze-select").forEach((sel) => {
+            const opts = Array.from(sel.options);
+            if (opts.length < 3) return;
+            const [placeholder, ...rest] = opts;
+            shuffleArray(rest);
+            sel.innerHTML = "";
+            sel.appendChild(placeholder);
+            rest.forEach((opt) => sel.appendChild(opt));
+        });
+        const chipContainer = q.querySelector(".cloze-word-bank-chips");
+        if (chipContainer) {
+            const chips = Array.from(chipContainer.querySelectorAll(".cloze-bank-chip"));
+            if (chips.length >= 2) {
+                shuffleArray(chips);
+                chips.forEach((chip) => chipContainer.appendChild(chip));
+            }
+        }
+        q.querySelectorAll(".word-order-item").forEach((item) => {
+            window.resetWordOrderItem?.(item, { silent: true });
+            const pool = item.querySelector("[data-order-pool]");
+            if (!pool) return;
+            const tiles = Array.from(pool.querySelectorAll(".word-order-tile"));
+            if (tiles.length >= 2) {
+                shuffleArray(tiles);
+                tiles.forEach((tile) => pool.appendChild(tile));
+            }
+        });
     });
 }
 
@@ -77,6 +104,19 @@ function practiceWrongAnswers() {
         q.querySelectorAll('input[type="text"]').forEach(
             (t) => (t.value = ""),
         );
+        q.querySelectorAll("select.cloze-select").forEach(
+            (s) => (s.value = ""),
+        );
+        q.querySelectorAll(".cloze-slot").forEach((slot) => {
+            window.setClozeSlotValue?.(slot, "", { silent: true });
+            slot.classList.remove("is-active");
+        });
+        q.querySelectorAll("[data-blank-input]").forEach((control) => {
+            window.clearClozeBlankVisualState?.(control);
+        });
+        q.querySelectorAll(".word-order-item").forEach((item) => {
+            window.resetWordOrderItem?.(item, { silent: true });
+        });
     });
     document.getElementById("result-container").style.display =
         "none";

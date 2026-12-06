@@ -12,6 +12,7 @@ import "./ui/toast.js";
 import "./ui/ui.js";
 import "./ui/sourceSettings.js";
 import "./ui/markerButtons.js";
+import "./quiz/interactive.js";
 import "./quiz/quiz.js";
 import "./flashcards/flashcards.js";
 import "./quiz/loadQuizContent.js";

@@ -11,12 +11,22 @@ function isInside(parent, child) {
 
 function contentTypeFor(filePath) {
   const types = {
+    ".aac": "audio/aac",
     ".css": "text/css; charset=utf-8",
+    ".flac": "audio/flac",
+    ".gif": "image/gif",
     ".html": "text/html; charset=utf-8",
+    ".jpeg": "image/jpeg",
+    ".jpg": "image/jpeg",
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".m4a": "audio/mp4",
+    ".mp3": "audio/mpeg",
+    ".ogg": "audio/ogg",
     ".png": "image/png",
     ".svg": "image/svg+xml",
+    ".wav": "audio/wav",
+    ".webp": "image/webp",
   };
   return types[extname(filePath).toLowerCase()] || "application/octet-stream";
 }
@@ -40,9 +50,30 @@ function buildQuizManifest(quizSetsDir) {
   return JSON.stringify(readJson(join(quizSetsDir, "index.json")), null, 2);
 }
 
-function serveFile(res, filePath) {
+function serveFile(req, res, filePath) {
+  const stat = statSync(filePath);
+  const contentType = contentTypeFor(filePath);
+  res.setHeader("Content-Type", contentType);
+  res.setHeader("Accept-Ranges", "bytes");
+
+  const range = req.headers?.range;
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match) {
+      const start = match[1] ? Number.parseInt(match[1], 10) : 0;
+      const end = match[2] ? Math.min(Number.parseInt(match[2], 10), stat.size - 1) : stat.size - 1;
+      if (start <= end && start < stat.size) {
+        res.statusCode = 206;
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${stat.size}`);
+        res.setHeader("Content-Length", String(end - start + 1));
+        createReadStream(filePath, { start, end }).pipe(res);
+        return;
+      }
+    }
+  }
+
   res.statusCode = 200;
-  res.setHeader("Content-Type", contentTypeFor(filePath));
+  res.setHeader("Content-Length", String(stat.size));
   createReadStream(filePath).pipe(res);
 }
 
@@ -88,7 +119,7 @@ export default defineConfig(({ mode }) => {
               isInside(quizSetsDir, externalPath) &&
               statSync(externalPath).isFile()
             ) {
-              serveFile(res, externalPath);
+              serveFile(req, res, externalPath);
               return;
             }
 
