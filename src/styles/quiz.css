@@ -710,6 +710,49 @@
     margin-top: 0.35rem;
 }
 
+.cloze-list-heading {
+    font-size: 0.98rem;
+    font-weight: 900;
+    color: var(--quiz-binding);
+    border-bottom: 1.5px solid color-mix(in srgb, var(--quiz-binding) 35%, transparent);
+    padding-bottom: 0.2rem;
+    margin-top: 0.65rem;
+}
+
+.cloze-list-heading:first-child {
+    margin-top: 0;
+}
+
+.cloze-reading-box {
+    margin: 0.65rem 0 1.15rem;
+    padding: 0.95rem 1.15rem;
+    border: 2px solid color-mix(in srgb, var(--quiz-ink) 32%, transparent);
+    border-left: 6px solid var(--quiz-binding);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.34);
+    color: var(--quiz-ink);
+    font-size: 0.98rem;
+    line-height: 1.65;
+}
+
+[data-theme="dark"] .cloze-reading-box {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.cloze-reading-heading {
+    font-weight: 900;
+    font-size: 1.04rem;
+    margin-bottom: 0.45rem;
+}
+
+.cloze-reading-para {
+    margin: 0 0 0.65rem;
+}
+
+.cloze-reading-para:last-child {
+    margin-bottom: 0;
+}
+
 .cloze-paragraph {
     margin: 0;
 }

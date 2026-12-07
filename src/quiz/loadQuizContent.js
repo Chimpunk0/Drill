@@ -626,8 +626,33 @@ function renderClozeWordBank(question) {
     `;
 }
 
+function renderClozeReading(question) {
+    const reading = question.reading;
+    if (!reading) return "";
+    const paragraphs = Array.isArray(reading) ? reading : [reading];
+    const itemsHtml = paragraphs
+        .map((entry) => {
+            if (typeof entry === "string") {
+                return `<p class="cloze-reading-para">${renderInlineEmphasis(entry)}</p>`;
+            }
+            if (entry && typeof entry === "object") {
+                const heading = entry.heading
+                    ? `<div class="cloze-reading-heading">${escapeHtml(entry.heading)}</div>`
+                    : "";
+                const text = entry.text
+                    ? `<p class="cloze-reading-para">${renderInlineEmphasis(entry.text)}</p>`
+                    : "";
+                return `${heading}${text}`;
+            }
+            return "";
+        })
+        .join("");
+    return `<div class="cloze-reading-box">${itemsHtml}</div>`;
+}
+
 function renderClozeQuestion(question, labelHtml, audioHtml, imageHtml, feedback) {
     const layout = question.layout || "list";
+    const readingHtml = renderClozeReading(question);
     const wordBankHtml = renderClozeWordBank(question);
     const items = Array.isArray(question.items) ? question.items : [];
     let bodyHtml = "";
@@ -684,15 +709,16 @@ function renderClozeQuestion(question, labelHtml, audioHtml, imageHtml, feedback
     } else {
         bodyHtml = items
             .map((item) => {
+                const headingHtml = item.heading
+                    ? `<div class="cloze-list-heading">${escapeHtml(item.heading)}</div>`
+                    : "";
                 const prefixHtml = item.prefix
                     ? `<span class="cloze-item-prefix">${escapeHtml(item.prefix)}</span>`
                     : "";
-                return `
-                    <div class="cloze-item">
-                        ${prefixHtml}
-                        <div class="cloze-item-content">${renderClozeTemplate(question, item.template)}</div>
-                    </div>
-                `;
+                const rowHtml = item.template
+                    ? `<div class="cloze-item">${prefixHtml}<div class="cloze-item-content">${renderClozeTemplate(question, item.template)}</div></div>`
+                    : "";
+                return `${headingHtml}${rowHtml}`;
             })
             .join("");
     }
@@ -702,6 +728,7 @@ function renderClozeQuestion(question, labelHtml, audioHtml, imageHtml, feedback
             <div class="question-label">${labelHtml}</div>
             ${audioHtml}
             ${imageHtml}
+            ${readingHtml}
             ${wordBankHtml}
             <div class="cloze-body cloze-layout-${escapeHtml(layout)}">${bodyHtml}</div>
             ${feedback}
