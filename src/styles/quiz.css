@@ -1203,9 +1203,7 @@
 /* Flashcard interactive container */
 .fc-interactive-card {
     margin-bottom: 1rem;
-    max-height: 55vh;
-    overflow-y: auto;
-    padding-right: 0.25rem;
+    overflow: visible;
 }
 
 .fc-question-audio {

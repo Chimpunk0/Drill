@@ -55,9 +55,9 @@
     border-radius: 16px;
     width: 100%;
     max-width: 920px;
-    height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
-    min-height: 0;
-    max-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
+    height: auto;
+    min-height: min(620px, calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem));
+    max-height: none;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -157,8 +157,8 @@
 /* Body */
 .fc-body {
     padding: 1.5rem;
-    flex: 1;
-    overflow-y: auto;
+    flex: 1 0 auto;
+    overflow-y: visible;
     display: flex;
     flex-direction: column;
     gap: 1.2rem;
@@ -450,8 +450,9 @@
 #flashcard-view.active {
     min-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap));
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
+    padding-bottom: 2rem;
 }
 
 .fc-container {
@@ -468,8 +469,9 @@
     position: relative;
     width: min(1320px, calc(100vw - 4.5rem));
     max-width: 1320px;
-    height: min(840px, calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem));
-    min-height: 620px;
+    height: auto;
+    min-height: min(620px, calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem));
+    max-height: none;
     background-color: var(--fc-paper);
     border: 2px solid var(--fc-ink);
     border-radius: 10px;
@@ -638,9 +640,9 @@
 }
 
 .fc-body {
-    padding: 24px 38px 100px 118px;
+    padding: 24px 38px 32px 118px;
     gap: 16px;
-    overflow-y: auto;
+    overflow-y: visible;
 }
 
 .fc-question-row {
@@ -862,12 +864,10 @@
 }
 
 .fc-footer {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 86px;
-    padding: 0 36px 0 118px;
+    position: relative;
+    margin-top: auto;
+    min-height: 86px;
+    padding: 16px 36px 16px 118px;
     background: rgba(224, 211, 164, 0.92);
     border-top: 3px solid var(--fc-ink);
 }
@@ -1108,8 +1108,9 @@
 
     .fc-container {
         width: calc(100vw - 1.5rem);
-        height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 1rem);
-        min-height: 0;
+        height: auto;
+        min-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 1rem);
+        max-height: none;
         border-radius: 8px;
         box-shadow:
             rgba(255, 255, 255, 0.35) 0 2px 0 inset,
@@ -1187,9 +1188,9 @@
 
 @media (max-width: 768px) {
     .fc-container {
-        height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
-        min-height: 0;
-        max-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
+        height: auto;
+        min-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
+        max-height: none;
         border-radius: 14px;
     }
 
