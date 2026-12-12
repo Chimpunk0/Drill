@@ -433,7 +433,7 @@ body::before {
     fill: none;
     stroke: var(--hl);
     stroke-linecap: round;
-    stroke-dasharray: 1;
+    stroke-dasharray: 1 3; /* long gap: the next dash can never peek in at the end */
     stroke-dashoffset: 1;
     opacity: 0;
     vector-effect: non-scaling-stroke;
