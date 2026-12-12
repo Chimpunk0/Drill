@@ -382,7 +382,7 @@ body::before {
     height: 22px;
 }
 
-/* Quiz / flashcards mode switch with a sliding highlighter. */
+/* Quiz / flashcards mode switch. */
 .mode-switch {
     position: relative;
     display: grid;
@@ -393,16 +393,33 @@ body::before {
     box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* The active mode is marked with a few quick highlighter strokes (the same
-   hand as the toolbar swipes). Switching slides them over and redraws them;
-   two identical keyframe names let the draw restart on every change. */
+/* Each mode carries its own few quick highlighter strokes (the same hand as
+   the marker buttons). Hovering a mode draws them faintly; selecting it
+   darkens them to full ink, and they stay there while that mode is active.
+   Nothing slides between the two modes. */
+.mode-switch-btn {
+    position: relative;
+    min-width: 6.6rem;
+    padding: 0.38rem 1rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: var(--font-hand);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: color 0.25s ease;
+}
+
+.mode-switch-label {
+    position: relative;
+}
+
 .mode-switch-ink {
     position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 4px;
-    width: calc(50% - 4px);
-    transition: transform 0.42s var(--ease-spring);
+    inset: -1px 0;
+    pointer-events: none;
 }
 
 .mode-switch-ink svg {
@@ -417,10 +434,13 @@ body::before {
     stroke: var(--hl);
     stroke-linecap: round;
     stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-    opacity: 0.78;
+    stroke-dashoffset: 1;
+    opacity: 0;
     vector-effect: non-scaling-stroke;
-    animation: mode-ink-draw-a 0.42s var(--ease-out) both;
+    /* Leaving: fade out first, then rewind the stroke out of sight. */
+    transition:
+        opacity 0.18s ease,
+        stroke-dashoffset 0s linear 0.18s;
 }
 
 .mode-ink-stroke--wide {
@@ -429,58 +449,56 @@ body::before {
 
 .mode-ink-stroke--thin {
     stroke-width: 8;
-    animation-delay: 0.06s;
 }
 
 .mode-ink-stroke--fat {
     stroke-width: 13;
-    animation-delay: 0.11s;
 }
 
-[data-theme="dark"] .mode-ink-stroke {
+/* Hover / keyboard focus: draw the strokes, faintly. */
+.mode-switch-btn:is(:hover, :focus-visible) .mode-ink-stroke {
+    stroke-dashoffset: 0;
+    opacity: 0.32;
+    transition:
+        opacity 0.16s ease,
+        stroke-dashoffset 0.26s var(--ease-out);
+}
+
+.mode-switch-btn:is(:hover, :focus-visible) .mode-ink-stroke--thin {
+    transition-delay: 0s, 0.07s;
+}
+
+.mode-switch-btn:is(:hover, :focus-visible) .mode-ink-stroke--fat {
+    transition-delay: 0s, 0.14s;
+}
+
+/* Selected: the same strokes, at full ink. */
+body:not([data-mode="flashcards"]) #mode-quiz-btn .mode-ink-stroke,
+body[data-mode="flashcards"] #open-flashcards-btn .mode-ink-stroke {
+    stroke-dashoffset: 0;
+    opacity: 0.78;
+    transition:
+        opacity 0.16s ease,
+        stroke-dashoffset 0.26s var(--ease-out);
+}
+
+body:not([data-mode="flashcards"]) #mode-quiz-btn .mode-ink-stroke--thin,
+body[data-mode="flashcards"] #open-flashcards-btn .mode-ink-stroke--thin {
+    transition-delay: 0s, 0.07s;
+}
+
+body:not([data-mode="flashcards"]) #mode-quiz-btn .mode-ink-stroke--fat,
+body[data-mode="flashcards"] #open-flashcards-btn .mode-ink-stroke--fat {
+    transition-delay: 0s, 0.14s;
+}
+
+[data-theme="dark"] body:not([data-mode="flashcards"]) #mode-quiz-btn .mode-ink-stroke,
+[data-theme="dark"] body[data-mode="flashcards"] #open-flashcards-btn .mode-ink-stroke {
     opacity: 0.94;
 }
 
-body[data-mode="flashcards"] .mode-ink-stroke {
-    animation-name: mode-ink-draw-b;
-}
-
-@keyframes mode-ink-draw-a {
-    from {
-        stroke-dashoffset: 1;
-    }
-    to {
-        stroke-dashoffset: 0;
-    }
-}
-
-@keyframes mode-ink-draw-b {
-    from {
-        stroke-dashoffset: 1;
-    }
-    to {
-        stroke-dashoffset: 0;
-    }
-}
-
-body[data-mode="flashcards"] .mode-switch-ink {
-    transform: translateX(100%);
-}
-
-.mode-switch-btn {
-    position: relative;
-    z-index: 1;
-    min-width: 6.6rem;
-    padding: 0.38rem 1rem;
-    border: 0;
-    background: transparent;
-    color: var(--ink-2);
-    cursor: pointer;
-    font-family: var(--font-hand);
-    font-size: 0.95rem;
-    font-weight: 700;
-    line-height: 1.2;
-    transition: color 0.25s ease;
+[data-theme="dark"] .mode-switch-btn:is(:hover, :focus-visible) .mode-ink-stroke {
+    opacity: 0.4;
 }
 
 .mode-switch-btn:hover {
