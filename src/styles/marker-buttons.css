@@ -1,68 +1,72 @@
-/* Reusable hand-drawn SVG marker button system. */
-
-/* Reusable hand-drawn marker buttons.
+/* Reusable hand-drawn SVG marker button system.
    The SVG is injected by src/ui/markerButtons.js so the shapes can randomize
-   on hover while the control remains a real, accessible button. */
+   on hover while the control remains a real, accessible button.
+
+   Three looks:
+   - default  (outlined paper chip, e.g. .btn-secondary)
+   - primary  (highlighter-filled chip, e.g. .btn-primary)
+   - ghost    (no outline: only the highlighter swipe on hover) */
 .marker-button {
-    --marker-ink: #111111;
-    --marker-paper: rgba(255, 253, 244, 0.96);
-    --marker-highlight: rgba(72, 238, 48, 0.66);
-    --marker-focus: rgba(72, 238, 48, 0.34);
+    --marker-ink: var(--ink-2);
+    --marker-paper: var(--sheet);
+    --marker-text: var(--ink);
+    --marker-highlight: var(--hl);
+    --marker-focus: var(--hl-soft);
     position: relative;
     isolation: isolate;
-    overflow: visible;
-    border-color: transparent;
-    background: transparent;
-    color: var(--marker-text, var(--marker-ink));
-    box-shadow: none;
-    letter-spacing: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    overflow: visible;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--marker-text);
+    letter-spacing: 0;
 }
 
 [data-theme="dark"] .marker-button {
-    --marker-ink: #050505;
-    --marker-paper: rgba(248, 241, 218, 0.94);
-    color: var(--marker-text, var(--marker-ink));
+    --marker-highlight: rgba(232, 197, 71, 0.42);
 }
 
 .marker-button.btn-primary,
 .marker-button.fc-btn-next,
-.marker-button.apply-filter-btn {
-    --marker-highlight: rgba(52, 232, 39, 0.72);
-    --marker-focus: rgba(52, 232, 39, 0.34);
+.marker-button.apply-filter-btn.is-dirty,
+.marker-button.fc-submit-text,
+.marker-button.primary {
+    --marker-ink: var(--ink);
+    --marker-paper: var(--hl);
+    --marker-text: var(--hl-ink);
+    --marker-highlight: rgba(255, 170, 40, 0.55);
+    --marker-focus: var(--hl-soft);
 }
 
-.marker-button.btn-secondary,
-.marker-button.fc-btn-end,
-.marker-button.fc-btn-reset,
-.marker-button.shortcut-settings-btn,
-.marker-button.quiz-set-btn {
-    --marker-highlight: rgba(247, 236, 58, 0.72);
-    --marker-focus: rgba(247, 236, 58, 0.36);
+[data-theme="dark"] .marker-button.btn-primary,
+[data-theme="dark"] .marker-button.fc-btn-next,
+[data-theme="dark"] .marker-button.apply-filter-btn.is-dirty,
+[data-theme="dark"] .marker-button.fc-submit-text,
+[data-theme="dark"] .marker-button.primary {
+    --marker-ink: #a8871c;
+    --marker-highlight: rgba(255, 190, 60, 0.5);
 }
 
-.marker-button.fc-btn-end,
-.marker-button.fc-btn-reset {
-    --marker-highlight: rgba(255, 45, 214, 0.62);
-    --marker-focus: rgba(255, 45, 214, 0.28);
+/* Filled buttons already wear the highlighter, so they skip the extra
+   marker swipe; hover deepens the ink of the fill instead. */
+.marker-button:is(.btn-primary, .fc-btn-next, .apply-filter-btn.is-dirty, .fc-submit-text, .primary) .marker-button__highlight-group {
+    display: none;
 }
 
-.marker-button.action-btn-shuffle {
-    --marker-highlight: rgba(141, 121, 255, 0.52);
-    --marker-focus: rgba(141, 121, 255, 0.28);
+.marker-button:is(.btn-primary, .fc-btn-next, .apply-filter-btn.is-dirty, .fc-submit-text, .primary):is(:hover, :focus-visible):not(:disabled) {
+    --marker-paper: color-mix(in srgb, var(--hl) 78%, #f0a400);
+}
+
+.marker-button.action-btn-clear-wrong {
+    --marker-highlight: var(--hl-red);
 }
 
 .marker-button.action-btn-practice,
 .marker-button.action-btn-review {
-    --marker-highlight: rgba(255, 182, 52, 0.58);
-    --marker-focus: rgba(255, 182, 52, 0.28);
-}
-
-.marker-button.action-btn-clear-wrong {
-    --marker-highlight: rgba(255, 111, 97, 0.52);
-    --marker-focus: rgba(255, 111, 97, 0.28);
+    --marker-highlight: var(--hl-green);
 }
 
 .marker-button__content {
@@ -94,6 +98,7 @@
 .marker-button__fill {
     fill: var(--marker-paper);
     stroke: none;
+    transition: fill 0.2s ease;
 }
 
 .marker-button__outline,
@@ -104,85 +109,79 @@
 
 .marker-button__outline {
     stroke: var(--marker-ink);
-    stroke-width: 4.2;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
 .marker-button__pressure {
     stroke: var(--marker-ink);
-    stroke-width: 6.4;
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
-    opacity: 0.2;
+    opacity: 0.14;
 }
 
 .marker-button__highlight {
     stroke: var(--marker-highlight);
-    stroke-width: 26;
+    stroke-width: 22;
     stroke-linecap: round;
     stroke-linejoin: round;
     opacity: 0;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    filter: blur(0.45px);
     transition:
         opacity 0.18s ease,
         stroke-dashoffset 0.24s ease;
 }
 
-.marker-button__highlight:nth-child(2) {
-    stroke-width: 22;
-    opacity: 0;
-}
-
 .marker-button__highlight--thin {
-    stroke-width: 18;
+    stroke-width: 15;
 }
 
 .marker-button__highlight--fat {
-    stroke-width: 32;
+    stroke-width: 26;
 }
 
 .marker-button__highlight--wide {
-    stroke-width: 38;
+    stroke-width: 30;
 }
 
 .marker-button__highlight--short {
-    stroke-width: 24;
+    stroke-width: 20;
 }
 
 .marker-button:hover:not(:disabled):not([aria-disabled="true"]),
 .marker-button:focus-visible {
     background: transparent;
-    color: var(--marker-text, var(--marker-ink));
+    color: var(--marker-text);
 }
 
 .marker-button:hover:not(:disabled):not([aria-disabled="true"]) .marker-button__highlight,
 .marker-button:focus-visible .marker-button__highlight {
-    opacity: 0.62;
+    opacity: 0.7;
     stroke-dashoffset: 0;
 }
 
 .marker-button.marker-button--draw .marker-button__highlight {
-    animation: marker-highlight-draw 0.48s cubic-bezier(0.16, 0.86, 0.2, 1) both;
+    animation: marker-highlight-draw 0.45s cubic-bezier(0.16, 0.86, 0.2, 1) both;
 }
 
 .marker-button.marker-button--draw .marker-button__highlight:nth-child(2) {
-    animation-duration: 0.58s;
+    animation-duration: 0.55s;
     animation-delay: 0.06s;
 }
 
 .marker-button.marker-button--draw .marker-button__highlight--delay-1 {
-    animation-delay: 0.2s;
+    animation-delay: 0.12s;
 }
 
 .marker-button.marker-button--draw .marker-button__highlight--delay-2 {
-    animation-delay: 0.3s;
+    animation-delay: 0.2s;
 }
 
 .marker-button.marker-button--draw .marker-button__highlight--delay-3 {
-    animation-delay: 0.4s;
+    animation-delay: 0.28s;
 }
 
 .marker-button.marker-button--draw .marker-button__outline {
@@ -190,14 +189,19 @@
 }
 
 .marker-button:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 5px var(--marker-focus);
+    outline: 2px dashed var(--ink-2);
+    outline-offset: 2px;
+    border-radius: 10px;
+}
+
+.marker-button:focus-visible .marker-button__outline {
+    stroke: var(--ink);
+    stroke-width: 2.6;
 }
 
 .marker-button:disabled,
 .marker-button[aria-disabled="true"] {
     cursor: default;
-    opacity: 0.58;
 }
 
 .marker-button:disabled .marker-button__highlight,
@@ -210,15 +214,13 @@
     0% {
         opacity: 0;
         stroke-dashoffset: 1;
-        transform: translateX(-2px) rotate(-0.25deg);
     }
     45% {
-        opacity: 0.72;
+        opacity: 0.75;
     }
     100% {
-        opacity: 0.62;
+        opacity: 0.7;
         stroke-dashoffset: 0;
-        transform: translateX(0) rotate(0deg);
     }
 }
 
@@ -227,10 +229,10 @@
         transform: translate(0, 0) rotate(0deg);
     }
     35% {
-        transform: translate(0.7px, -0.35px) rotate(-0.2deg);
+        transform: translate(0.6px, -0.3px) rotate(-0.18deg);
     }
     70% {
-        transform: translate(-0.45px, 0.4px) rotate(0.16deg);
+        transform: translate(-0.4px, 0.35px) rotate(0.14deg);
     }
     100% {
         transform: translate(0, 0) rotate(0deg);
@@ -248,7 +250,7 @@
     }
 }
 
-/* Marker buttons must win over older rectangular button backgrounds. */
+/* Marker buttons win over older rectangular button backgrounds. */
 button.marker-button,
 button.marker-button:hover,
 button.marker-button:focus-visible,
@@ -260,133 +262,85 @@ button.marker-button:disabled {
 }
 
 button.marker-button {
-    color: var(--marker-text, var(--marker-ink)) !important;
+    color: var(--marker-text) !important;
     font-family: var(--font-hand);
 }
 
-button.marker-button:active {
-    filter: brightness(0.96);
+button.marker-button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
 }
 
-button.marker-button.quiz-set-btn.active {
-    --marker-paper: var(--accent-color);
-    --marker-ink: #000000;
-    --marker-text: var(--accent-contrast);
-    --marker-highlight: rgba(255, 255, 255, 0.22);
+/* Ghost variant: only the highlighter shows. */
+.top-bar-btn.marker-button .marker-button__fill,
+.top-bar-btn.marker-button .marker-button__outline,
+.top-bar-btn.marker-button .marker-button__pressure-group,
+.action-btn.marker-button .marker-button__fill,
+.action-btn.marker-button .marker-button__outline,
+.action-btn.marker-button .marker-button__pressure-group,
+.fc-btn-reset.marker-button .marker-button__fill,
+.fc-btn-reset.marker-button .marker-button__outline,
+.fc-btn-reset.marker-button .marker-button__pressure-group {
+    display: none;
 }
 
+.top-bar-btn.marker-button,
+.action-btn.marker-button,
+.fc-btn-reset.marker-button {
+    --marker-text: var(--ink-2);
+}
+
+.top-bar-btn.marker-button:hover,
+.action-btn.marker-button:hover,
+.fc-btn-reset.marker-button:hover {
+    --marker-text: var(--ink);
+}
+
+.top-bar-btn.marker-button .marker-button__highlight {
+    stroke-width: 18;
+}
+
+/* Persistent highlight for a pressed toolbar toggle (e.g. Structure open). */
+.top-bar-btn.marker-button[aria-pressed="true"] {
+    --marker-text: var(--ink);
+}
+
+.top-bar-btn.marker-button[aria-pressed="true"] .marker-button__highlight {
+    opacity: 0.7;
+    stroke-dashoffset: 0;
+}
+
+/* Disabled "Next" while the card is unanswered. */
 button.marker-button.fc-btn-next:disabled {
-    --marker-paper: rgba(248, 241, 218, 0.46);
-    --marker-ink: rgba(17, 17, 17, 0.52);
-    --marker-text: rgba(17, 17, 17, 0.42);
-    opacity: 1;
+    --marker-paper: var(--sheet-sunk);
+    --marker-ink: var(--line-strong);
+    --marker-text: var(--ink-3);
 }
 
-[data-theme="dark"] .fc-container button.marker-button {
-    --marker-paper: #42464f;
-    --marker-ink: #d8d3c5;
-    --marker-text: #e2ded3;
-    --marker-focus: rgba(216, 208, 170, 0.28);
-}
-
-[data-theme="dark"] .fc-container button.marker-button:hover,
-[data-theme="dark"] .fc-container button.marker-button:focus-visible {
-    --marker-paper: #4b505a;
-}
-
-[data-theme="dark"] .fc-container button.marker-button.fc-btn-next:disabled {
-    --marker-paper: #333740;
-    --marker-ink: rgba(246, 243, 234, 0.45);
-    --marker-text: rgba(246, 243, 234, 0.48);
-    opacity: 1;
-}
-
-.sidebar button.marker-button,
-.quiz-editor-panel button.marker-button {
-    --marker-ink: #111111;
-    --marker-paper: rgba(255, 255, 255, 0.1);
-    --marker-text: #111111;
-    --marker-highlight: rgba(255, 242, 168, 0.7);
-    --marker-focus: rgba(17, 17, 17, 0.16);
-    font-family: inherit;
-}
-
-.sidebar button.marker-button {
-    min-height: 2.35rem;
-    padding: 0.5rem 0.85rem;
-}
-
-.sidebar .sidebar-command-strip button.marker-button {
-    min-width: 2.35rem;
-    padding: 0.35rem 0.6rem;
-}
-
-.sidebar button.marker-button.quiz-set-btn.active,
-.quiz-editor-panel button.marker-button.quiz-editor-list-item.active,
-.quiz-editor-panel button.marker-button.primary {
-    --marker-paper: rgba(255, 242, 168, 0.76);
-    --marker-ink: #111111;
-    --marker-text: #111111;
-    --marker-highlight: rgba(255, 255, 255, 0.2);
-}
-
-.sidebar button.marker-button.apply-filter-btn,
-.quiz-editor-panel button.marker-button.primary {
-    --marker-highlight: rgba(72, 238, 48, 0.5);
-}
-
-.source-settings-panel button.marker-button.primary {
-    --marker-paper: rgba(255, 242, 168, 0.76);
-    --marker-ink: #111111;
-    --marker-text: #111111;
-    --marker-highlight: rgba(72, 238, 48, 0.5);
-}
-
-[data-theme="dark"] .source-settings-panel button.marker-button.primary {
-    --marker-paper: rgba(216, 185, 67, 0.28);
-    --marker-ink: #f4f0dc;
-    --marker-text: #f4f0dc;
-    --marker-highlight: rgba(244, 240, 220, 0.18);
-}
-
+/* Sidebar + editor buttons */
 .sidebar button.marker-button .marker-button__svg,
 .quiz-editor-panel button.marker-button .marker-button__svg {
-    inset: -5px -7px;
+    inset: -4px -5px;
 }
 
-.sidebar button.marker-button .marker-button__outline,
-.quiz-editor-panel button.marker-button .marker-button__outline {
-    stroke-width: 3.6;
-}
-
-.sidebar button.marker-button .marker-button__pressure,
-.quiz-editor-panel button.marker-button .marker-button__pressure {
-    stroke-width: 5.4;
-    opacity: 0.18;
-}
-
-.sidebar button.marker-button .marker-button__highlight,
-.quiz-editor-panel button.marker-button .marker-button__highlight {
-    stroke-width: 22;
-}
-
+/* ─── Quiz editor panel (modal) ────────────────────────────────────────── */
 .quiz-editor-panel {
-    background-color: #f3f0e8;
-    background-image: url("../assets/light-paper-fibers.png");
-    background-size: 360px 360px;
-    color: #111111;
-    font-family: var(--font-hand);
+    background: var(--sheet);
+    color: var(--ink);
 }
 
 .quiz-editor-panel .quiz-editor-header,
 .quiz-editor-panel .quiz-editor-actions,
 .quiz-editor-panel .quiz-editor-status {
-    border-color: rgba(17, 17, 17, 0.32);
+    border-color: var(--line);
+}
+
+.quiz-editor-panel .quiz-editor-header h2 {
+    font-family: var(--font-hand);
 }
 
 .quiz-editor-panel .quiz-editor-column {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(17, 17, 17, 0.22);
+    background: var(--sheet-sunk);
+    border-color: var(--line);
 }
 
 .quiz-editor-panel .quiz-editor-kicker,
@@ -394,46 +348,57 @@ button.marker-button.fc-btn-next:disabled {
 .quiz-editor-panel .quiz-editor-list-item small,
 .quiz-editor-panel .quiz-editor-field label,
 .quiz-editor-panel .quiz-editor-empty {
-    color: #343434;
+    color: var(--ink-2);
 }
 
 .quiz-editor-panel .quiz-editor-header h2,
 .quiz-editor-panel .quiz-editor-column h3,
 .quiz-editor-panel .quiz-editor-subhead h3,
 .quiz-editor-panel .quiz-editor-check-list {
-    color: #111111;
+    color: var(--ink);
+    font-family: var(--font-hand);
 }
 
 .quiz-editor-panel .quiz-editor-btn,
 .quiz-editor-panel .quiz-editor-mini-btn,
 .quiz-editor-panel .quiz-editor-close,
 .quiz-editor-panel .quiz-editor-list-item {
-    background: rgba(255, 255, 255, 0.16);
-    border: 2px solid #111111;
-    border-radius: 12px 9px 13px 8px;
-    color: #111111;
-    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.1);
-    font-family: inherit;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--sheet);
+    box-shadow: none;
+    color: var(--ink);
+    font-family: var(--font-hand);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .quiz-editor-panel .quiz-editor-close,
 .quiz-editor-panel .quiz-editor-mini-btn {
-    border-radius: 48% 42% 52% 46%;
+    border-radius: 50%;
 }
 
 .quiz-editor-panel .quiz-editor-btn.primary,
 .quiz-editor-panel .quiz-editor-list-item.active {
-    background: rgba(255, 242, 168, 0.76);
-    border-color: #111111;
-    color: #111111;
+    border-color: var(--ink);
+    background: var(--hl);
+    color: var(--hl-ink);
+}
+
+.quiz-editor-panel .quiz-editor-btn.danger {
+    color: var(--pen-red);
 }
 
 .quiz-editor-panel .quiz-editor-btn:hover,
 .quiz-editor-panel .quiz-editor-mini-btn:hover,
 .quiz-editor-panel .quiz-editor-close:hover,
 .quiz-editor-panel .quiz-editor-list-item:hover {
-    background: rgba(255, 255, 255, 0.44);
-    color: #111111;
+    border-color: var(--ink-2);
+    background: color-mix(in srgb, var(--hl) 12%, var(--sheet));
+}
+
+.quiz-editor-panel .quiz-editor-btn.primary:hover,
+.quiz-editor-panel .quiz-editor-list-item.active:hover {
+    background: var(--hl);
 }
 
 .quiz-editor-panel button.marker-button .marker-button__svg {
@@ -445,12 +410,12 @@ button.marker-button.fc-btn-next:disabled {
 .quiz-editor-panel .quiz-editor-field select,
 .quiz-editor-panel .quiz-editor-option-row input,
 .quiz-editor-panel .quiz-editor-option-row textarea {
-    background: rgba(255, 255, 255, 0.28);
-    border: 2px solid rgba(17, 17, 17, 0.72);
-    border-radius: 10px 8px 11px 9px;
-    color: #111111;
-    font-family: inherit;
-    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.08);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--sheet);
+    box-shadow: none;
+    color: var(--ink);
+    font-family: var(--font-body);
 }
 
 .quiz-editor-panel .quiz-editor-field input:focus,
@@ -458,102 +423,6 @@ button.marker-button.fc-btn-next:disabled {
 .quiz-editor-panel .quiz-editor-field select:focus,
 .quiz-editor-panel .quiz-editor-option-row input:focus,
 .quiz-editor-panel .quiz-editor-option-row textarea:focus {
-    outline: 4px solid rgba(255, 242, 168, 0.42);
-    border-color: #111111;
-}
-
-[data-theme="dark"] .quiz-editor-panel {
-    background-color: #2c2d27;
-    background-image: url("../assets/light-paper-fibers.png");
-    background-blend-mode: overlay;
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .quiz-editor-panel button.marker-button,
-[data-theme="dark"] .sidebar button.marker-button {
-    --marker-ink: #f4f0dc;
-    --marker-paper: rgba(244, 240, 220, 0.06);
-    --marker-text: #f4f0dc;
-    --marker-highlight: rgba(216, 185, 67, 0.44);
-    --marker-focus: rgba(216, 185, 67, 0.28);
-}
-
-[data-theme="dark"] .sidebar button.marker-button.quiz-set-btn.active,
-[data-theme="dark"] .quiz-editor-panel button.marker-button.quiz-editor-list-item.active,
-[data-theme="dark"] .quiz-editor-panel button.marker-button.primary {
-    --marker-paper: rgba(216, 185, 67, 0.28);
-    --marker-ink: #f4f0dc;
-    --marker-text: #f4f0dc;
-    --marker-highlight: rgba(244, 240, 220, 0.18);
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-header,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-actions,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-status {
-    border-color: rgba(244, 240, 220, 0.28);
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-column {
-    background: rgba(244, 240, 220, 0.05);
-    border-color: rgba(244, 240, 220, 0.18);
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-kicker,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-status,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-list-item small,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field label,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-empty {
-    color: #c8bf9f;
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-header h2,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-column h3,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-subhead h3,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-check-list {
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-btn,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-mini-btn,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-close,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-list-item {
-    background: rgba(244, 240, 220, 0.06);
-    border-color: #f4f0dc;
-    color: #f4f0dc;
-    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.22);
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-btn.primary,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-list-item.active {
-    background: rgba(216, 185, 67, 0.28);
-    border-color: #f4f0dc;
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-btn:hover,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-mini-btn:hover,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-close:hover,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-list-item:hover {
-    background: rgba(244, 240, 220, 0.12);
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field input,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field textarea,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field select,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-option-row input,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-option-row textarea {
-    background: rgba(244, 240, 220, 0.08);
-    border-color: rgba(244, 240, 220, 0.62);
-    color: #f4f0dc;
-    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.18);
-}
-
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field input:focus,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field textarea:focus,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-field select:focus,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-option-row input:focus,
-[data-theme="dark"] .quiz-editor-panel .quiz-editor-option-row textarea:focus {
-    outline: 4px solid rgba(216, 185, 67, 0.3);
-    border-color: #d8b943;
+    outline: 3px solid var(--hl-soft);
+    border-color: var(--ink);
 }

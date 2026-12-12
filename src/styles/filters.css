@@ -1,342 +1,304 @@
-/* Section filter and quiz set selector controls. */
-
-/* Filter Section Styles */
-.filter-section {
-    border: 0;
-    border-top: 2px solid rgba(17, 17, 17, 0.78);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: #111111;
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    margin-top: 0;
-    min-height: 0;
-    overflow: hidden;
-}
-
-.filter-header {
-    padding: 0.82rem 0.2rem 0.58rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: #111111;
-    transition: background 0.2s;
-}
-
-[data-theme="dark"] .filter-header,
-[data-theme="dark"] .quiz-set-selector-header,
-[data-theme="dark"] .section-title,
-[data-theme="dark"] .sidebar-header h2,
-[data-theme="dark"] .right-sidebar-header h2,
-[data-theme="dark"] .shortcut-settings-header h2,
-[data-theme="dark"] .tree-toggle.active,
-[data-theme="dark"] .tree-question a.active {
-    color: var(--text-primary);
-}
-
-.filter-header:hover {
-    background: rgba(17, 17, 17, 0.05);
-}
+/* Section filter and quiz set selector controls (left sidebar). */
 
 .filter-icon {
-    font-size: 0.8rem;
-    transition: transform 0.2s;
-    display: inline-block;
+    display: inline-grid;
+    place-items: center;
+    transition: transform 0.25s var(--ease-out);
 }
 
+.filter-icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.quiz-set-selector.collapsed #quiz-set-icon,
 .filter-section.collapsed .filter-icon {
     transform: rotate(-90deg);
 }
 
-.filter-content {
-    padding: 0.55rem 0.2rem 0.85rem;
-    border-top: 1px dashed rgba(17, 17, 17, 0.58);
-    overflow: hidden;
-    transition:
-        max-height 0.3s ease,
-        padding 0.3s ease;
-    max-height: none;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+/* ─── Quiz set selector ────────────────────────────────────────────────── */
+.quiz-set-selector {
+    flex: 0 0 auto;
 }
 
-.filter-section.collapsed .filter-content {
+.quiz-set-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 1000px;
+    padding: 0.2rem 0 1rem;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+}
+
+.quiz-set-selector.collapsed .quiz-set-list {
     max-height: 0;
-    padding: 0 1rem;
-    border-top: none;
+    padding-bottom: 0;
+}
+
+.quiz-set-btn {
+    --tab: var(--tape-1);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.42rem 0.5rem 0.42rem 0.4rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.89rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.quiz-set-btn:nth-child(4n + 2) {
+    --tab: var(--tape-2);
+}
+
+.quiz-set-btn:nth-child(4n + 3) {
+    --tab: var(--tape-3);
+}
+
+.quiz-set-btn:nth-child(4n + 4) {
+    --tab: var(--tape-4);
+}
+
+/* A little coloured index tab, like the edge of a notebook divider. */
+.quiz-set-btn::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 9px;
+    height: 18px;
+    border-radius: 2px 4px 4px 2px;
+    background: var(--tab);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    transition: transform 0.3s var(--ease-spring), width 0.3s var(--ease-spring);
+}
+
+.quiz-set-btn:hover {
+    background: var(--hover);
+    color: var(--ink);
+}
+
+.quiz-set-btn:hover::before {
+    transform: translateX(2px);
+}
+
+.quiz-set-label {
+    min-width: 0;
+    padding: 0 0.15rem;
+    background-image: linear-gradient(100deg, transparent 0.2em, var(--hl-soft) 0.35em, var(--hl-soft) calc(100% - 0.3em), transparent calc(100% - 0.15em));
+    background-repeat: no-repeat;
+    background-position: 0 62%;
+    background-size: 0% 72%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size 0.4s var(--ease-out);
+}
+
+.quiz-set-btn.active {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.quiz-set-btn.active::before {
+    width: 12px;
+}
+
+.quiz-set-btn.active .quiz-set-label {
+    background-size: 100% 72%;
+}
+
+.quiz-set-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+}
+
+/* ─── Section filter ───────────────────────────────────────────────────── */
+.filter-section {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 0.6rem;
+    border-top: 1.5px dashed var(--line);
+}
+
+.filter-header-row {
+    padding: 0;
+    cursor: default;
+}
+
+.filter-header {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+
+.filter-header:hover {
+    color: var(--ink);
 }
 
 .filter-actions {
     display: flex;
-    gap: 0.75rem;
-    margin-bottom: 0.9rem;
+    align-items: center;
+    gap: 0.15rem;
+    color: var(--ink-3);
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .filter-actions button {
-    flex: 1;
-    min-height: 38px;
-    padding: 0.42rem 0.75rem;
+    padding: 0.1rem 0.35rem;
+    border: 0;
+    border-radius: 4px;
     background: transparent;
-    border: 2px solid #111111;
-    color: #111111;
-    border-radius: 12px 9px 14px 8px;
+    color: var(--ink-2);
     cursor: pointer;
-    font-size: 0.86rem;
-    font-weight: 800;
-    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.1);
-    transition:
-        filter 0.16s,
-        transform 0.16s;
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-style: wavy;
+    text-underline-offset: 3px;
 }
 
 .filter-actions button:hover {
-    background: rgba(255, 255, 255, 0.5);
-    border-color: #111111;
-    color: #111111;
+    color: var(--ink);
+    text-decoration-color: var(--hl);
+}
+
+.filter-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 2000px;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+}
+
+.filter-section.collapsed .filter-content {
+    max-height: 0;
 }
 
 .filter-list {
-    flex: 0 1 auto;
-    max-height: none;
-    min-height: 8rem;
-    overflow: auto;
-    margin-bottom: 1rem;
-    padding-right: 0;
-}
-
-.filter-list.has-more {
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3rem), transparent);
+    padding: 0.25rem 0 0.25rem;
 }
 
 .filter-item {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.28rem 0;
+    gap: 0.6rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 650;
-    line-height: 1.25;
+    font-size: 0.87rem;
+    line-height: 1.3;
 }
 
+.filter-item:hover {
+    background: var(--hover);
+}
+
+/* Hand-drawn checkbox: a slightly wonky square that fills with highlighter. */
 .filter-item input[type="checkbox"] {
-    accent-color: #111111;
-    width: 1rem;
-    height: 1rem;
-    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-items: center;
     flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 1.6px solid var(--ink-3);
+    border-radius: 5px 6px 4px 6px;
+    background: var(--sheet);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.filter-item input[type="checkbox"]:checked {
+    border-color: var(--ink-2);
+    background-color: var(--sheet);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.6c1.2 1 2.1 2 2.9 3.2 1.8-3.2 4-5.8 6.8-8' fill='none' stroke='%2327251f' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size: 15px 15px;
+    background-position: center;
+    background-repeat: no-repeat;
+    animation: pop-in 0.3s var(--ease-spring);
+}
+
+[data-theme="dark"] .filter-item input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.2 8.6c1.2 1 2.1 2 2.9 3.2 1.8-3.2 4-5.8 6.8-8' fill='none' stroke='%23ece8dd' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .filter-item label {
-    cursor: pointer;
     flex: 1;
-    color: #343434;
-    white-space: nowrap;
+    min-width: 0;
     overflow: hidden;
+    color: var(--ink-2);
+    cursor: pointer;
     text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.filter-item:hover label {
-    color: #111111;
+.filter-item:has(input:checked) label {
+    color: var(--ink);
 }
 
 .apply-filter-btn {
     width: 100%;
-    min-height: 42px;
-    padding: 0.55rem 0.85rem;
-    background: rgba(255, 242, 168, 0.78);
-    color: #111111;
-    border: 2px solid #111111;
-    border-radius: 13px 8px 12px 10px;
-    cursor: pointer;
-    font-size: 0.94rem;
-    font-weight: 900;
-    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.12);
-    transition:
-        filter 0.16s,
-        transform 0.16s;
+    margin: 0.75rem 0 0.35rem;
+    min-height: 40px;
 }
 
-.apply-filter-btn:hover {
-    background: #fff2a8;
+.apply-filter-btn.is-dirty {
+    animation: apply-nudge 0.5s var(--ease-spring);
 }
 
-/* ─── Quiz Set Selector ─────────────────────────────────────────── */
-.quiz-set-selector {
-    background: transparent;
-    border: 0;
-    border-top: 2px solid rgba(17, 17, 17, 0.78);
-    border-radius: 0;
-    box-shadow: none;
-    color: #111111;
+@keyframes apply-nudge {
+    40% {
+        transform: scale(1.035) rotate(-0.7deg);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+/* Sections you've fully answered get a small tick in the list too. */
+.filter-item.is-complete::after {
+    content: "✓";
     flex: 0 0 auto;
-    margin-top: 0;
-    overflow: hidden;
-}
-
-.quiz-set-selector.collapsed .quiz-set-list {
-    max-height: 0;
-    padding: 0 1rem;
-    border-top: none;
-}
-
-.quiz-set-selector.collapsed #quiz-set-icon {
-    transform: rotate(-90deg);
-}
-
-.quiz-set-selector-header {
-    padding: 0.82rem 0.2rem 0.58rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.98rem;
+    color: var(--pen-green);
+    font-family: var(--font-hand);
+    font-size: 0.85rem;
     font-weight: 800;
-    color: #111111;
-    transition: background 0.2s;
+    animation: pop-in 0.35s var(--ease-spring);
 }
 
-.quiz-set-selector-header::after {
-    content: "";
-    margin-left: auto;
-    color: #343434;
-    font-size: 0.68rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-}
-
-.quiz-set-selector-header:hover {
-    background: rgba(17, 17, 17, 0.05);
-}
-
-.quiz-set-list {
-    padding: 0.45rem 0.2rem 1.05rem;
-    border-top: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease;
-    max-height: 500px;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.quiz-set-btn {
-    min-height: 42px;
-    padding: 0.58rem 1rem;
-    background: transparent;
-    border: 2px solid #111111;
-    border-radius: 13px 9px 12px 8px;
-    color: #111111;
-    cursor: pointer;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-align: left;
-    box-shadow: 2px 3px 0 rgba(17, 17, 17, 0.1);
-    transition:
-        filter 0.16s,
-        transform 0.16s;
-    width: 100%;
-    line-height: 1.15;
-}
-
-.quiz-set-btn:hover {
-    background: rgba(255, 255, 255, 0.5);
-    border-color: #111111;
-}
-
-.quiz-set-btn.active {
-    background: rgba(255, 242, 168, 0.78);
-    border-color: #111111;
-    color: #111111;
-    font-weight: 900;
-    box-shadow:
-        5px 0 0 rgba(17, 17, 17, 0.18) inset,
-        2px 3px 0 rgba(17, 17, 17, 0.12);
-}
-
-.filter-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.sidebar .quiz-set-btn:active,
-.sidebar .filter-actions button:active,
-.sidebar .apply-filter-btn:active {
-    transform: translateY(1px);
-}
-
-[data-theme="dark"] .sidebar .quiz-set-selector,
-[data-theme="dark"] .sidebar .filter-section {
-    border-top-color: rgba(244, 240, 220, 0.62);
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .sidebar .filter-content {
-    border-top-color: rgba(244, 240, 220, 0.42);
-}
-
-[data-theme="dark"] .sidebar .filter-header,
-[data-theme="dark"] .sidebar .quiz-set-selector-header {
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .sidebar .sidebar-header h2 {
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .sidebar .quiz-set-selector-header::after {
-    color: #d8b943;
-}
-
-[data-theme="dark"] .sidebar .filter-header:hover,
-[data-theme="dark"] .sidebar .quiz-set-selector-header:hover {
-    background: rgba(244, 240, 220, 0.08);
-}
-
-[data-theme="dark"] .sidebar .quiz-set-btn,
-[data-theme="dark"] .sidebar .filter-actions button,
-[data-theme="dark"] .sidebar .apply-filter-btn {
-    background: rgba(244, 240, 220, 0.05);
-    border-color: #f4f0dc;
-    color: #f4f0dc;
-    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.22);
-}
-
-[data-theme="dark"] .sidebar .apply-filter-btn {
-    background: rgba(216, 185, 67, 0.28);
-}
-
-[data-theme="dark"] .sidebar .quiz-set-btn:hover,
-[data-theme="dark"] .sidebar .filter-actions button:hover,
-[data-theme="dark"] .sidebar .apply-filter-btn:hover {
-    background: rgba(244, 240, 220, 0.12);
-    border-color: #f4f0dc;
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .sidebar .quiz-set-btn.active {
-    background: rgba(216, 185, 67, 0.32);
-    border-color: #f4f0dc;
-    color: #f4f0dc;
-    box-shadow:
-        5px 0 0 rgba(244, 240, 220, 0.16) inset,
-        2px 3px 0 rgba(0, 0, 0, 0.22);
-}
-
-[data-theme="dark"] .sidebar .filter-item label {
-    color: #c8bf9f;
-}
-
-[data-theme="dark"] .sidebar .filter-item:hover label {
-    color: #f4f0dc;
-}
-
-[data-theme="dark"] .sidebar .filter-item input[type="checkbox"] {
-    accent-color: #d8b943;
+@media (max-width: 768px) {
+    .filter-actions button {
+        min-width: 44px;
+        min-height: 40px;
+        padding: 0.35rem 0.5rem;
+    }
 }

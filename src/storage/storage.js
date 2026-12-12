@@ -446,6 +446,7 @@ function setFlashcardsActive(active) {
     normalView.classList.toggle("hidden", active);
     flashcardView.classList.toggle("active", active);
     flashcardView.setAttribute("aria-hidden", active ? "false" : "true");
+    document.body.dataset.mode = active ? "flashcards" : "quiz";
 }
 
 Object.assign(window, {

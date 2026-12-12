@@ -193,8 +193,16 @@ function updateFcProgress() {
         `${Math.max(left, 0)} left`;
 }
 
+function setFcVerdict(verdict) {
+    const card = document.querySelector("#flashcard-view .fc-container");
+    if (!card) return;
+    if (verdict) card.dataset.verdict = verdict;
+    else delete card.dataset.verdict;
+}
+
 function renderFcCard(snapshot = null) {
     fcAnswered = snapshot ? !!snapshot.answered : false;
+    setFcVerdict(null);
     resetFlashcardFooter();
     updateFcProgress();
 
@@ -223,7 +231,7 @@ function renderFcCard(snapshot = null) {
                     (o, i) => `
                 <button class="fc-option" data-fc-value="${o.value}" data-fc-correct="${q.correctVal}" data-fc-qid="${q.qId}">
                     <span class="fc-option-letter">${letters[i]}</span>
-                    <span class="fc-option-answer">${o.html}</span>
+                    <span class="fc-option-answer"><span class="answer-ink">${o.html}</span></span>
                 </button>`,
                 )
                 .join("") +
@@ -236,7 +244,7 @@ function renderFcCard(snapshot = null) {
                         (o, i) => `
                     <button class="fc-option fc-option-multi" data-fc-value="${o.value}" data-fc-correct="${q.correctVal}" data-fc-qid="${q.qId}" data-fc-kind="checkbox">
                         <span class="fc-option-letter">${letters[i]}</span>
-                        <span class="fc-option-answer">${o.html}</span>
+                        <span class="fc-option-answer"><span class="answer-ink">${o.html}</span></span>
                     </button>`,
                     )
                     .join("")}
@@ -381,6 +389,7 @@ function fcShowFeedback(isCorrect, correctText, qId, extraText = null) {
         ? `<div class="fc-explanation">${renderExplanationHTML(exp)}</div>`
         : "";
 
+    setFcVerdict(isCorrect ? "correct" : "wrong");
     fb.className =
         "fc-feedback active " + (isCorrect ? "correct" : "wrong");
     fb.innerHTML =
@@ -549,19 +558,40 @@ function fcSubmitText(qId, keywords, correctVal, answerMode = null) {
     );
 }
 
-function fcNext() {
-    fcIndex++;
-    if (fcIndex >= fcQueue.length) {
-        renderFcFinal();
+// Animate the card swap: the answered card is tossed aside and the next one
+// is lifted off the stack. Falls back to an instant swap without support.
+function withCardTransition(update, direction = "forward") {
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduceMotion) {
+        update();
         return;
     }
-    renderFcCard();
+    root.classList.add("vt-card");
+    root.classList.toggle("vt-card-back", direction === "back");
+    const transition = document.startViewTransition(update);
+    transition.finished.finally(() =>
+        root.classList.remove("vt-card", "vt-card-back"),
+    );
+}
+
+function fcNext() {
+    withCardTransition(() => {
+        fcIndex++;
+        if (fcIndex >= fcQueue.length) {
+            renderFcFinal();
+            return;
+        }
+        renderFcCard();
+    });
 }
 
 function fcPrev() {
     if (fcIndex <= 0) return;
-    fcIndex--;
-    renderFcCard();
+    withCardTransition(() => {
+        fcIndex--;
+        renderFcCard();
+    }, "back");
 }
 
 document.addEventListener("keydown", (e) => {
@@ -664,26 +694,15 @@ function renderFcFinal() {
     const pct =
         total > 0 ? Math.round((fcCorrect / total) * 100) : 0;
     const extraRetries = Math.max(total - fcSessionInitialLength, 0);
-    let emoji = "";
-    let msg = "Keep practicing!";
-    if (pct >= 90) {
-        emoji = "";
-        msg = "Excellent!";
-    } else if (pct >= 70) {
-        emoji = "";
-        msg = "Good!";
-    } else if (pct >= 50) {
-        emoji = "";
-        msg = "Needs practice";
-    }
+    const { message, tier } = getGradeTier(pct);
+    setFcVerdict(null);
 
     document.getElementById("fc-body").innerHTML = `
-        <div class="fc-final">
-            <div class="fc-final-emoji">${emoji}</div>
-            <div class="fc-final-score">${msg}</div>
-            <div class="fc-final-score fc-final-score-large">${fcCorrect} / ${total} (${pct}%)</div>
+        <div class="fc-final" data-tier="${tier}">
+            ${renderGradeCircle(pct)}
+            <div class="result-message">${message}</div>
             <div class="fc-final-detail">
-                ${fcCorrect} correct &nbsp;|&nbsp; ${fcWrong} wrong
+                <strong>${fcCorrect} / ${total}</strong> &nbsp;·&nbsp; ${fcCorrect} correct, ${fcWrong} wrong
             </div>
             <div class="fc-final-detail">
                 ${extraRetries > 0 ? `Extra returned questions: ${extraRetries}` : "No extra returned questions"}
@@ -693,6 +712,10 @@ function renderFcFinal() {
                 <button class="fc-btn fc-btn-end" data-fc-action="close">Close</button>
             </div>
         </div>`;
+    countUpPercent(
+        document.querySelector("#fc-body .result-percent-value"),
+        pct,
+    );
     document.getElementById("fc-footer").style.display = "none";
     document.getElementById("fc-progress-fill").style.width =
         "100%";

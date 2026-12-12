@@ -22,6 +22,44 @@ function buildFeedbackHTML(
     return html;
 }
 
+function getGradeTier(percent) {
+    if (percent >= 90) return { message: "Excellent!", tier: "great" };
+    if (percent >= 70) return { message: "Good!", tier: "good" };
+    if (percent >= 50) return { message: "Needs practice", tier: "ok" };
+    return { message: "Keep practicing!", tier: "low" };
+}
+
+// A teacher's pen circle around the score. The path deliberately overshoots
+// its start so it reads as drawn by hand.
+function renderGradeCircle(percent) {
+    return `
+        <div class="result-grade">
+            <svg class="result-circle" viewBox="0 0 140 124" aria-hidden="true">
+                <path pathLength="1" d="M78 10C110 9 134 30 132 60c-2 32-30 55-66 54C32 113 8 92 9 62 10 32 36 12 72 11c14 0 26 3 35 9" />
+            </svg>
+            <span class="result-percent"><span class="result-percent-value">${percent}</span><small>%</small></span>
+        </div>`;
+}
+
+function countUpPercent(el, target) {
+    if (!el) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || target <= 0) {
+        el.textContent = String(target);
+        return;
+    }
+    const start = performance.now();
+    const duration = 900;
+    const step = (now) => {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (t < 1) requestAnimationFrame(step);
+    };
+    el.textContent = "0";
+    requestAnimationFrame(step);
+}
+
 function renderExplanationHTML(explanation) {
     if (explanation && typeof explanation === "object" && typeof explanation.html === "string") {
         return explanation.html;
@@ -486,6 +524,7 @@ function evaluateQuiz() {
     const resultSubline = document.getElementById("result-subline");
 
     if (total === 0) {
+        delete resContainer.dataset.tier;
         resText.innerHTML = `No questions to evaluate.`;
         progressFill.style.width = "0%";
         progressFillWrong.style.width = "0%";
@@ -493,18 +532,19 @@ function evaluateQuiz() {
         resultSubline.textContent = "";
     } else {
         const percent = Math.round((score / total) * 100);
-        let message = "";
-        if (percent >= 90) message = "Excellent!";
-        else if (percent >= 70) message = "Good!";
-        else if (percent >= 50) message = "Needs practice";
-        else message = "Keep practicing!";
+        const { message, tier } = getGradeTier(percent);
 
         const wrongCount = answered - score;
         const unansweredCount = total - answered;
+        resContainer.dataset.tier = tier;
         resText.innerHTML = `
-            <div class="result-message">${message}</div>
-            <div class="result-score">Score <strong>${score} / ${total}</strong> (${percent}%)</div>
+            ${renderGradeCircle(percent)}
+            <div class="result-body">
+                <div class="result-message">${message}</div>
+                <div class="result-score">Score <strong>${score} / ${total}</strong></div>
+            </div>
         `;
+        countUpPercent(resText.querySelector(".result-percent-value"), percent);
         progressFill.style.width = `${(score / total) * 100}%`;
         progressFillWrong.style.width = `${(wrongCount / total) * 100}%`;
         resultLegend.textContent =
@@ -516,6 +556,9 @@ function evaluateQuiz() {
     }
     saveWrongAnswerIds(incorrectQuestionIds);
     resContainer.style.display = "block";
+    resContainer.classList.remove("is-revealed");
+    void resContainer.offsetWidth;
+    resContainer.classList.add("is-revealed");
     resContainer.scrollIntoView({
         behavior: "smooth",
         block: "nearest",
@@ -567,6 +610,8 @@ function goToNextMistake() {
     });
 }
 
+let lastAnsweredCount = null;
+
 function updateQuizProgress() {
     const label = document.getElementById("quiz-dock-label");
     const fill = document.getElementById("quiz-dock-fill");
@@ -575,6 +620,8 @@ function updateQuizProgress() {
     let answered = 0;
     document.querySelectorAll(".section").forEach((sec) => {
         if (sec.style.display === "none") return;
+        const totalBefore = total;
+        const answeredBefore = answered;
         sec.querySelectorAll(".question").forEach((q) => {
             if (q.style.display === "none") return;
             if (q.dataset.questionType === "cloze") {
@@ -605,9 +652,26 @@ function updateQuizProgress() {
                 if (text && text.value.trim()) answered++;
             }
         });
+        const sectionTotal = total - totalBefore;
+        const sectionDone =
+            sectionTotal > 0 && answered - answeredBefore === sectionTotal;
+        sec.classList.toggle("is-complete", sectionDone);
+        document
+            .querySelector(`#filter-list input[value="${CSS.escape(sec.id)}"]`)
+            ?.closest(".filter-item")
+            ?.classList.toggle("is-complete", sectionDone);
     });
     label.textContent = `${answered} / ${total} answered`;
-    if (fill) fill.style.width = total ? `${(answered / total) * 100}%` : "0%";
+    if (fill) {
+        fill.style.width = total ? `${(answered / total) * 100}%` : "0%";
+        // A quick pencil scribble each time another answer lands.
+        if (lastAnsweredCount !== null && answered > lastAnsweredCount) {
+            fill.classList.remove("is-scribbling");
+            void fill.offsetWidth;
+            fill.classList.add("is-scribbling");
+        }
+    }
+    lastAnsweredCount = answered;
 }
 
 function clearQuiz() {
@@ -962,6 +1026,9 @@ const quizApi = {
     evaluateWordOrderContainer,
     setQuestionMultiOptionStates,
     renderExplanationHTML,
+    getGradeTier,
+    renderGradeCircle,
+    countUpPercent,
     escapeHtml,
     getAutoExplanationFromQuestionEl,
     getAutoExplanationFromFcQuestion,
@@ -1000,6 +1067,9 @@ export {
     evaluateWordOrderContainer,
     setQuestionMultiOptionStates,
     renderExplanationHTML,
+    getGradeTier,
+    renderGradeCircle,
+    countUpPercent,
     escapeHtml,
     getAutoExplanationFromQuestionEl,
     getAutoExplanationFromFcQuestion,

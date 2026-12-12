@@ -10,6 +10,9 @@
 
 .source-settings-overlay.visible {
     display: flex;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    animation: fade-in 0.2s ease both;
 }
 
 .source-settings-panel {
@@ -17,13 +20,12 @@
     max-height: calc(100vh - 2rem);
     margin: auto;
     overflow: auto;
-    background-color: var(--paper-bg);
-    background-image: url("../assets/light-paper-fibers.png");
-    background-size: 360px 360px;
-    border: 2px solid var(--paper-ink);
-    border-radius: 8px;
-    box-shadow: var(--paper-shadow);
-    color: var(--paper-ink);
+    background-color: var(--sheet);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    color: var(--ink);
+    animation: panel-in 0.4s var(--ease-spring) both;
 }
 
 .source-settings-header {
@@ -33,7 +35,7 @@
     gap: 1rem;
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--paper-rule);
-    background: rgba(255, 249, 223, 0.38);
+    background: transparent;
 }
 
 .source-settings-kicker {
@@ -54,7 +56,7 @@
 
 .source-settings-close {
     background: transparent;
-    border: 2px solid var(--paper-ink);
+    border: 1.5px solid var(--line-strong);
     border-radius: 48% 42% 52% 46%;
     color: var(--paper-ink);
     cursor: pointer;
@@ -65,12 +67,12 @@
 
 .source-settings-status {
     margin: 1rem 1.25rem 0;
-    border: 2px solid var(--paper-ink);
-    border-radius: 8px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-lg);
     padding: 0.75rem;
     color: var(--paper-muted-ink);
-    background: rgba(255, 253, 244, 0.6);
-    box-shadow: 3px 4px 0 rgba(93, 72, 33, 0.1);
+    background: var(--sheet-sunk);
+    box-shadow: none;
     overflow-wrap: anywhere;
 }
 
@@ -113,10 +115,10 @@
     gap: 0.75rem;
     align-items: center;
     width: 100%;
-    border: 2px solid var(--paper-ink);
+    border: 1.5px solid var(--line-strong);
     border-radius: 10px;
     padding: 0.75rem;
-    background: rgba(255, 253, 244, 0.55);
+    background: var(--sheet-sunk);
     color: var(--paper-ink);
     cursor: pointer;
     font: inherit;
@@ -167,10 +169,10 @@
 }
 
 .source-settings-grid input {
-    border: 2px solid var(--paper-ink);
+    border: 1.5px solid var(--line-strong);
     border-radius: 6px;
     padding: 0.65rem 0.8rem;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--sheet);
     color: var(--paper-ink);
     font: inherit;
 }
@@ -178,7 +180,7 @@
 .source-settings-grid input:focus {
     outline: none;
     border-color: var(--paper-ink);
-    box-shadow: rgba(93, 72, 33, 0.16) 4px 4px 0;
+    box-shadow: 0 0 0 3px var(--hl-soft);
 }
 
 .source-settings-actions {

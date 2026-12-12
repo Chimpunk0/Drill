@@ -138,7 +138,7 @@ function renderQuizSetSelector() {
     container.innerHTML = sets
         .map(
             (s) =>
-                `<button class="quiz-set-btn${s.id === current ? " active" : ""}" data-quiz-set-id="${escapeHtml(s.id)}">${escapeHtml(s.label)}</button>`,
+                `<button class="quiz-set-btn${s.id === current ? " active" : ""}" data-quiz-set-id="${escapeHtml(s.id)}"${s.id === current ? ' aria-current="true"' : ""}><span class="quiz-set-label">${escapeHtml(s.label)}</span></button>`,
         )
         .join("");
 }
@@ -173,12 +173,34 @@ function applyTheme(theme) {
 }
 
 function toggleTheme() {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const root = document.documentElement;
+    const isDark = root.getAttribute("data-theme") === "dark";
     const next = isDark ? "light" : "dark";
-    applyTheme(next);
     try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch (e) {}
+
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduceMotion) {
+        applyTheme(next);
+        return;
+    }
+
+    // Lamp switch: the new theme spreads out in a circle from the toggle.
+    const toggle = document.getElementById("theme-toggle");
+    const rect = toggle?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth;
+    const y = rect ? rect.top + rect.height / 2 : 0;
+    const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+    );
+    root.style.setProperty("--vt-x", `${x}px`);
+    root.style.setProperty("--vt-y", `${y}px`);
+    root.style.setProperty("--vt-r", `${radius}px`);
+    root.classList.add("vt-theme");
+    const transition = document.startViewTransition(() => applyTheme(next));
+    transition.finished.finally(() => root.classList.remove("vt-theme"));
 }
 
 function loadTheme() {
@@ -818,7 +840,7 @@ function renderOptions(question, inputType) {
                 : escapeHtml(option.text || "");
             return `
                 <label class="option">
-                    <input type="${inputType}" name="${escapeHtml(question.id)}" value="${value}" /><span class="option-answer">${label}</span>
+                    <input type="${inputType}" name="${escapeHtml(question.id)}" value="${value}" /><span class="option-answer"><span class="answer-ink">${label}</span></span>
                 </label>
             `;
         })
@@ -919,8 +941,22 @@ function renderQuizData(data) {
         })
         .join("");
 
+    const questionCount = data.sections.reduce(
+        (sum, section) =>
+            sum + (Array.isArray(section.questions) ? section.questions.length : 0),
+        0,
+    );
+    const setLabel = getCurrentQuizSet()?.label;
+    const title = data.title || setLabel || "Quiz";
     mount.innerHTML = `
-        <h1>${escapeHtml(data.title || getCurrentQuizSet()?.label || "Quiz")}</h1>
+        <header class="quiz-heading">
+            ${setLabel && setLabel !== title ? `<span class="quiz-heading-kicker">${escapeHtml(setLabel)}</span>` : ""}
+            <h1>${escapeHtml(title)}</h1>
+            <div class="quiz-heading-meta">
+                <span>${data.sections.length} ${data.sections.length === 1 ? "section" : "sections"}</span>
+                <span>${questionCount} ${questionCount === 1 ? "question" : "questions"}</span>
+            </div>
+        </header>
         ${sections}
     `;
     normalizeQuizMediaUrls(mount);

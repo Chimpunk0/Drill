@@ -15,6 +15,7 @@ function initResponsiveSidebar() {
     window.sidebarVisible = false;
     sidebar.classList.add("hidden");
     mainContent.classList.add("full-width");
+    document.getElementById("menu-toggle")?.setAttribute("aria-expanded", "false");
 }
 
 function updateRightSidebarAvailability() {
@@ -25,118 +26,46 @@ function updateRightSidebarAvailability() {
     btn.classList.remove("hidden");
     if (!window.rightSidebarVisible) {
         rightSidebar.classList.add("hidden");
-        rightSidebar.classList.remove("paper-ready", "paper-opening", "paper-closing");
-        rightSidebar.dataset.paperFrame = "start";
+        btn.setAttribute("aria-pressed", "false");
         mainContent.classList.remove("with-right-sidebar");
     }
 }
 
-const rightSidebarFrameTimers = [];
-
-function clearRightSidebarFrameTimers() {
-    while (rightSidebarFrameTimers.length > 0) {
-        clearTimeout(rightSidebarFrameTimers.pop());
-    }
-}
-
-function stepRightSidebarPaper(rightSidebar, frames, duration, onComplete) {
-    clearRightSidebarFrameTimers();
-    rightSidebar.classList.remove("paper-ready", "paper-opening", "paper-closing");
-    rightSidebar.dataset.paperFrame = frames[0].frame;
-
-    frames.forEach(({ frame, at }) => {
-        const timer = setTimeout(() => {
-            rightSidebar.dataset.paperFrame = frame;
-        }, at);
-        rightSidebarFrameTimers.push(timer);
-    });
-
-    const doneTimer = setTimeout(() => {
-        onComplete();
-        clearRightSidebarFrameTimers();
-    }, duration);
-    rightSidebarFrameTimers.push(doneTimer);
-}
-
-function playRightSidebarPaperMotion(rightSidebar, className) {
-    rightSidebar.classList.remove("paper-ready", "paper-opening", "paper-closing");
-    void rightSidebar.offsetWidth;
-    rightSidebar.classList.add(className);
-}
+let leftSidebarAutoHidden = false;
 
 function toggleRightSidebar() {
     const rightSidebar = document.getElementById("right-sidebar");
     const mainContent = document.getElementById("main-content");
+    const toggleBtn = document.getElementById("right-sidebar-toggle");
     if (!rightSidebar || !mainContent) return;
 
     const willOpen = !window.rightSidebarVisible;
     window.rightSidebarVisible = willOpen;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        clearRightSidebarFrameTimers();
-        rightSidebar.classList.remove(
-            "paper-ready",
-            "paper-opening",
-            "paper-closing",
-        );
-        rightSidebar.classList.toggle("hidden", !willOpen);
-        rightSidebar.dataset.paperFrame = "end";
-        if (willOpen) {
-            rightSidebar.classList.add("paper-ready");
-            if (window.innerWidth > 1100) {
-                mainContent.classList.add("with-right-sidebar");
-            }
-        } else {
-            rightSidebar.dataset.paperFrame = "start";
-            if (window.innerWidth > 1100) {
-                mainContent.classList.remove("with-right-sidebar");
-            }
-        }
-        return;
+    // On narrower desktops both panels squeeze the sheet, so the left one
+    // steps aside while Structure is open and comes back when it closes.
+    const isNarrowDesktop = window.innerWidth > 1100 && window.innerWidth <= 1320;
+    if (willOpen && isNarrowDesktop && window.sidebarVisible) {
+        leftSidebarAutoHidden = true;
+        toggleSidebar();
+    } else if (!willOpen && leftSidebarAutoHidden) {
+        leftSidebarAutoHidden = false;
+        if (!window.sidebarVisible) toggleSidebar();
     }
 
+    // The slide in/out is a CSS transition on `.hidden`.
+    rightSidebar.classList.toggle("hidden", !willOpen);
+    toggleBtn?.setAttribute("aria-pressed", willOpen ? "true" : "false");
+    if (window.innerWidth > 1100) {
+        mainContent.classList.toggle("with-right-sidebar", willOpen);
+    }
     if (willOpen) {
-        rightSidebar.classList.remove("hidden");
-        rightSidebar.classList.remove("paper-ready");
-        // Paper frames are ordered 56_8 -> 56_7 -> paper-sidebar.
-        stepRightSidebarPaper(
-            rightSidebar,
-            [
-                { frame: "start", at: 0 },
-                { frame: "middle", at: 220 },
-                { frame: "end", at: 440 },
-            ],
-            680,
-            () => {
-                rightSidebar.classList.remove("paper-opening");
-                rightSidebar.dataset.paperFrame = "end";
-                rightSidebar.classList.add("paper-ready");
-            },
-        );
-        playRightSidebarPaperMotion(rightSidebar, "paper-opening");
-        if (window.innerWidth > 1100) {
-            mainContent.classList.add("with-right-sidebar");
-        }
-    } else {
-        rightSidebar.classList.remove("paper-ready");
-        stepRightSidebarPaper(
-            rightSidebar,
-            [
-                { frame: "end", at: 0 },
-                { frame: "middle", at: 180 },
-                { frame: "start", at: 360 },
-            ],
-            520,
-            () => {
-                rightSidebar.classList.remove("paper-closing");
-                rightSidebar.classList.add("hidden");
-                rightSidebar.dataset.paperFrame = "start";
-            },
-        );
-        playRightSidebarPaperMotion(rightSidebar, "paper-closing");
-        if (window.innerWidth > 1100) {
-            mainContent.classList.remove("with-right-sidebar");
-        }
+        // Scroll the tree so the section you are reading is in view.
+        requestAnimationFrame(() => {
+            rightSidebar
+                .querySelector(".tree-toggle.active")
+                ?.scrollIntoView({ block: "nearest" });
+        });
     }
 }
 
@@ -147,6 +76,9 @@ function toggleSidebar() {
     if (!sidebar || !overlay || !mainContent) return;
 
     window.sidebarVisible = !window.sidebarVisible;
+    document
+        .getElementById("menu-toggle")
+        ?.setAttribute("aria-expanded", String(window.sidebarVisible));
 
     if (window.sidebarVisible) {
         sidebar.classList.remove("hidden");

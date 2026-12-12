@@ -1,18 +1,16 @@
 const MARKER_BUTTON_SELECTOR = [
     ".btn",
     ".top-bar-btn",
-    ".shortcut-settings-btn",
-    ".sidebar-command-strip button",
-    ".filter-actions button",
     ".apply-filter-btn",
     ".source-settings-btn",
-    ".quiz-set-btn",
     ".fc-btn",
     ".fc-submit-text",
 ].join(",");
 
 const SKIP_MARKER_SELECTOR = [
     ".theme-toggle",
+    ".icon-btn",
+    ".mode-switch-btn",
     ".quiz-editor-btn",
     ".quiz-editor-mini-btn",
     ".quiz-editor-close",

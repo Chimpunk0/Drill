@@ -20,6 +20,14 @@ function selectAllSections(select) {
         .forEach((cb) => {
             cb.checked = select;
         });
+    setFilterDirty(true);
+}
+
+// The Apply button stays quiet until the selection actually changes.
+function setFilterDirty(dirty) {
+    document
+        .getElementById("apply-filter-btn")
+        ?.classList.toggle("is-dirty", dirty);
 }
 
 function updateFilterListOverflow() {
@@ -35,6 +43,7 @@ function initFilterListOverflow() {
     const list = document.getElementById("filter-list");
     if (!list) return;
     list.addEventListener("scroll", updateFilterListOverflow);
+    list.addEventListener("change", () => setFilterDirty(true));
     window.addEventListener("resize", updateFilterListOverflow);
     updateFilterListOverflow();
 }
@@ -58,6 +67,8 @@ function applySectionFilter({ announce = false } = {}) {
             ? "block"
             : "none";
     });
+
+    setFilterDirty(false);
 
     const totalSections = document.querySelectorAll(".section").length;
     const msg =

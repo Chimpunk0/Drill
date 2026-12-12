@@ -75,7 +75,14 @@ function bindUiEvents() {
     bind("apply-filter-btn", "click", () =>
         applySectionFilter({ announce: true }),
     );
-    bind("open-flashcards-btn", "click", () => window.openFlashcards?.());
+    const flashcardsActive = () =>
+        document.getElementById("flashcard-view")?.classList.contains("active");
+    bind("open-flashcards-btn", "click", () => {
+        if (!flashcardsActive()) window.openFlashcards?.();
+    });
+    bind("mode-quiz-btn", "click", () => {
+        if (flashcardsActive()) window.closeFlashcards?.();
+    });
     bind("sidebar-open-editor-btn", "click", () => {
         if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
         window.openQuizEditor?.();
