@@ -221,7 +221,8 @@ function renderFcCard(snapshot = null) {
         [opts[i], opts[j]] = [opts[j], opts[i]];
     }
 
-    const letters = ["A", "B", "C", "D", "E"];
+    const getOptionLetter = (index) =>
+        index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
     let optionsHTML = "";
     if (q.kind === "radio") {
         optionsHTML =
@@ -230,7 +231,7 @@ function renderFcCard(snapshot = null) {
                 .map(
                     (o, i) => `
                 <button class="fc-option" data-fc-value="${o.value}" data-fc-correct="${q.correctVal}" data-fc-qid="${q.qId}">
-                    <span class="fc-option-letter">${letters[i]}</span>
+                    <span class="fc-option-letter">${getOptionLetter(i)}</span>
                     <span class="fc-option-answer"><span class="answer-ink">${o.html}</span></span>
                 </button>`,
                 )
@@ -243,7 +244,7 @@ function renderFcCard(snapshot = null) {
                     .map(
                         (o, i) => `
                     <button class="fc-option fc-option-multi" data-fc-value="${o.value}" data-fc-correct="${q.correctVal}" data-fc-qid="${q.qId}" data-fc-kind="checkbox">
-                        <span class="fc-option-letter">${letters[i]}</span>
+                        <span class="fc-option-letter">${getOptionLetter(i)}</span>
                         <span class="fc-option-answer"><span class="answer-ink">${o.html}</span></span>
                     </button>`,
                     )
