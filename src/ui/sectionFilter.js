@@ -48,26 +48,56 @@ function initFilterListOverflow() {
     updateFilterListOverflow();
 }
 
-function applySectionFilter({ announce = false } = {}) {
-    const checkedSections = Array.from(
-        document.querySelectorAll(
-            '#filter-list input[type="checkbox"]:checked',
-        ),
-    ).map((cb) => cb.value);
-
+function syncSectionFilterDom(sectionIds) {
+    const selectedSet = new Set(sectionIds);
     document.querySelectorAll(".section").forEach((section) => {
-        section.style.display = checkedSections.includes(section.id)
+        section.style.display = selectedSet.has(section.id)
             ? "block"
             : "none";
     });
 
     document.querySelectorAll(".tree-section").forEach((treeSec) => {
         const secId = treeSec.dataset.sectionId;
-        treeSec.style.display = checkedSections.includes(secId)
-            ? "block"
-            : "none";
+        treeSec.style.display = selectedSet.has(secId) ? "block" : "none";
     });
+}
 
+function syncSectionFilterSelection(sectionIds) {
+    const selectedSet = new Set(sectionIds || []);
+    const checkboxes = Array.from(
+        document.querySelectorAll('#filter-list input[type="checkbox"]'),
+    );
+    if (checkboxes.length === 0) return;
+    const hasMatch = checkboxes.some((cb) => selectedSet.has(cb.value));
+    if (!hasMatch) return;
+
+    checkboxes.forEach((cb) => {
+        cb.checked = selectedSet.has(cb.value);
+    });
+    syncSectionFilterDom(
+        checkboxes.filter((cb) => cb.checked).map((cb) => cb.value),
+    );
+    setFilterDirty(false);
+    window.updateQuizProgress?.();
+}
+
+function applySectionFilter({ announce = false } = {}) {
+    const checkboxes = Array.from(
+        document.querySelectorAll('#filter-list input[type="checkbox"]'),
+    );
+    const checkedSections = checkboxes
+        .filter((cb) => cb.checked)
+        .map((cb) => cb.value);
+
+    if (checkedSections.length === 0) {
+        if (checkboxes.length === 0) return;
+        showToast(UI_STRINGS.filter.emptySelection);
+        selectAllSections(true);
+        applySectionFilter({ announce: false });
+        return;
+    }
+
+    syncSectionFilterDom(checkedSections);
     setFilterDirty(false);
 
     const totalSections = document.querySelectorAll(".section").length;
@@ -80,30 +110,34 @@ function applySectionFilter({ announce = false } = {}) {
               );
     if (announce) showToast(msg);
 
-    if (checkedSections.length === 0) {
-        showToast(UI_STRINGS.filter.emptySelection);
-        selectAllSections(true);
-        applySectionFilter();
-    }
-
     if (window.innerWidth <= 768) {
         document
             .querySelector(".filter-section")
             ?.classList.add("collapsed");
     }
 
+    window.applyFlashcardsSectionFilter?.(checkedSections);
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.updateQuizProgress?.();
 }
 
-document.addEventListener("DOMContentLoaded", initFilterListOverflow);
+if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", initFilterListOverflow);
+}
 
-Object.assign(window, { updateFilterListOverflow });
+if (typeof window !== "undefined") {
+    Object.assign(window, {
+        updateFilterListOverflow,
+        syncSectionFilterSelection,
+    });
+}
 
 export {
     toggleFilter,
     toggleQuizSetSelector,
     selectAllSections,
+    syncSectionFilterDom,
+    syncSectionFilterSelection,
     applySectionFilter,
     updateFilterListOverflow,
 };

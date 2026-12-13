@@ -126,11 +126,44 @@ function openFlashcards(forceNew = false) {
         showToast("No sections are selected.");
         return;
     }
+    window.syncSectionFilterSelection?.(fcSectionIds);
     resetFlashcardFooter();
     setFlashcardsActive(true);
     if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
     renderFcCard(restorableSession?.currentCard || null);
+}
+
+function applyFlashcardsSectionFilter(sectionIds = getActiveSectionIds()) {
+    const flashcardView = document.getElementById("flashcard-view");
+    if (!flashcardView?.classList.contains("active")) return false;
+
+    const targetSectionIds = normalizeSectionIds(sectionIds);
+    if (targetSectionIds.length === 0) return false;
+
+    if (
+        getFlashcardSectionKey(targetSectionIds) ===
+            getFlashcardSectionKey(fcSectionIds) &&
+        Array.isArray(fcQueue) &&
+        fcQueue.length > 0
+    ) {
+        if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
+        return true;
+    }
+
+    saveFlashcardProgress({ isOpen: false });
+    const restorableSession = resolveFlashcardSession(targetSectionIds, false);
+    if (fcQueue.length === 0) {
+        clearFlashcardProgress(fcSectionIds);
+        setFlashcardsActive(false);
+        showToast("No questions in the selected sections.");
+        return false;
+    }
+    resetFlashcardFooter();
+    if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderFcCard(restorableSession?.currentCard || null);
+    return true;
 }
 
 function resetFlashcardsProgress() {
@@ -147,6 +180,7 @@ function closeFlashcards() {
 
 function restoreFlashcardSession(session) {
     applyFlashcardSession(session);
+    window.syncSectionFilterSelection?.(fcSectionIds);
     resetFlashcardFooter();
     setFlashcardsActive(true);
     if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
@@ -643,6 +677,7 @@ document.addEventListener("keydown", (e) => {
     const flashcardsOpen =
         flashcardOverlay && flashcardOverlay.classList.contains("active");
     if (flashcardsOpen) {
+        if (target?.closest?.("#sidebar")) return;
         const currentFlashcard = fcQueue[fcIndex];
         if (e.key === "Escape") {
             closeFlashcards();
@@ -735,6 +770,7 @@ Object.assign(window, {
     buildMergedFlashcardSession,
     resolveFlashcardSession,
     openFlashcards,
+    applyFlashcardsSectionFilter,
     resetFlashcardsProgress,
     closeFlashcards,
     restoreFlashcardSession,
@@ -761,6 +797,7 @@ export {
     buildMergedFlashcardSession,
     resolveFlashcardSession,
     openFlashcards,
+    applyFlashcardsSectionFilter,
     resetFlashcardsProgress,
     closeFlashcards,
     restoreFlashcardSession,

@@ -252,7 +252,7 @@ function buildFlashcardSnapshot() {
     return snapshot;
 }
 
-function saveFlashcardProgress() {
+function saveFlashcardProgress(options = {}) {
     if (
         !Array.isArray(fcSectionIds) ||
         fcSectionIds.length === 0 ||
@@ -265,6 +265,12 @@ function saveFlashcardProgress() {
     }
     const allProgress = loadAllFlashcardProgress();
     const key = getFlashcardSectionKey(fcSectionIds);
+    const resolvedIsOpen =
+        typeof options?.isOpen === "boolean"
+            ? options.isOpen
+            : !!document
+                  .getElementById("flashcard-view")
+                  ?.classList.contains("active");
     const payload = {
         sectionIds: normalizeSectionIds(fcSectionIds),
         queue: fcQueue,
@@ -273,10 +279,7 @@ function saveFlashcardProgress() {
         wrong: fcWrong,
         answered: fcAnswered,
         sessionInitialLength: fcSessionInitialLength,
-        isOpen:
-            !!document
-                .getElementById("flashcard-view")
-                ?.classList.contains("active"),
+        isOpen: resolvedIsOpen,
         currentCard: buildFlashcardSnapshot(),
         updatedAt: Date.now(),
     };

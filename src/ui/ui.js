@@ -26,6 +26,7 @@ import {
 import {
     applySectionFilter,
     selectAllSections,
+    syncSectionFilterSelection,
     toggleFilter,
     toggleQuizSetSelector,
 } from "./sectionFilter.js";
@@ -200,6 +201,7 @@ const exportedUi = {
     toggleFilter,
     toggleQuizSetSelector,
     selectAllSections,
+    syncSectionFilterSelection,
     applySectionFilter,
     handleScroll,
 };
@@ -231,6 +233,7 @@ export {
     toggleFilter,
     toggleQuizSetSelector,
     selectAllSections,
+    syncSectionFilterSelection,
     applySectionFilter,
     handleScroll,
 };
