@@ -156,7 +156,9 @@
 }
 
 .question-label code:not(pre code),
-.fc-question-text code:not(pre code) {
+.fo-question-text code:not(pre code),
+.sr-question-text code:not(pre code),
+.sr-answer-box code:not(pre code) {
     padding: 0.08em 0.35em;
     border-radius: 4px;
     background: var(--sheet-sunk);
@@ -238,7 +240,8 @@
 }
 
 .question-image,
-.fc-question-image img {
+.fo-question-image img,
+.sr-question-image img {
     display: block;
     max-width: 100%;
     height: auto;
@@ -248,12 +251,14 @@
 
 img.question-image,
 .question-image img,
-.fc-question-image img {
+.fo-question-image img,
+.sr-question-image img {
     background: #ffffff;
     box-shadow: 0 0 0 1px var(--line), 0 6px 16px -10px rgba(0, 0, 0, 0.35);
 }
 
-.fc-question-image {
+.fo-question-image,
+.sr-question-image {
     margin-bottom: 1rem;
 }
 
@@ -1453,13 +1458,14 @@ img.question-image,
     margin-right: 0.25rem;
 }
 
-/* Flashcard interactive container */
-.fc-interactive-card {
+/* Focus interactive container */
+.fo-interactive-card {
     margin-bottom: 1rem;
     overflow: visible;
 }
 
-.fc-question-audio {
+.fo-question-audio,
+.sr-question-audio {
     margin-bottom: 0.85rem;
 }
 

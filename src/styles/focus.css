@@ -1,0 +1,762 @@
+/* Focus mode: a stack of ruled index cards for one-by-one question practice. */
+
+#normal-mode-view.hidden {
+    display: none;
+}
+
+#focus-view {
+    display: none;
+}
+
+#focus-view.active {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    padding: 0.5rem 0 3rem;
+}
+
+.progress-fill,
+.fo-progress-fill {
+    width: 0%;
+}
+
+/* The cards waiting underneath the current one. */
+.fo-stack {
+    grid-area: 1 / 1;
+    align-self: stretch;
+    position: relative;
+    width: min(820px, 100%);
+    pointer-events: none;
+}
+
+.fo-stack::before,
+.fo-stack::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    background: var(--sheet);
+    box-shadow: var(--shadow-sheet);
+}
+
+.fo-stack::before {
+    transform: translate(10px, 12px) rotate(1.6deg);
+    filter: brightness(0.97);
+}
+
+.fo-stack::after {
+    transform: translate(-6px, 7px) rotate(-1.1deg);
+    filter: brightness(0.985);
+    transition: transform 0.35s var(--ease-spring);
+}
+
+/* Hovering "Next" lets the next card peek out, ready to be dealt. */
+#focus-view:has(.fo-btn-next:not(:disabled):hover) .fo-stack::after {
+    transform: translate(-12px, 15px) rotate(-2.2deg);
+}
+
+[data-theme="dark"] .fo-stack::before {
+    filter: brightness(0.86);
+}
+
+[data-theme="dark"] .fo-stack::after {
+    filter: brightness(0.93);
+}
+
+.fo-container {
+    --fo-line: 34px;
+    grid-area: 1 / 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(820px, 100%);
+    min-height: min(600px, calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 3rem));
+    border-radius: 6px;
+    background-color: var(--sheet);
+    box-shadow: var(--shadow-sheet);
+    color: var(--ink);
+    view-transition-name: fo-card;
+}
+
+#focus-view.active .fo-container {
+    animation: fo-deal 0.55s var(--ease-out) both;
+}
+
+@keyframes fo-deal {
+    from {
+        opacity: 0;
+        transform: translateY(26px) rotate(2deg) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Header: the unruled top strip of an index card, closed by its red line. */
+.fo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1rem 0.2rem 1.75rem;
+}
+
+.fo-title {
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-size: 0.92rem;
+    font-weight: 700;
+}
+
+.fo-close {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.25s var(--ease-spring);
+}
+
+.fo-close:hover {
+    background: var(--hover);
+    color: var(--ink);
+    transform: rotate(90deg);
+}
+
+.fo-progress-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.35rem 1rem;
+    padding: 0.1rem 1.75rem 0.9rem;
+    border-bottom: 2px solid var(--rule-red);
+}
+
+.fo-progress-info {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#fo-progress-pct {
+    color: var(--ink-3);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.fo-score-row {
+    display: flex;
+    gap: 0.4rem;
+    justify-self: end;
+}
+
+.fo-score-row span {
+    padding: 0.08rem 0.55rem;
+    border-radius: 999px;
+    background: var(--sheet-sunk);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-family: var(--font-hand);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.fo-score-correct {
+    color: var(--pen-green);
+}
+
+.fo-score-wrong {
+    color: var(--pen-red);
+}
+
+.fo-score-left {
+    color: var(--ink-2);
+    order: -1;
+}
+
+.fo-progress-bar {
+    grid-column: 1 / -1;
+    height: 5px;
+    border-radius: 999px;
+    background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 11px);
+}
+
+.fo-progress-fill {
+    height: 100%;
+    border-radius: 999px 40% 60% 999px;
+    background: var(--ink-2);
+    transition: width 0.5s var(--ease-out);
+}
+
+/* Body: blue ruled lines like a real index card. */
+.fo-body {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.6rem 1.75rem 1.75rem;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--fo-line) - 1px),
+        var(--rule-blue) calc(var(--fo-line) - 1px),
+        var(--rule-blue) var(--fo-line)
+    );
+    background-position: 0 calc(var(--fo-line) * 0.15);
+}
+
+.fo-question-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+}
+
+.fo-question-badge {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-top: 0.05rem;
+    border: 2px solid var(--ink);
+    border-radius: 52% 46% 50% 48% / 48% 52% 46% 54%;
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    font-weight: 800;
+    transform: rotate(-4deg);
+}
+
+.fo-question-text {
+    min-width: 0;
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 650;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+/* Same as the quiz: answers written onto the card, no box per row. */
+.fo-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0 -0.75rem;
+}
+
+.fo-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.6rem 1rem 0.6rem 0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background-color: transparent;
+    background-image: linear-gradient(var(--hl-soft), var(--hl-soft));
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    font-weight: 450;
+    line-height: 1.45;
+    text-align: left;
+    transition:
+        background-color 0.18s ease,
+        background-size 0.4s var(--ease-out),
+        transform 0.18s var(--ease-out);
+}
+
+.fo-option:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--hl) 10%, transparent);
+    transform: translateX(3px);
+}
+
+.fo-option:disabled {
+    cursor: default;
+}
+
+.fo-option-letter {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.9rem;
+    height: 1.9rem;
+    border: 1.6px solid var(--line-strong);
+    border-radius: 50% 46% 52% 48%;
+    color: var(--ink-2);
+    font-family: var(--font-hand);
+    font-size: 0.88rem;
+    font-weight: 800;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.fo-option-multi .fo-option-letter {
+    border-radius: 6px 7px 5px 7px;
+}
+
+.fo-option:hover:not(:disabled) .fo-option-letter {
+    border-color: var(--ink-2);
+    color: var(--ink);
+}
+
+.fo-option.selected,
+.fo-option.selected:hover:not(:disabled) {
+    background-size: 100% 100%;
+}
+
+.fo-option.selected .fo-option-letter,
+.fo-option.selected:hover:not(:disabled) .fo-option-letter {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--sheet);
+    animation: pop-in 0.32s var(--ease-spring);
+}
+
+.fo-option-answer {
+    min-width: 0;
+}
+
+.fo-option.correct,
+.fo-option.wrong {
+    background-color: transparent;
+    background-size: 0% 100%;
+}
+
+.fo-option.correct .fo-option-letter {
+    border-color: var(--pen-green);
+    background: var(--pen-green);
+    color: var(--on-pen);
+    animation: pop-in 0.35s var(--ease-spring);
+}
+
+.fo-option.correct .answer-ink,
+.fo-option.partial-correct .answer-ink {
+    background-image: linear-gradient(transparent 14%, var(--hl-green) 14%, var(--hl-green) 88%, transparent 88%);
+    animation: highlight-swipe 0.55s 0.1s var(--ease-out) forwards;
+}
+
+.fo-option.wrong {
+    color: var(--ink-2);
+}
+
+.fo-option.wrong .fo-option-letter {
+    border-color: var(--pen-red);
+    background: var(--pen-red);
+    color: var(--on-pen);
+    animation: pop-in 0.35s var(--ease-spring);
+}
+
+/* Graded chips trade their letter for a tick or a cross (not colour alone). */
+.fo-option.correct .fo-option-letter,
+.fo-option.wrong .fo-option-letter {
+    font-size: 0;
+}
+
+.fo-option.correct .fo-option-letter::before {
+    content: "✓";
+    font-size: 1.05rem;
+}
+
+.fo-option.wrong .fo-option-letter::before {
+    content: "✗";
+    font-size: 1.05rem;
+}
+
+/* A right answer you didn't tick: outlined, dashed, "should have". */
+.fo-option.partial-correct .fo-option-letter {
+    border-style: dashed;
+    background: transparent;
+    color: var(--pen-green);
+}
+
+.fo-option.wrong .answer-ink {
+    background-image: linear-gradient(var(--pen-red), var(--pen-red));
+    background-position: 0 58%;
+    background-size: 0% 2px;
+    animation: strike-through 0.45s 0.1s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+
+/* Text answers are written on the card's ruled line. */
+.fo-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.fo-text-input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.55rem 0.2rem 0.4rem;
+    border: 0;
+    border-bottom: 2px solid var(--line-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 1.3rem;
+    font-weight: 600;
+    transition: border-color 0.2s ease;
+}
+
+.fo-text-input:focus {
+    outline: none;
+    border-bottom-color: var(--ink);
+    background: linear-gradient(transparent 55%, var(--hl-soft) 55%);
+}
+
+.fo-text-input.correct {
+    border-bottom-color: var(--pen-green);
+    color: var(--pen-green);
+}
+
+.fo-text-input.wrong {
+    border-bottom-color: var(--pen-red);
+    color: var(--pen-red);
+}
+
+.fo-submit-text {
+    align-self: flex-start;
+    padding: 0.5rem 1.3rem;
+    font-size: 1rem;
+}
+
+.fo-text-hint {
+    color: var(--ink-3);
+    font-size: 0.88rem;
+    font-style: italic;
+}
+
+.fo-interactive-card {
+    margin-bottom: 0.5rem;
+    overflow: visible;
+}
+
+/* Feedback note */
+.fo-feedback {
+    position: relative;
+    display: none;
+    padding: 0.85rem 1.1rem 0.9rem 1.2rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--fb-pen, var(--ink)) 7%, var(--sheet));
+    box-shadow: inset 3px 0 0 var(--fb-pen, var(--ink));
+    color: var(--fb-pen, var(--ink));
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.fo-feedback.active {
+    display: block;
+    animation: note-in 0.4s var(--ease-out) both;
+}
+
+.fo-feedback.correct {
+    --fb-pen: var(--pen-green);
+}
+
+.fo-feedback.wrong {
+    --fb-pen: var(--pen-red);
+}
+
+.fo-correct-answer,
+.fo-feedback-partial,
+.fo-explanation {
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.fo-correct-answer {
+    margin-top: 0.35rem;
+}
+
+.fo-feedback-partial {
+    margin-top: 0.3rem;
+    color: var(--ink-2);
+}
+
+.fo-explanation {
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1.5px dashed var(--line);
+    color: var(--ink-2);
+}
+
+/* Verdict stamp, pressed onto the corner of the feedback note. */
+.fo-feedback.active::after {
+    position: absolute;
+    top: -0.95rem;
+    right: 1rem;
+    padding: 0 0.55rem;
+    border: 2.5px solid currentColor;
+    border-radius: 7px 9px 6px 10px;
+    background: var(--sheet);
+    font-family: var(--font-hand);
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-transform: uppercase;
+    pointer-events: none;
+    animation: stamp-in 0.45s 0.15s var(--ease-spring) both;
+}
+
+.fo-feedback.active.correct::after {
+    content: "nailed it";
+}
+
+.fo-feedback.active.wrong::after {
+    content: "again";
+}
+
+/* Footer */
+.fo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding: 0.85rem 1rem 0.85rem 1.75rem;
+    border-top: 1.5px dashed var(--line);
+}
+
+.fo-footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.fo-footer-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.fo-btn {
+    padding: 0.5rem 1.15rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--font-hand);
+    font-size: 0.98rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.fo-hint {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Final screen */
+.fo-final {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+.fo-final .result-grade {
+    width: 150px;
+    height: 130px;
+}
+
+.fo-final .result-percent {
+    font-size: 3rem;
+}
+
+.fo-final .result-circle {
+    animation: pen-draw 0.9s 0.15s cubic-bezier(0.55, 0.1, 0.3, 1) forwards;
+}
+
+.fo-final .result-message {
+    animation: stamp-in 0.5s 0.7s var(--ease-spring) both;
+}
+
+.fo-final[data-tier="great"],
+.fo-final[data-tier="good"] {
+    --grade-color: var(--pen-green);
+}
+
+.fo-final[data-tier="ok"] {
+    --grade-color: var(--pen-amber);
+}
+
+.fo-final-detail {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+}
+
+.fo-final-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+/* ─── Card change transition (View Transitions) ────────────────────────── */
+::view-transition-group(fo-card) {
+    animation-duration: 0s;
+}
+
+html.vt-card .top-bar {
+    view-transition-name: chrome-top;
+}
+
+html.vt-card #sidebar:not(.hidden) {
+    view-transition-name: chrome-left;
+}
+
+::view-transition-group(chrome-top),
+::view-transition-group(chrome-left) {
+    z-index: 2;
+    animation: none;
+}
+
+::view-transition-old(chrome-top),
+::view-transition-old(chrome-left) {
+    display: none;
+}
+
+::view-transition-new(chrome-top),
+::view-transition-new(chrome-left) {
+    animation: none;
+}
+
+::view-transition-old(fo-card) {
+    animation: fo-card-out 0.26s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+    transform-origin: 30% 100%;
+}
+
+::view-transition-new(fo-card) {
+    animation: fo-card-in 0.3s var(--ease-out) both;
+}
+
+html.vt-card-back::view-transition-old(fo-card) {
+    animation: fo-card-sink 0.24s ease-in both;
+}
+
+html.vt-card-back::view-transition-new(fo-card) {
+    animation: fo-card-return 0.32s var(--ease-out) both;
+}
+
+@keyframes fo-card-out {
+    to {
+        opacity: 0;
+        transform: translate(-30%, 5%) rotate(-6deg);
+    }
+}
+
+@keyframes fo-card-in {
+    from {
+        transform: translate(8px, 14px) rotate(1.6deg) scale(0.985);
+        filter: brightness(0.97);
+    }
+    to {
+        transform: none;
+        filter: none;
+    }
+}
+
+@keyframes fo-card-sink {
+    to {
+        opacity: 0;
+        transform: translate(8px, 14px) rotate(1.6deg) scale(0.985);
+    }
+}
+
+@keyframes fo-card-return {
+    from {
+        opacity: 0;
+        transform: translate(-30%, 5%) rotate(-6deg);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ─── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    #focus-view.active {
+        padding-top: 0;
+    }
+
+    .fo-container {
+        min-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
+        min-height: calc(100dvh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
+    }
+
+    .fo-header {
+        padding: 0.8rem 0.6rem 0.1rem 1.1rem;
+    }
+
+    .fo-progress-wrap {
+        padding: 0.1rem 1.1rem 0.75rem;
+    }
+
+    .fo-body {
+        padding: 1.2rem 1.1rem 1.3rem;
+    }
+
+    .fo-question-text {
+        font-size: 1.15rem;
+    }
+
+    .fo-option {
+        min-height: 46px;
+        font-size: 1rem;
+    }
+
+    .fo-feedback.active::after {
+        right: 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .fo-footer {
+        padding: 0.6rem 0.6rem 0.6rem 1rem;
+    }
+
+    .fo-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.92rem;
+    }
+}
+
+@media (hover: none), (max-width: 1100px) {
+    .fo-hint {
+        display: none;
+    }
+}

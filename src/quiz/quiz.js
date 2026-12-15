@@ -695,7 +695,7 @@ function clearQuiz() {
         el.classList.remove("partial-correct", "correct", "wrong"),
     );
     document
-        .querySelectorAll(".fc-option")
+        .querySelectorAll(".fo-option")
         .forEach((el) =>
             el.classList.remove("partial-correct", "correct", "wrong"),
         );

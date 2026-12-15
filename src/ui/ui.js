@@ -76,14 +76,9 @@ function bindUiEvents() {
     bind("apply-filter-btn", "click", () =>
         applySectionFilter({ announce: true }),
     );
-    const flashcardsActive = () =>
-        document.getElementById("flashcard-view")?.classList.contains("active");
-    bind("open-flashcards-btn", "click", () => {
-        if (!flashcardsActive()) window.openFlashcards?.();
-    });
-    bind("mode-quiz-btn", "click", () => {
-        if (flashcardsActive()) window.closeFlashcards?.();
-    });
+    bind("mode-quiz-btn", "click", () => window.setMode?.("quiz"));
+    bind("mode-focus-btn", "click", () => window.setMode?.("focus"));
+    bind("mode-flashcards-btn", "click", () => window.setMode?.("flashcards"));
     bind("sidebar-open-editor-btn", "click", () => {
         if (window.innerWidth <= 768 && sidebarVisible) toggleSidebar();
         window.openQuizEditor?.();
@@ -113,10 +108,10 @@ function bindUiEvents() {
     bind("clear-btn", "click", () => clearAnswersWithUndo());
     bind("next-mistake-btn", "click", () => window.goToNextMistake?.());
 
-    bind("fc-close-btn", "click", () => window.closeFlashcards?.());
-    bind("fc-end-btn", "click", () => window.closeFlashcards?.());
-    bind("fc-next-btn", "click", () => window.fcNext?.());
-    bind("fc-reset-btn", "click", () => window.resetFlashcardsProgress?.());
+    bind("fo-close-btn", "click", () => window.closeFocus?.());
+    bind("fo-end-btn", "click", () => window.closeFocus?.());
+    bind("fo-next-btn", "click", () => window.foNext?.());
+    bind("fo-reset-btn", "click", () => window.resetFocusProgress?.());
 
     const quizSetList = document.getElementById("quiz-set-list");
     if (quizSetList) {
@@ -128,49 +123,49 @@ function bindUiEvents() {
         });
     }
 
-    const flashcardView = document.getElementById("flashcard-view");
-    if (flashcardView) {
-        flashcardView.addEventListener("click", (e) => {
-            const opt = e.target.closest(".fc-option[data-fc-value]");
+    const focusView = document.getElementById("focus-view");
+    if (focusView) {
+        focusView.addEventListener("click", (e) => {
+            const opt = e.target.closest(".fo-option[data-fo-value]");
             if (opt) {
-                if (opt.dataset.fcKind === "checkbox") {
-                    window.fcToggleMultiOption?.(opt);
+                if (opt.dataset.foKind === "checkbox") {
+                    window.foToggleMultiOption?.(opt);
                 } else {
-                    window.fcSelectOption?.(
+                    window.foSelectOption?.(
                         opt,
-                        opt.dataset.fcValue,
-                        opt.dataset.fcCorrect,
-                        opt.dataset.fcQid,
+                        opt.dataset.foValue,
+                        opt.dataset.foCorrect,
+                        opt.dataset.foQid,
                     );
                 }
                 return;
             }
-            const submitBtn = e.target.closest("[data-fc-submit]");
+            const submitBtn = e.target.closest("[data-fo-submit]");
             if (submitBtn) {
-                window.submitCurrentFlashcardText?.();
+                window.submitCurrentFocusText?.();
                 return;
             }
-            const submitMultiBtn = e.target.closest("[data-fc-submit-multi]");
+            const submitMultiBtn = e.target.closest("[data-fo-submit-multi]");
             if (submitMultiBtn) {
-                const current = window.fcQueue?.[window.fcIndex];
+                const current = window.foQueue?.[window.foIndex];
                 if (current) {
-                    window.fcSubmitMulti?.(current.qId, current.correctVal);
+                    window.foSubmitMulti?.(current.qId, current.correctVal);
                 }
                 return;
             }
-            const submitInteractiveBtn = e.target.closest("[data-fc-submit-interactive]");
+            const submitInteractiveBtn = e.target.closest("[data-fo-submit-interactive]");
             if (submitInteractiveBtn) {
-                const current = window.fcQueue?.[window.fcIndex];
+                const current = window.foQueue?.[window.foIndex];
                 if (current) {
-                    window.fcSubmitInteractive?.(current.qId, current.kind);
+                    window.foSubmitInteractive?.(current.qId, current.kind);
                 }
                 return;
             }
-            const action = e.target.closest("[data-fc-action]");
-            if (action?.dataset.fcAction === "restart") {
-                window.resetFlashcardsProgress?.();
-            } else if (action?.dataset.fcAction === "close") {
-                window.closeFlashcards?.();
+            const action = e.target.closest("[data-fo-action]");
+            if (action?.dataset.foAction === "restart") {
+                window.resetFocusProgress?.();
+            } else if (action?.dataset.foAction === "close") {
+                window.closeFocus?.();
             }
         });
     }

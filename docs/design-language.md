@@ -118,7 +118,7 @@ are more opaque than in light.
 `docs/marker-buttons.md`). Buttons get an injected SVG: a wobbly hand-drawn
 outline, a paper fill, and highlighter strokes that draw on hover. Variants:
 - *Default*: outlined paper button; the highlighter swipe draws on hover.
-- *Primary* (`.btn-primary`, `.fc-btn-next`, …): filled with `--hl`. **No
+- *Primary* (`.btn-primary`, `.fo-btn-next`, `.sr-btn-primary`, …): filled with `--hl`. **No
   extra marker swipe**: the fill already is the highlighter, so hover just
   deepens the yellow.
 - *Ghost* (`.top-bar-btn`, `.action-btn`): no outline or fill, only the
@@ -126,13 +126,13 @@ outline, a paper fill, and highlighter strokes that draw on hover. Variants:
 
 **Highlighter marks.** The accent is applied as a marker *stroke*, not a flat
 fill: several overlapping rounded strokes (`stroke-linecap: round`,
-opacity ~0.7–0.8). Examples: the quiz/flashcards switch, the active
+opacity ~0.7–0.8). Examples: the quiz/focus/flashcards mode switch, the active
 quiz set, toolbar swipes. Each mode in the switch owns its own three strokes:
 hovering (or keyboard focus) draws them in faintly (opacity ~0.3, staggered
-`stroke-dashoffset` 1→0), selecting the mode darkens the same strokes to full
-ink (~0.78, dark ~0.94), and they stay while that mode is active. The strokes
-never slide between modes. Hover-faint / selected-full is the general rule for
-any "pick one" control.
+`stroke-dashoffset` 1→0), selecting the mode (`aria-pressed="true"`) darkens
+the same strokes to full ink (~0.78, dark ~0.94), and they stay while that mode
+is active. The strokes never slide between modes. Hover-faint / selected-full
+is the general rule for any "pick one" control.
 
 **Answer options.** Written straight onto the sheet: no box per row. A
 lettered chip (round = one answer, square = several) and the answer text.
@@ -162,9 +162,17 @@ its sidebar entry) once every question on it is answered.
 `stroke-dashoffset`), the percentage counting up, and a stamp. The colour
 follows the grade tier (`data-tier`: great / good / ok / low).
 
-**Flashcards.** An index card (ruled blue lines, red header rule) on a small
-stack of cards beneath it. The flashcard options follow the same rules as
-quiz options.
+**Focus cards & Flashcards.** Both sit on a ruled index card (blue ruled lines,
+red header rule) over a small stack of cards beneath it.
+- *Focus mode* (`#focus-view`, `src/styles/focus.css`) shows one interactive
+  question at a time with the same option/grading marks as quiz mode and
+  "NAILED IT" / "AGAIN" stamps.
+- *Flashcards mode* (`#srs-view`, `src/styles/flashcards.css`) is Anki-style
+  spaced repetition: question on front, answer revealed in place below a dashed
+  divider, labelled count pills (new / learning / review), and a toggle between
+  4-button Anki intervals (only `Good` wears `--hl` yellow; `Again` uses
+  `--pen-red` text) and 2-way Swipe / Know-Don't-know controls with dragged
+  rubber-stamp overlays.
 
 **Progress.** A dashed pencil track; the filled part is pencil grey with a
 small pencil riding its tip, which wiggles when an answer lands.
@@ -239,7 +247,8 @@ Don't:
 | --- | --- |
 | `src/styles/style.css` | Tokens (light + dark), layout shell, top bar, mode switch, headings, result card, toasts, keyframes, responsive and reduced-motion rules. |
 | `src/styles/quiz.css` | Sheets, tape, questions, options, grading marks, feedback, dock, code blocks, cloze and word-order. |
-| `src/styles/flashcards.css` | Index card, stack, flashcard options, stamps, card transitions. |
+| `src/styles/focus.css` | Focus mode: ruled index card, stack, interactive options, stamps, card transitions. |
+| `src/styles/flashcards.css` | Flashcards mode (Anki SRS): ruled index card, reveal-in-place answer, rating bar, swipe stamps, waiting/done screens. |
 | `src/styles/sidebars.css` | Sidebars, structure tree, shortcut modal, command palette. |
 | `src/styles/filters.css` | Quiz-set list, section checkboxes, Apply filter. |
 | `src/styles/marker-buttons.css` + `src/ui/markerButtons.js` | Hand-drawn button system. |

@@ -1,27 +1,18 @@
-/* Flashcard mode: a stack of ruled index cards. */
+/* Flashcards mode (Anki-style spaced repetition): ruled index card on a stack. */
 
-#normal-mode-view.hidden {
+#srs-view {
     display: none;
 }
 
-#flashcard-view {
-    display: none;
-}
-
-#flashcard-view.active {
+#srs-view.active {
     display: grid;
     justify-items: center;
     align-items: start;
     padding: 0.5rem 0 3rem;
 }
 
-.progress-fill,
-.fc-progress-fill {
-    width: 0%;
-}
-
-/* The cards waiting underneath the current one. */
-.fc-stack {
+/* Stack of index cards beneath the active card */
+.sr-stack {
     grid-area: 1 / 1;
     align-self: stretch;
     position: relative;
@@ -29,8 +20,8 @@
     pointer-events: none;
 }
 
-.fc-stack::before,
-.fc-stack::after {
+.sr-stack::before,
+.sr-stack::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -39,32 +30,27 @@
     box-shadow: var(--shadow-sheet);
 }
 
-.fc-stack::before {
-    transform: translate(10px, 12px) rotate(1.6deg);
+.sr-stack::before {
+    transform: translate(10px, 12px) rotate(1.5deg);
     filter: brightness(0.97);
 }
 
-.fc-stack::after {
+.sr-stack::after {
     transform: translate(-6px, 7px) rotate(-1.1deg);
     filter: brightness(0.985);
     transition: transform 0.35s var(--ease-spring);
 }
 
-/* Hovering "Next" lets the next card peek out, ready to be dealt. */
-#flashcard-view:has(.fc-btn-next:not(:disabled):hover) .fc-stack::after {
-    transform: translate(-12px, 15px) rotate(-2.2deg);
-}
-
-[data-theme="dark"] .fc-stack::before {
+[data-theme="dark"] .sr-stack::before {
     filter: brightness(0.86);
 }
 
-[data-theme="dark"] .fc-stack::after {
+[data-theme="dark"] .sr-stack::after {
     filter: brightness(0.93);
 }
 
-.fc-container {
-    --fc-line: 34px;
+.sr-card {
+    --sr-line: 34px;
     grid-area: 1 / 1;
     position: relative;
     display: flex;
@@ -75,17 +61,40 @@
     background-color: var(--sheet);
     box-shadow: var(--shadow-sheet);
     color: var(--ink);
-    view-transition-name: fc-card;
+    view-transition-name: sr-card;
+    will-change: transform;
 }
 
-#flashcard-view.active .fc-container {
-    animation: fc-deal 0.55s var(--ease-out) both;
+/* Use backwards fill (not both/forwards) so the entrance animation never
+   overrides inline swipe drag/throw transform & opacity! */
+#srs-view.active .sr-card {
+    animation: sr-deal 0.45s var(--ease-out) backwards;
 }
 
-@keyframes fc-deal {
+.sr-card.is-swipeable {
+    touch-action: pan-y;
+}
+
+.sr-card.is-swipeable .sr-body {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.sr-card.is-swipeable pre,
+.sr-card.is-swipeable code {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.sr-card.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+}
+
+@keyframes sr-deal {
     from {
         opacity: 0;
-        transform: translateY(26px) rotate(2deg) scale(0.97);
+        transform: translateY(22px) rotate(1.5deg) scale(0.97);
     }
     to {
         opacity: 1;
@@ -93,23 +102,84 @@
     }
 }
 
-/* Header: the unruled top strip of an index card, closed by its red line. */
-.fc-header {
+/* Header strip above the red index-card rule */
+.sr-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1rem 0.2rem 1.75rem;
+    gap: 0.75rem;
+    padding: 0.95rem 1rem 0.35rem 1.75rem;
 }
 
-.fc-title {
+.sr-header-start {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.sr-title {
     color: var(--ink-3);
     font-family: var(--font-hand);
     font-size: 0.92rem;
     font-weight: 700;
 }
 
-.fc-close {
+.sr-cram-badge {
+    padding: 0.08rem 0.55rem;
+    border-radius: 999px;
+    background: var(--hl-soft);
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.sr-header-end {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+/* Segmented rating-mode toggle: Anki | Swipe */
+.sr-style-toggle {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--sheet-sunk);
+    box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sr-toggle-btn {
+    position: relative;
+    padding: 0.24rem 0.72rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.sr-toggle-btn:hover {
+    color: var(--ink);
+}
+
+/* Crisp raised paper tab (avoids adding a third yellow spot alongside mode switch + Good) */
+.sr-toggle-btn[aria-pressed="true"] {
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(39, 37, 31, 0.12), inset 0 0 0 1px var(--line-strong);
+}
+
+.sr-close {
     display: inline-grid;
     place-items: center;
     width: 36px;
@@ -122,442 +192,421 @@
     transition: background-color 0.18s ease, transform 0.25s var(--ease-spring);
 }
 
-.fc-close:hover {
+.sr-close:hover {
     background: var(--hover);
     color: var(--ink);
     transform: rotate(90deg);
 }
 
-.fc-progress-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+/* Deck counts row closed by the classic index-card red rule */
+.sr-stats-row {
+    display: flex;
     align-items: center;
-    gap: 0.35rem 1rem;
-    padding: 0.1rem 1.75rem 0.9rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.2rem 1.75rem 0.85rem;
     border-bottom: 2px solid var(--rule-red);
 }
 
-.fc-progress-info {
+.sr-counts {
     display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    color: var(--ink);
-    font-family: var(--font-hand);
-    font-size: 1.05rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
 }
 
-#fc-progress-pct {
-    color: var(--ink-3);
-    font-size: 0.85rem;
-    font-weight: 700;
-}
-
-.fc-score-row {
-    display: flex;
-    gap: 0.4rem;
-    justify-self: end;
-}
-
-.fc-score-row span {
-    padding: 0.08rem 0.55rem;
+.sr-pill {
+    padding: 0.12rem 0.6rem;
     border-radius: 999px;
     background: var(--sheet-sunk);
     box-shadow: inset 0 0 0 1px var(--line);
     font-family: var(--font-hand);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 700;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 
-.fc-score-correct {
-    color: var(--pen-green);
+.sr-pill-new {
+    color: var(--pen-blue);
 }
 
-.fc-score-wrong {
+.sr-pill-learning {
     color: var(--pen-red);
 }
 
-.fc-score-left {
+.sr-pill-review {
+    color: var(--pen-green);
+}
+
+.sr-pill-cram {
     color: var(--ink-2);
-    order: -1;
 }
 
-.fc-progress-bar {
-    grid-column: 1 / -1;
-    height: 5px;
-    border-radius: 999px;
-    background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 11px);
+.sr-card-state-tag {
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    font-weight: 700;
 }
 
-.fc-progress-fill {
-    height: 100%;
-    border-radius: 999px 40% 60% 999px;
-    background: var(--ink-2);
-    transition: width 0.5s var(--ease-out);
+.sr-card-state-tag.is-leech {
+    color: var(--pen-amber);
 }
 
-/* Body: blue ruled lines like a real index card. */
-.fc-body {
+#sr-limit-drawer {
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+}
+
+/* Ruled index card body */
+.sr-body {
     position: relative;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    gap: 1.1rem;
-    padding: 1.6rem 1.75rem 1.75rem;
+    gap: 1.25rem;
+    padding: 1.7rem 1.75rem 1.6rem;
     background-image: repeating-linear-gradient(
         to bottom,
         transparent 0,
-        transparent calc(var(--fc-line) - 1px),
-        var(--rule-blue) calc(var(--fc-line) - 1px),
-        var(--rule-blue) var(--fc-line)
+        transparent calc(var(--sr-line) - 1px),
+        var(--rule-blue) calc(var(--sr-line) - 1px),
+        var(--rule-blue) var(--sr-line)
     );
-    background-position: 0 calc(var(--fc-line) * 0.15);
+    background-position: 0 calc(var(--sr-line) * 0.15);
 }
 
-.fc-question-row {
+.sr-card:not(.is-revealed) .sr-body {
+    cursor: pointer;
+}
+
+.sr-front-section {
     display: flex;
-    align-items: flex-start;
-    gap: 0.9rem;
+    flex-direction: column;
+    gap: 1rem;
 }
 
-.fc-question-badge {
-    position: relative;
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: 2.4rem;
-    height: 2.4rem;
-    margin-top: 0.05rem;
-    border: 2px solid var(--ink);
-    border-radius: 52% 46% 50% 48% / 48% 52% 46% 54%;
-    color: var(--ink);
-    font-family: var(--font-hand);
-    font-size: 1.05rem;
-    font-weight: 800;
-    transform: rotate(-4deg);
-}
-
-.fc-question-text {
-    min-width: 0;
+.sr-question-text {
     color: var(--ink);
     font-size: 1.35rem;
     font-weight: 650;
-    line-height: 1.45;
+    line-height: 1.48;
     text-wrap: pretty;
 }
 
-/* Same as the quiz: answers written onto the card, no box per row. */
-.fc-options {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    margin: 0 -0.75rem;
-}
-
-.fc-option {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    width: 100%;
-    min-height: 52px;
-    padding: 0.6rem 1rem 0.6rem 0.75rem;
-    border: 0;
-    border-radius: var(--radius);
-    background-color: transparent;
-    background-image: linear-gradient(var(--hl-soft), var(--hl-soft));
-    background-position: 0 0;
-    background-repeat: no-repeat;
-    background-size: 0% 100%;
-    color: var(--ink);
-    cursor: pointer;
-    font-family: var(--font-body);
-    font-size: 1.08rem;
-    font-weight: 450;
-    line-height: 1.45;
-    text-align: left;
-    transition:
-        background-color 0.18s ease,
-        background-size 0.4s var(--ease-out),
-        transform 0.18s var(--ease-out);
-}
-
-.fc-option:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--hl) 10%, transparent);
-    transform: translateX(3px);
-}
-
-.fc-option:disabled {
-    cursor: default;
-}
-
-.fc-option-letter {
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    width: 1.9rem;
-    height: 1.9rem;
-    border: 1.6px solid var(--line-strong);
-    border-radius: 50% 46% 52% 48%;
-    color: var(--ink-2);
-    font-family: var(--font-hand);
-    font-size: 0.88rem;
-    font-weight: 800;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.fc-option-multi .fc-option-letter {
-    border-radius: 6px 7px 5px 7px;
-}
-
-.fc-option:hover:not(:disabled) .fc-option-letter {
-    border-color: var(--ink-2);
-    color: var(--ink);
-}
-
-.fc-option.selected,
-.fc-option.selected:hover:not(:disabled) {
-    background-size: 100% 100%;
-}
-
-.fc-option.selected .fc-option-letter,
-.fc-option.selected:hover:not(:disabled) .fc-option-letter {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--sheet);
-    animation: pop-in 0.32s var(--ease-spring);
-}
-
-.fc-option-answer {
-    min-width: 0;
-}
-
-.fc-option.correct,
-.fc-option.wrong {
-    background-color: transparent;
-    background-size: 0% 100%;
-}
-
-.fc-option.correct .fc-option-letter {
-    border-color: var(--pen-green);
-    background: var(--pen-green);
-    color: var(--on-pen);
-    animation: pop-in 0.35s var(--ease-spring);
-}
-
-.fc-option.correct .answer-ink,
-.fc-option.partial-correct .answer-ink {
-    background-image: linear-gradient(transparent 14%, var(--hl-green) 14%, var(--hl-green) 88%, transparent 88%);
-    animation: highlight-swipe 0.55s 0.1s var(--ease-out) forwards;
-}
-
-.fc-option.wrong {
-    color: var(--ink-2);
-}
-
-.fc-option.wrong .fc-option-letter {
-    border-color: var(--pen-red);
-    background: var(--pen-red);
-    color: var(--on-pen);
-    animation: pop-in 0.35s var(--ease-spring);
-}
-
-/* Graded chips trade their letter for a tick or a cross (not colour alone). */
-.fc-option.correct .fc-option-letter,
-.fc-option.wrong .fc-option-letter {
-    font-size: 0;
-}
-
-.fc-option.correct .fc-option-letter::before {
-    content: "✓";
-    font-size: 1.05rem;
-}
-
-.fc-option.wrong .fc-option-letter::before {
-    content: "✗";
-    font-size: 1.05rem;
-}
-
-/* A right answer you didn't tick: outlined, dashed, "should have". */
-.fc-option.partial-correct .fc-option-letter {
-    border-style: dashed;
-    background: transparent;
-    color: var(--pen-green);
-}
-
-.fc-option.wrong .answer-ink {
-    background-image: linear-gradient(var(--pen-red), var(--pen-red));
-    background-position: 0 58%;
-    background-size: 0% 2px;
-    animation: strike-through 0.45s 0.1s cubic-bezier(0.6, 0, 0.3, 1) forwards;
-}
-
-/* Text answers are written on the card's ruled line. */
-.fc-text-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-}
-
-.fc-text-input {
-    width: 100%;
-    min-height: 50px;
-    padding: 0.55rem 0.2rem 0.4rem;
-    border: 0;
-    border-bottom: 2px solid var(--line-strong);
-    border-radius: 0;
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--font-hand);
-    font-size: 1.3rem;
-    font-weight: 600;
-    transition: border-color 0.2s ease;
-}
-
-.fc-text-input:focus {
-    outline: none;
-    border-bottom-color: var(--ink);
-    background: linear-gradient(transparent 55%, var(--hl-soft) 55%);
-}
-
-.fc-text-input.correct {
-    border-bottom-color: var(--pen-green);
-    color: var(--pen-green);
-}
-
-.fc-text-input.wrong {
-    border-bottom-color: var(--pen-red);
-    color: var(--pen-red);
-}
-
-.fc-submit-text {
-    align-self: flex-start;
-    padding: 0.5rem 1.3rem;
-    font-size: 1rem;
-}
-
-.fc-text-hint {
+.sr-text-hint {
     color: var(--ink-3);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-style: italic;
 }
 
-.fc-interactive-card {
-    margin-bottom: 0.5rem;
-    overflow: visible;
+/* Optional choices peek on MCQ front */
+.sr-peek-row {
+    display: flex;
+    align-items: center;
+    margin-top: 0.25rem;
 }
 
-/* Feedback note */
-.fc-feedback {
-    display: none;
-    padding: 0.85rem 1.1rem 0.9rem 1.2rem;
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--fb-pen, var(--ink)) 7%, var(--sheet));
-    box-shadow: inset 3px 0 0 var(--fb-pen, var(--ink));
-    color: var(--fb-pen, var(--ink));
+.sr-peek-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
     font-family: var(--font-hand);
-    font-size: 1.05rem;
-    font-weight: 800;
-    line-height: 1.5;
+    font-size: 0.86rem;
+    font-weight: 700;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 
-.fc-feedback.active {
-    display: block;
-    animation: note-in 0.4s var(--ease-out) both;
-}
-
-.fc-feedback.correct {
-    --fb-pen: var(--pen-green);
-}
-
-.fc-feedback.wrong {
-    --fb-pen: var(--pen-red);
-}
-
-.fc-correct-answer,
-.fc-feedback-partial,
-.fc-explanation {
+.sr-peek-btn:hover {
+    border-color: var(--ink-2);
+    background: var(--hover);
     color: var(--ink);
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 500;
 }
 
-.fc-correct-answer {
-    margin-top: 0.35rem;
+.sr-peek-btn kbd,
+.sr-easy-link kbd {
+    padding: 0.05rem 0.32rem;
+    border-radius: 4px;
+    background: var(--sheet-sunk);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
 }
 
-.fc-feedback-partial {
-    margin-top: 0.3rem;
+.sr-choices-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+}
+
+.sr-choice-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
     color: var(--ink-2);
+    font-size: 1.02rem;
+    line-height: 1.48;
 }
 
-.fc-explanation {
-    margin-top: 0.55rem;
-    padding-top: 0.55rem;
-    border-top: 1.5px dashed var(--line);
+.sr-choice-letter {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50% 46% 52% 48%;
     color: var(--ink-2);
-}
-
-/* Verdict stamp, pressed onto the corner of the feedback note. */
-.fc-feedback {
-    position: relative;
-}
-
-.fc-feedback.active::after {
-    position: absolute;
-    top: -0.95rem;
-    right: 1rem;
-    padding: 0 0.55rem;
-    border: 2.5px solid currentColor;
-    border-radius: 7px 9px 6px 10px;
-    background: var(--sheet);
     font-family: var(--font-hand);
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    line-height: 1.5;
+}
+
+.sr-choice-row.is-correct {
+    color: var(--ink);
+}
+
+.sr-choice-row.is-correct .sr-choice-letter {
+    border-color: var(--pen-green);
+    background: var(--pen-green);
+    color: var(--on-pen);
+}
+
+.sr-choice-row.is-correct .answer-ink {
+    background-image: linear-gradient(transparent 14%, var(--hl-green) 14%, var(--hl-green) 88%, transparent 88%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+/* Cloze & Word Order static front/back */
+.sr-cloze-reading {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--line-strong);
+    background: var(--sheet-sunk);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+}
+
+.sr-cloze-blank {
+    display: inline-block;
+    min-width: 3.4rem;
+    padding: 0 0.35rem;
+    border-bottom: 2px solid var(--line-strong);
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-weight: 700;
+    text-align: center;
+}
+
+.sr-cloze-filled .answer-ink {
+    padding: 0 0.25rem;
+    background-image: linear-gradient(transparent 14%, var(--hl-green) 14%, var(--hl-green) 88%, transparent 88%);
+    font-weight: 650;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.sr-order-front {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sr-order-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.sr-order-prefix {
+    font-family: var(--font-hand);
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-right: 0.25rem;
+}
+
+.sr-order-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.sr-order-chip {
+    padding: 0.2rem 0.65rem;
+    border-radius: 7px 6px 8px 6px;
+    background: var(--sheet-sunk);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--ink);
+    font-size: 0.95rem;
+}
+
+/* Back side (revealed in place below the question) */
+.sr-answer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    animation: sr-reveal-in 0.22s var(--ease-out) both;
+}
+
+@keyframes sr-reveal-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.sr-answer-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    pointer-events: none;
-    animation: stamp-in 0.45s 0.15s var(--ease-spring) both;
 }
 
-.fc-feedback.active.correct::after {
-    content: "nailed it";
+.sr-answer-divider::before,
+.sr-answer-divider::after {
+    content: "";
+    flex: 1 1 auto;
+    border-top: 1.5px dashed var(--line-strong);
 }
 
-.fc-feedback.active.wrong::after {
-    content: "again";
+.sr-answer-box {
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--pen-green) 7%, var(--sheet));
+    box-shadow: inset 3px 0 0 var(--pen-green);
+    color: var(--ink);
+    font-size: 1.08rem;
+    line-height: 1.55;
 }
 
-/* Footer */
-.fc-footer {
+.sr-answer-list {
+    list-style: none;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: auto;
-    padding: 0.85rem 1rem 0.85rem 1.75rem;
-    border-top: 1.5px dashed var(--line);
+    flex-direction: column;
+    gap: 0.55rem;
 }
 
-.fc-footer-meta {
+.sr-answer-item {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    align-items: flex-start;
+    gap: 0.7rem;
+}
+
+.sr-answer-check {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.55rem;
+    height: 1.55rem;
+    margin-top: 0.1rem;
+    border-radius: 50% 46% 52% 48%;
+    background: var(--pen-green);
+    color: var(--on-pen);
+    font-family: var(--font-hand);
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.sr-answer-text {
     min-width: 0;
 }
 
-.fc-footer-actions {
-    display: flex;
-    gap: 0.5rem;
+.sr-answer-text .answer-ink {
+    background-image: linear-gradient(transparent 14%, var(--hl-green) 14%, var(--hl-green) 88%, transparent 88%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
 }
 
-.fc-btn {
-    padding: 0.5rem 1.15rem;
+.sr-explanation {
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius);
+    background: var(--sheet-sunk);
+    box-shadow: inset 3px 0 0 var(--line-strong);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+/* Swipe rubber-stamp overlays */
+.sr-swipe-stamp {
+    position: absolute;
+    top: 1.2rem;
+    z-index: 6;
+    padding: 0.15rem 0.7rem;
+    border: 3px solid currentColor;
+    border-radius: 8px 10px 7px 11px;
+    background: var(--sheet);
+    font-family: var(--font-hand);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sr-swipe-stamp--know {
+    left: 1.4rem;
+    color: var(--pen-green);
+    transform: rotate(-8deg);
+}
+
+.sr-swipe-stamp--again {
+    right: 1.4rem;
+    color: var(--pen-red);
+    transform: rotate(8deg);
+}
+
+.sr-swipe-stamp--easy {
+    left: 50%;
+    color: var(--pen-blue);
+    transform: translateX(-50%) rotate(-3deg);
+}
+
+/* Rating / Reveal controls area */
+.sr-controls {
+    padding: 0.95rem 1.75rem 0.6rem;
+    border-top: 1.5px dashed var(--line);
+}
+
+.sr-controls:empty {
+    display: none;
+}
+
+.sr-reveal-wrap {
+    display: flex;
+    justify-content: center;
+}
+
+.sr-btn {
+    padding: 0.55rem 1.15rem;
     border: 0;
     border-radius: var(--radius);
     background: transparent;
@@ -569,124 +618,288 @@
     white-space: nowrap;
 }
 
-.fc-hint {
+.sr-btn-reveal {
+    min-width: 12rem;
+    padding: 0.65rem 1.8rem;
+    font-size: 1.05rem;
+}
+
+.sr-rating-row {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.sr-rating-row--anki {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sr-rating-row--swipe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sr-rating-row .sr-btn {
+    min-height: 54px;
+    padding: 0.5rem 0.7rem;
+}
+
+.sr-rating-row .marker-button__content {
+    flex-direction: column;
+    gap: 0.08rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.1rem 1.05rem;
+}
+
+.sr-rate-interval {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.sr-btn-primary .sr-rate-interval {
+    color: var(--hl-ink);
+    opacity: 0.82;
+}
+
+.sr-rate-label {
+    font-family: var(--font-hand);
+    font-size: 0.98rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.sr-rate-key {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.sr-btn-again .sr-rate-interval {
+    color: var(--pen-red);
+    opacity: 0.85;
+}
+
+.sr-swipe-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.sr-swipe-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0 0.2rem;
+}
+
+.sr-swipe-cue {
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.sr-easy-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.5rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    font-family: var(--font-hand);
+    font-size: 0.84rem;
+    font-weight: 700;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sr-easy-link:hover {
+    background: var(--hover);
+    color: var(--ink);
+}
+
+/* Card footer (Undo, Reset, keyboard hint) */
+.sr-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding: 0.6rem 1.25rem 0.8rem 1.5rem;
+}
+
+.sr-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sr-btn-ghost {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.88rem;
+}
+
+.sr-hint {
     min-width: 0;
     overflow: hidden;
     color: var(--ink-3);
     font-family: var(--font-hand);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-/* Final screen */
-.fc-final {
+/* Waiting & Done-for-today state screens */
+.sr-state-screen {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.9rem;
+    justify-content: center;
+    flex: 1 0 auto;
+    gap: 1rem;
     padding: 2rem 1rem;
     text-align: center;
 }
 
-.fc-final .result-grade {
-    width: 150px;
-    height: 130px;
+.sr-state-kicker {
+    color: var(--ink-3);
+    font-family: var(--font-hand);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
-.fc-final .result-percent {
-    font-size: 3rem;
+.sr-countdown-clock {
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
 }
 
-.fc-final .result-circle {
-    animation: pen-draw 0.9s 0.15s cubic-bezier(0.55, 0.1, 0.3, 1) forwards;
+.sr-done-stamp {
+    padding: 0.25rem 1rem;
+    border: 3px solid var(--pen-green);
+    border-radius: 8px 11px 7px 12px;
+    color: var(--pen-green);
+    font-family: var(--font-hand);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-4deg);
+    animation: stamp-in 0.5s var(--ease-spring) both;
 }
 
-.fc-final .result-message {
-    animation: stamp-in 0.5s 0.7s var(--ease-spring) both;
-}
-
-.fc-final[data-tier="great"],
-.fc-final[data-tier="good"] {
-    --grade-color: var(--pen-green);
-}
-
-.fc-final[data-tier="ok"] {
-    --grade-color: var(--pen-amber);
-}
-
-.fc-final-detail {
+.sr-state-copy {
+    max-width: 34rem;
     color: var(--ink-2);
-    font-size: 0.95rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
 }
 
-.fc-final-actions {
+.sr-done-next {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.sr-done-stats {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: 0.85rem;
+    margin: 0.35rem 0;
 }
 
-/* ─── Card change transition (View Transitions) ────────────────────────── */
-::view-transition-group(fc-card) {
+.sr-stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 6.4rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius);
+    background: var(--sheet-sunk);
+    box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.sr-stat-val {
+    color: var(--ink);
+    font-family: var(--font-hand);
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.sr-stat-lbl {
+    color: var(--ink-3);
+    font-size: 0.8rem;
+}
+
+.sr-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+    margin-top: 0.35rem;
+}
+
+.sr-cram-note {
+    max-width: 28rem;
+    color: var(--ink-3);
+    font-size: 0.84rem;
+}
+
+/* ─── View Transitions for button / keyboard card ratings ───────────────── */
+::view-transition-group(sr-card) {
     animation-duration: 0s;
 }
 
-/* While a card is tossed, the pinned chrome gets its own layer above it, so
-   the card slides under the sidebar instead of over it. */
-html.vt-card .top-bar {
-    view-transition-name: chrome-top;
+html.vt-sr-right::view-transition-old(sr-card) {
+    animation: sr-toss-right 0.24s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+    transform-origin: 70% 100%;
 }
 
-html.vt-card #sidebar:not(.hidden) {
-    view-transition-name: chrome-left;
-}
-
-::view-transition-group(chrome-top),
-::view-transition-group(chrome-left) {
-    z-index: 2;
-    animation: none;
-}
-
-::view-transition-old(chrome-top),
-::view-transition-old(chrome-left) {
-    display: none;
-}
-
-::view-transition-new(chrome-top),
-::view-transition-new(chrome-left) {
-    animation: none;
-}
-
-::view-transition-old(fc-card) {
-    animation: fc-card-out 0.26s cubic-bezier(0.5, 0, 0.75, 0.3) both;
+html.vt-sr-left::view-transition-old(sr-card) {
+    animation: sr-toss-left 0.24s cubic-bezier(0.5, 0, 0.75, 0.3) both;
     transform-origin: 30% 100%;
 }
 
-::view-transition-new(fc-card) {
-    animation: fc-card-in 0.3s var(--ease-out) both;
+html.vt-sr-right::view-transition-new(sr-card),
+html.vt-sr-left::view-transition-new(sr-card) {
+    animation: sr-deal-next 0.28s var(--ease-out) both;
 }
 
-html.vt-card-back::view-transition-old(fc-card) {
-    animation: fc-card-sink 0.24s ease-in both;
-}
-
-html.vt-card-back::view-transition-new(fc-card) {
-    animation: fc-card-return 0.32s var(--ease-out) both;
-}
-
-@keyframes fc-card-out {
+@keyframes sr-toss-right {
     to {
         opacity: 0;
-        transform: translate(-30%, 5%) rotate(-6deg);
+        transform: translate(28%, 5%) rotate(6deg);
     }
 }
 
-@keyframes fc-card-in {
+@keyframes sr-toss-left {
+    to {
+        opacity: 0;
+        transform: translate(-28%, 5%) rotate(-6deg);
+    }
+}
+
+@keyframes sr-deal-next {
     from {
-        transform: translate(8px, 14px) rotate(1.6deg) scale(0.985);
+        transform: translate(6px, 12px) rotate(1.3deg) scale(0.985);
         filter: brightness(0.97);
     }
     to {
@@ -695,73 +908,77 @@ html.vt-card-back::view-transition-new(fc-card) {
     }
 }
 
-@keyframes fc-card-sink {
-    to {
-        opacity: 0;
-        transform: translate(8px, 14px) rotate(1.6deg) scale(0.985);
-    }
-}
-
-@keyframes fc-card-return {
-    from {
-        opacity: 0;
-        transform: translate(-30%, 5%) rotate(-6deg);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
 /* ─── Responsive ───────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
-    #flashcard-view.active {
+    #srs-view.active {
         padding-top: 0;
     }
 
-    .fc-container {
+    .sr-card {
         min-height: calc(100vh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
         min-height: calc(100dvh - var(--top-bar-height) - var(--top-bar-content-gap) - 2rem);
     }
 
-    .fc-header {
-        padding: 0.8rem 0.6rem 0.1rem 1.1rem;
+    .sr-header {
+        padding: 0.75rem 0.65rem 0.25rem 1.1rem;
     }
 
-    .fc-progress-wrap {
-        padding: 0.1rem 1.1rem 0.75rem;
+    .sr-stats-row {
+        padding: 0.15rem 1.1rem 0.7rem;
     }
 
-    .fc-body {
-        padding: 1.2rem 1.1rem 1.3rem;
+    .sr-body {
+        padding: 1.25rem 1.1rem 1.25rem;
     }
 
-    .fc-question-text {
+    .sr-question-text {
         font-size: 1.15rem;
     }
 
-    .fc-option {
-        min-height: 46px;
-        font-size: 1rem;
+    .sr-controls {
+        position: sticky;
+        bottom: 0;
+        z-index: 4;
+        padding: 0.75rem 1rem 0.65rem;
+        background: var(--sheet);
+        box-shadow: 0 -8px 18px -12px rgba(39, 37, 31, 0.22);
     }
 
-    .fc-feedback.active::after {
-        right: 0.6rem;
-        font-size: 0.8rem;
+    .sr-rating-row--anki {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .fc-footer {
-        padding: 0.6rem 0.6rem 0.6rem 1rem;
+    .sr-rate-key {
+        display: none;
     }
 
-    .fc-btn {
-        padding: 0.4rem 0.8rem;
-        font-size: 0.92rem;
+    /* Ensure >=44px touch targets on phones (Desk & Sheets §6) */
+    .sr-close {
+        width: 44px;
+        height: 44px;
+    }
+
+    .sr-toggle-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px 0;
+    }
+
+    .sr-peek-btn,
+    .sr-easy-link,
+    .sr-btn-ghost {
+        min-height: 44px;
+    }
+
+    .sr-footer {
+        padding: 0.4rem 0.85rem 0.65rem;
     }
 }
 
 @media (hover: none), (max-width: 1100px) {
-    .fc-hint {
+    .sr-hint,
+    .sr-peek-btn kbd,
+    .sr-easy-link kbd {
         display: none;
     }
 }

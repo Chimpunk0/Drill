@@ -6,6 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateSidebarShortcutLabel();
     updateRightSidebarAvailability();
     bindUiEvents();
+    window.bindGlobalKeyboard?.();
     bindSourceSettingsEvents();
     bindQuizEditorEvents();
     window.bindInteractiveQuestionEvents?.();
@@ -37,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener("change", (e) => {
         if (e.target.closest(".quiz-editor-overlay")) return;
         if (e.target.matches('input[type="radio"], input[type="checkbox"], input[type="text"], select.cloze-select')) {
-            if (e.target.closest("#flashcard-view")) return;
+            if (e.target.closest("#focus-view") || e.target.closest("#srs-view")) return;
             saveAnswers();
             updateQuizProgress();
         }
@@ -45,15 +46,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener("input", (e) => {
         if (e.target.closest(".quiz-editor-overlay")) return;
         if (e.target.matches('input[type="text"]')) {
-            if (e.target.closest("#flashcard-view")) {
-                if (e.target.id === "fc-text-input") saveFlashcardProgress();
+            if (e.target.closest("#focus-view")) {
+                if (e.target.id === "fo-text-input") saveFocusProgress();
                 return;
             }
+            if (e.target.closest("#srs-view")) return;
             saveAnswers();
             updateQuizProgress();
         }
     });
-    window.addEventListener("beforeunload", saveFlashcardProgress);
+    window.addEventListener("beforeunload", () => {
+        if (window.getCurrentMode?.() === "focus") {
+            saveFocusProgress();
+        }
+    });
 
     window.addEventListener("scroll", handleScroll);
 
@@ -83,5 +89,5 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateRightSidebarAvailability();
     });
 
-    maybeResumeFlashcardsSession();
+    window.resumeLastMode?.();
 });

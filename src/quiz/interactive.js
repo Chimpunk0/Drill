@@ -4,17 +4,17 @@ let interactiveBound = false;
 let activeDragPayload = null;
 
 function getInteractiveScope(el) {
-    return el?.closest(".question, .fc-interactive-card") || null;
+    return el?.closest(".question, .fo-interactive-card") || null;
 }
 
-function isFlashcardScope(scope) {
-    return Boolean(scope?.closest("#flashcard-view"));
+function isFocusScope(scope) {
+    return Boolean(scope?.closest("#focus-view"));
 }
 
 function notifyInteractiveChange(scope) {
     if (!scope) return;
-    if (isFlashcardScope(scope)) {
-        window.saveFlashcardProgress?.();
+    if (isFocusScope(scope)) {
+        window.saveFocusProgress?.();
         return;
     }
     window.saveAnswers?.();

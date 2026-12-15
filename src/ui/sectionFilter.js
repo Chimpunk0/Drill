@@ -116,7 +116,8 @@ function applySectionFilter({ announce = false } = {}) {
             ?.classList.add("collapsed");
     }
 
-    window.applyFlashcardsSectionFilter?.(checkedSections);
+    window.applyFocusSectionFilter?.(checkedSections);
+    window.applySrsSectionFilter?.(checkedSections);
     window.scrollTo({ top: 0, behavior: "smooth" });
     window.updateQuizProgress?.();
 }

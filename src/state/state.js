@@ -7,7 +7,7 @@ const state = {
     sidebarVisible: window.innerWidth > 768,
     rightSidebarVisible: false,
     capturingShortcut: false,
-    flashcards: {
+    focus: {
         queue: [],
         index: 0,
         correct: 0,
@@ -47,33 +47,33 @@ Object.defineProperties(window, {
         get: () => state.capturingShortcut,
         set: (value) => (state.capturingShortcut = value),
     },
-    fcQueue: {
-        get: () => state.flashcards.queue,
-        set: (value) => (state.flashcards.queue = value),
+    foQueue: {
+        get: () => state.focus.queue,
+        set: (value) => (state.focus.queue = value),
     },
-    fcIndex: {
-        get: () => state.flashcards.index,
-        set: (value) => (state.flashcards.index = value),
+    foIndex: {
+        get: () => state.focus.index,
+        set: (value) => (state.focus.index = value),
     },
-    fcCorrect: {
-        get: () => state.flashcards.correct,
-        set: (value) => (state.flashcards.correct = value),
+    foCorrect: {
+        get: () => state.focus.correct,
+        set: (value) => (state.focus.correct = value),
     },
-    fcWrong: {
-        get: () => state.flashcards.wrong,
-        set: (value) => (state.flashcards.wrong = value),
+    foWrong: {
+        get: () => state.focus.wrong,
+        set: (value) => (state.focus.wrong = value),
     },
-    fcAnswered: {
-        get: () => state.flashcards.answered,
-        set: (value) => (state.flashcards.answered = value),
+    foAnswered: {
+        get: () => state.focus.answered,
+        set: (value) => (state.focus.answered = value),
     },
-    fcSessionInitialLength: {
-        get: () => state.flashcards.sessionInitialLength,
-        set: (value) => (state.flashcards.sessionInitialLength = value),
+    foSessionInitialLength: {
+        get: () => state.focus.sessionInitialLength,
+        set: (value) => (state.focus.sessionInitialLength = value),
     },
-    fcSectionIds: {
-        get: () => state.flashcards.sectionIds,
-        set: (value) => (state.flashcards.sectionIds = value),
+    foSectionIds: {
+        get: () => state.focus.sectionIds,
+        set: (value) => (state.focus.sectionIds = value),
     },
 });
 

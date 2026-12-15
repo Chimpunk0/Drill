@@ -3,8 +3,9 @@ const MARKER_BUTTON_SELECTOR = [
     ".top-bar-btn",
     ".apply-filter-btn",
     ".source-settings-btn",
-    ".fc-btn",
-    ".fc-submit-text",
+    ".fo-btn",
+    ".fo-submit-text",
+    ".sr-btn",
 ].join(",");
 
 const SKIP_MARKER_SELECTOR = [
@@ -15,7 +16,9 @@ const SKIP_MARKER_SELECTOR = [
     ".quiz-editor-mini-btn",
     ".quiz-editor-close",
     ".quiz-editor-list-item",
-    ".fc-close",
+    ".fo-close",
+    ".sr-close",
+    ".sr-toggle-btn",
 ].join(",");
 
 const SHAPE_VARIANTS = [
@@ -209,6 +212,23 @@ function restartDraw(button) {
     button.classList.add("marker-button--draw");
 }
 
+const buttonObservers = new WeakMap();
+
+function disconnectButtonObservers(node) {
+    if (!(node instanceof HTMLElement)) return;
+    const targets = node.matches?.(".marker-button")
+        ? [node]
+        : Array.from(node.querySelectorAll?.(".marker-button") || []);
+    targets.forEach((btn) => {
+        if (btn.isConnected) return;
+        const ro = buttonObservers.get(btn);
+        if (ro) {
+            ro.disconnect();
+            buttonObservers.delete(btn);
+        }
+    });
+}
+
 function enhanceButton(button) {
     if (!(button instanceof HTMLButtonElement)) return;
     if (button.matches(SKIP_MARKER_SELECTOR)) return;
@@ -235,6 +255,7 @@ function enhanceButton(button) {
             refreshCurrentVariant(button);
         });
         resizeObserver.observe(button);
+        buttonObservers.set(button, resizeObserver);
     }
 
     button.addEventListener("pointerenter", () => restartDraw(button));
@@ -269,6 +290,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const observer = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
+            mutation.removedNodes.forEach((node) => {
+                if (node instanceof HTMLElement) disconnectButtonObservers(node);
+            });
             mutation.addedNodes.forEach((node) => {
                 if (node instanceof HTMLElement) enhanceMarkerButtons(node);
             });

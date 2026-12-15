@@ -3,7 +3,44 @@ const STORAGE_KEY =
     window.QUIZ_STORAGE_KEY ||
     `vba_kviz_answers_${window.QUIZ_SET_ID || "default"}`;
 const WRONG_STORAGE_KEY = `${STORAGE_KEY}_wrong_answers`;
-const FLASHCARD_STORAGE_KEY = `${STORAGE_KEY}_flashcards`;
+const FOCUS_STORAGE_KEY = `${STORAGE_KEY}_focus`;
+const FOCUS_LIMIT_STORAGE_KEY = `${STORAGE_KEY}_focus_limit`;
+const LEGACY_FOCUS_STORAGE_KEY = `${STORAGE_KEY}_flashcards`;
+
+function loadFocusQuestionLimit() {
+    try {
+        const raw = localStorage.getItem(FOCUS_LIMIT_STORAGE_KEY);
+        if (!raw) return null;
+        const n = Math.floor(Number(raw));
+        return Number.isFinite(n) && n > 0 ? n : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+function saveFocusQuestionLimit(limit) {
+    try {
+        if (limit === null || limit === undefined || limit <= 0) {
+            localStorage.removeItem(FOCUS_LIMIT_STORAGE_KEY);
+            return;
+        }
+        localStorage.setItem(FOCUS_LIMIT_STORAGE_KEY, String(Math.floor(limit)));
+    } catch (e) {}
+}
+
+function migrateLegacyFocusStorage() {
+    try {
+        const legacyRaw = localStorage.getItem(LEGACY_FOCUS_STORAGE_KEY);
+        if (legacyRaw === null) return false;
+        if (localStorage.getItem(FOCUS_STORAGE_KEY) === null) {
+            localStorage.setItem(FOCUS_STORAGE_KEY, legacyRaw);
+        }
+        localStorage.removeItem(LEGACY_FOCUS_STORAGE_KEY);
+        return true;
+    } catch (e) {
+        return false;
+    }
+}
 
 function saveAnswers() {
     const answersState = {};
@@ -98,8 +135,8 @@ function loadAnswers() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const state = JSON.parse(raw);
-        Object.entries(state).forEach(([key, val]) => {
+        const saved = JSON.parse(raw);
+        Object.entries(saved).forEach(([key, val]) => {
             if (key.startsWith("r_")) {
                 const name = key.slice(2);
                 const radio = document.querySelector(
@@ -171,13 +208,14 @@ function normalizeSectionIds(sectionIds) {
     return Array.from(new Set(sectionIds || [])).sort();
 }
 
-function getFlashcardSectionKey(sectionIds = fcSectionIds) {
+function getFocusSectionKey(sectionIds = foSectionIds) {
     return normalizeSectionIds(sectionIds).join("|");
 }
 
-function loadAllFlashcardProgress() {
+function loadAllFocusProgress() {
+    migrateLegacyFocusStorage();
     try {
-        const raw = localStorage.getItem(FLASHCARD_STORAGE_KEY);
+        const raw = localStorage.getItem(FOCUS_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         return parsed && typeof parsed === "object" ? parsed : {};
     } catch (e) {
@@ -185,54 +223,55 @@ function loadAllFlashcardProgress() {
     }
 }
 
-function saveAllFlashcardProgress(progressMap) {
+function saveAllFocusProgress(progressMap) {
     try {
         const keys = Object.keys(progressMap || {});
         if (keys.length === 0) {
-            localStorage.removeItem(FLASHCARD_STORAGE_KEY);
+            localStorage.removeItem(FOCUS_STORAGE_KEY);
             return;
         }
         localStorage.setItem(
-            FLASHCARD_STORAGE_KEY,
+            FOCUS_STORAGE_KEY,
             JSON.stringify(progressMap),
         );
     } catch (e) {}
 }
 
-function loadFlashcardProgress(sectionIds = fcSectionIds) {
-    const allProgress = loadAllFlashcardProgress();
-    return allProgress[getFlashcardSectionKey(sectionIds)] || null;
+function loadFocusProgress(sectionIds = foSectionIds) {
+    const allProgress = loadAllFocusProgress();
+    return allProgress[getFocusSectionKey(sectionIds)] || null;
 }
 
-function clearFlashcardProgress(sectionIds = fcSectionIds) {
-    const allProgress = loadAllFlashcardProgress();
-    const key = getFlashcardSectionKey(sectionIds);
+function clearFocusProgress(sectionIds = foSectionIds) {
+    const allProgress = loadAllFocusProgress();
+    const key = getFocusSectionKey(sectionIds);
     if (!key) {
-        saveAllFlashcardProgress({});
+        saveAllFocusProgress({});
         return;
     }
     delete allProgress[key];
-    saveAllFlashcardProgress(allProgress);
+    saveAllFocusProgress(allProgress);
 }
 
-function buildFlashcardSnapshot() {
-    const current = fcQueue[fcIndex];
+function buildFocusSnapshot() {
+    const current = foQueue[foIndex];
     if (!current) return null;
+    const focusView = document.getElementById("focus-view");
     const snapshot = {
         qId: current.qId,
         kind: current.kind,
-        answered: fcAnswered,
-        nextEnabled: !document.getElementById("fc-next-btn")?.disabled,
-        hintText: document.getElementById("fc-hint")?.textContent || "",
+        answered: foAnswered,
+        nextEnabled: !document.getElementById("fo-next-btn")?.disabled,
+        hintText: document.getElementById("fo-hint")?.textContent || "",
         feedbackClassName:
-            document.getElementById("fc-feedback")?.className || "fc-feedback",
-        feedbackHTML: document.getElementById("fc-feedback")?.innerHTML || "",
+            document.getElementById("fo-feedback")?.className || "fo-feedback",
+        feedbackHTML: document.getElementById("fo-feedback")?.innerHTML || "",
     };
     if (current.kind === "cloze" || current.kind === "word_order") {
         return snapshot;
     }
     if (current.kind === "text") {
-        const input = document.getElementById("fc-text-input");
+        const input = document.getElementById("fo-text-input");
         snapshot.inputValue = input ? input.value : "";
         snapshot.inputDisabled = !!input?.disabled;
         snapshot.inputIsCorrect = !!input?.classList.contains("correct");
@@ -240,9 +279,9 @@ function buildFlashcardSnapshot() {
         return snapshot;
     }
     snapshot.optionStates = Array.from(
-        document.querySelectorAll(".fc-option"),
+        (focusView || document).querySelectorAll(".fo-option"),
     ).map((btn) => ({
-        value: btn.dataset.fcValue,
+        value: btn.dataset.foValue,
         disabled: btn.disabled,
         selected: btn.classList.contains("selected"),
         correct: btn.classList.contains("correct"),
@@ -252,42 +291,43 @@ function buildFlashcardSnapshot() {
     return snapshot;
 }
 
-function saveFlashcardProgress(options = {}) {
+function saveFocusProgress(options = {}) {
     if (
-        !Array.isArray(fcSectionIds) ||
-        fcSectionIds.length === 0 ||
-        !Array.isArray(fcQueue) ||
-        fcQueue.length === 0 ||
-        fcIndex >= fcQueue.length
+        !Array.isArray(foSectionIds) ||
+        foSectionIds.length === 0 ||
+        !Array.isArray(foQueue) ||
+        foQueue.length === 0 ||
+        foIndex >= foQueue.length
     ) {
-        clearFlashcardProgress(fcSectionIds);
+        clearFocusProgress(foSectionIds);
         return;
     }
-    const allProgress = loadAllFlashcardProgress();
-    const key = getFlashcardSectionKey(fcSectionIds);
+    const allProgress = loadAllFocusProgress();
+    const key = getFocusSectionKey(foSectionIds);
     const resolvedIsOpen =
         typeof options?.isOpen === "boolean"
             ? options.isOpen
             : !!document
-                  .getElementById("flashcard-view")
+                  .getElementById("focus-view")
                   ?.classList.contains("active");
     const payload = {
-        sectionIds: normalizeSectionIds(fcSectionIds),
-        queue: fcQueue,
-        index: fcIndex,
-        correct: fcCorrect,
-        wrong: fcWrong,
-        answered: fcAnswered,
-        sessionInitialLength: fcSessionInitialLength,
+        sectionIds: normalizeSectionIds(foSectionIds),
+        queue: foQueue,
+        index: foIndex,
+        correct: foCorrect,
+        wrong: foWrong,
+        answered: foAnswered,
+        sessionInitialLength: foSessionInitialLength,
+        questionLimit: loadFocusQuestionLimit(),
         isOpen: resolvedIsOpen,
-        currentCard: buildFlashcardSnapshot(),
+        currentCard: buildFocusSnapshot(),
         updatedAt: Date.now(),
     };
     allProgress[key] = payload;
-    saveAllFlashcardProgress(allProgress);
+    saveAllFocusProgress(allProgress);
 }
 
-function isFlashcardSessionValid(session) {
+function isFocusSessionValid(session) {
     if (!session || !Array.isArray(session.queue) || session.queue.length === 0) {
         return false;
     }
@@ -312,7 +352,7 @@ function isFlashcardSessionValid(session) {
     );
 }
 
-function refreshFlashcardCardFromDom(card) {
+function refreshFocusCardFromDom(card) {
     const questionEl = document.getElementById(card.qId);
     if (!questionEl) return card;
 
@@ -360,30 +400,31 @@ function refreshFlashcardCardFromDom(card) {
     return refreshed;
 }
 
-function applyFlashcardSession(session) {
-    fcSectionIds = normalizeSectionIds(session.sectionIds);
-    fcQueue = session.queue.map(refreshFlashcardCardFromDom);
-    fcIndex = session.index;
-    fcCorrect = session.correct || 0;
-    fcWrong = session.wrong || 0;
-    fcAnswered = !!session.answered;
-    fcSessionInitialLength =
+function applyFocusSession(session) {
+    foSectionIds = normalizeSectionIds(session.sectionIds);
+    foQueue = session.queue.map(refreshFocusCardFromDom);
+    foIndex = session.index;
+    foCorrect = session.correct || 0;
+    foWrong = session.wrong || 0;
+    foAnswered = !!session.answered;
+    foSessionInitialLength =
         session.sessionInitialLength || session.queue.length;
 }
 
-function restoreFlashcardSnapshot(snapshot) {
-    if (!snapshot || snapshot.qId !== fcQueue[fcIndex]?.qId) return;
-    const nextBtn = document.getElementById("fc-next-btn");
-    const hint = document.getElementById("fc-hint");
-    const feedback = document.getElementById("fc-feedback");
+function restoreFocusSnapshot(snapshot) {
+    if (!snapshot || snapshot.qId !== foQueue[foIndex]?.qId) return;
+    const focusView = document.getElementById("focus-view");
+    const nextBtn = document.getElementById("fo-next-btn");
+    const hint = document.getElementById("fo-hint");
+    const feedback = document.getElementById("fo-feedback");
     if (nextBtn) nextBtn.disabled = !snapshot.nextEnabled;
     if (hint) hint.textContent = snapshot.hintText || "";
     if (feedback) {
-        feedback.className = snapshot.feedbackClassName || "fc-feedback";
+        feedback.className = snapshot.feedbackClassName || "fo-feedback";
         feedback.innerHTML = snapshot.feedbackHTML || "";
     }
     if (snapshot.kind === "text") {
-        const input = document.getElementById("fc-text-input");
+        const input = document.getElementById("fo-text-input");
         if (!input) return;
         input.value = snapshot.inputValue || "";
         input.disabled = !!snapshot.inputDisabled;
@@ -392,8 +433,8 @@ function restoreFlashcardSnapshot(snapshot) {
         return;
     }
     (snapshot.optionStates || []).forEach((optionState) => {
-        const btn = document.querySelector(
-            `.fc-option[data-fc-value="${optionState.value}"]`,
+        const btn = (focusView || document).querySelector(
+            `.fo-option[data-fo-value="${optionState.value}"]`,
         );
         if (!btn) return;
         btn.disabled = !!optionState.disabled;
@@ -407,7 +448,7 @@ function restoreFlashcardSnapshot(snapshot) {
     });
 }
 
-function syncFlashcardRadioAnswer(qId, value) {
+function syncFocusRadioAnswer(qId, value) {
     const radio = document.querySelector(
         `input[name="${qId}"][value="${value}"]`,
     );
@@ -416,14 +457,14 @@ function syncFlashcardRadioAnswer(qId, value) {
     saveAnswers();
 }
 
-function syncFlashcardTextAnswer(qId, value) {
+function syncFocusTextAnswer(qId, value) {
     const input = document.getElementById(`${qId}-input`);
     if (!input || input.type !== "text") return;
     input.value = value;
     saveAnswers();
 }
 
-function syncFlashcardCheckboxAnswer(qId, values) {
+function syncFocusCheckboxAnswer(qId, values) {
     const selected = new Set(values);
     document
         .querySelectorAll(`input[type="checkbox"][name="${qId}"]`)
@@ -433,26 +474,20 @@ function syncFlashcardCheckboxAnswer(qId, values) {
     saveAnswers();
 }
 
-function resetFlashcardFooter() {
-    const footer = document.getElementById("fc-footer");
-    const nextBtn = document.getElementById("fc-next-btn");
-    const hint = document.getElementById("fc-hint");
+function resetFocusFooter() {
+    const footer = document.getElementById("fo-footer");
+    const nextBtn = document.getElementById("fo-next-btn");
+    const hint = document.getElementById("fo-hint");
     if (footer) footer.style.display = "flex";
     if (nextBtn) nextBtn.disabled = true;
     if (hint) hint.textContent = "";
 }
 
-function setFlashcardsActive(active) {
-    const normalView = document.getElementById("normal-mode-view");
-    const flashcardView = document.getElementById("flashcard-view");
-    if (!normalView || !flashcardView) return;
-    normalView.classList.toggle("hidden", active);
-    flashcardView.classList.toggle("active", active);
-    flashcardView.setAttribute("aria-hidden", active ? "false" : "true");
-    document.body.dataset.mode = active ? "flashcards" : "quiz";
-}
-
 Object.assign(window, {
+    STORAGE_KEY,
+    migrateLegacyFocusStorage,
+    loadFocusQuestionLimit,
+    saveFocusQuestionLimit,
     saveAnswers,
     updateSaveIndicator,
     loadWrongAnswerIds,
@@ -464,25 +499,31 @@ Object.assign(window, {
     getSavedAnswersSnapshot,
     restoreSavedAnswersSnapshot,
     normalizeSectionIds,
-    getFlashcardSectionKey,
-    loadAllFlashcardProgress,
-    saveAllFlashcardProgress,
-    loadFlashcardProgress,
-    clearFlashcardProgress,
-    buildFlashcardSnapshot,
-    saveFlashcardProgress,
-    isFlashcardSessionValid,
-    refreshFlashcardCardFromDom,
-    applyFlashcardSession,
-    restoreFlashcardSnapshot,
-    syncFlashcardRadioAnswer,
-    syncFlashcardTextAnswer,
-    syncFlashcardCheckboxAnswer,
-    resetFlashcardFooter,
-    setFlashcardsActive,
+    getFocusSectionKey,
+    loadAllFocusProgress,
+    saveAllFocusProgress,
+    loadFocusProgress,
+    clearFocusProgress,
+    buildFocusSnapshot,
+    saveFocusProgress,
+    isFocusSessionValid,
+    refreshFocusCardFromDom,
+    applyFocusSession,
+    restoreFocusSnapshot,
+    syncFocusRadioAnswer,
+    syncFocusTextAnswer,
+    syncFocusCheckboxAnswer,
+    resetFocusFooter,
 });
 
 export {
+    STORAGE_KEY,
+    FOCUS_STORAGE_KEY,
+    FOCUS_LIMIT_STORAGE_KEY,
+    LEGACY_FOCUS_STORAGE_KEY,
+    migrateLegacyFocusStorage,
+    loadFocusQuestionLimit,
+    saveFocusQuestionLimit,
     saveAnswers,
     updateSaveIndicator,
     loadWrongAnswerIds,
@@ -494,20 +535,19 @@ export {
     getSavedAnswersSnapshot,
     restoreSavedAnswersSnapshot,
     normalizeSectionIds,
-    getFlashcardSectionKey,
-    loadAllFlashcardProgress,
-    saveAllFlashcardProgress,
-    loadFlashcardProgress,
-    clearFlashcardProgress,
-    buildFlashcardSnapshot,
-    saveFlashcardProgress,
-    isFlashcardSessionValid,
-    refreshFlashcardCardFromDom,
-    applyFlashcardSession,
-    restoreFlashcardSnapshot,
-    syncFlashcardRadioAnswer,
-    syncFlashcardTextAnswer,
-    syncFlashcardCheckboxAnswer,
-    resetFlashcardFooter,
-    setFlashcardsActive,
+    getFocusSectionKey,
+    loadAllFocusProgress,
+    saveAllFocusProgress,
+    loadFocusProgress,
+    clearFocusProgress,
+    buildFocusSnapshot,
+    saveFocusProgress,
+    isFocusSessionValid,
+    refreshFocusCardFromDom,
+    applyFocusSession,
+    restoreFocusSnapshot,
+    syncFocusRadioAnswer,
+    syncFocusTextAnswer,
+    syncFocusCheckboxAnswer,
+    resetFocusFooter,
 };

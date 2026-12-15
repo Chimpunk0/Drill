@@ -35,7 +35,7 @@ function createElement({
     textContent = "",
     children = [],
 } = {}) {
-    const el = {
+    return {
         id,
         tagName,
         classList: createClassList(classes),
@@ -73,7 +73,9 @@ function createElement({
             }
             if (selector === 'input[type="radio"], input[type="checkbox"]') {
                 return this.children.filter(
-                    (c) => c.tagName === "INPUT" && (c.attrs.type === "radio" || c.attrs.type === "checkbox"),
+                    (c) =>
+                        c.tagName === "INPUT" &&
+                        (c.attrs.type === "radio" || c.attrs.type === "checkbox"),
                 );
             }
             if (selector === "span") {
@@ -88,7 +90,6 @@ function createElement({
         focus() {},
         scrollIntoView() {},
     };
-    return el;
 }
 
 function createQuestionElement(qId, labelText, answer = "a") {
@@ -176,24 +177,28 @@ function createHarness() {
     ];
 
     const normalView = createElement({ id: "normal-mode-view" });
-    const flashcardView = createElement({ id: "flashcard-view" });
-    const fcContainer = createElement({ classes: ["fc-container"] });
-    const fcBody = createElement({ id: "fc-body" });
-    const fcFooter = createElement({ id: "fc-footer" });
-    const fcNextBtn = createElement({ id: "fc-next-btn" });
-    const fcHint = createElement({ id: "fc-hint" });
-    const fcFeedback = createElement({ id: "fc-feedback" });
-    const fcProgressText = createElement({ id: "fc-progress-text" });
-    const fcProgressPct = createElement({ id: "fc-progress-pct" });
-    const fcProgressFill = createElement({ id: "fc-progress-fill" });
-    const fcCorrectCount = createElement({ id: "fc-correct-count" });
-    const fcWrongCount = createElement({ id: "fc-wrong-count" });
-    const fcLeftCount = createElement({ id: "fc-left-count" });
+    const focusView = createElement({ id: "focus-view" });
+    const srsView = createElement({ id: "srs-view" });
+    const foContainer = createElement({ classes: ["fo-container"] });
+    const foBody = createElement({ id: "fo-body" });
+    const foFooter = createElement({ id: "fo-footer" });
+    const foNextBtn = createElement({ id: "fo-next-btn" });
+    const foHint = createElement({ id: "fo-hint" });
+    const foFeedback = createElement({ id: "fo-feedback" });
+    const foProgressText = createElement({ id: "fo-progress-text" });
+    const foProgressPct = createElement({ id: "fo-progress-pct" });
+    const foProgressFill = createElement({ id: "fo-progress-fill" });
+    const foCorrectCount = createElement({ id: "fo-correct-count" });
+    const foWrongCount = createElement({ id: "fo-wrong-count" });
+    const foLeftCount = createElement({ id: "fo-left-count" });
     const applyFilterBtn = createElement({ id: "apply-filter-btn" });
     const filterSection = createElement({
         id: "filter-section",
         classes: ["filter-section"],
     });
+    const modeQuizBtn = createElement({ id: "mode-quiz-btn" });
+    const modeFocusBtn = createElement({ id: "mode-focus-btn" });
+    const modeFlashcardsBtn = createElement({ id: "mode-flashcards-btn" });
 
     const elementsById = new Map([
         ["sec_1", sections[0]],
@@ -202,20 +207,24 @@ function createHarness() {
         ["q2", q2],
         ["q3", q3],
         ["normal-mode-view", normalView],
-        ["flashcard-view", flashcardView],
-        ["fc-body", fcBody],
-        ["fc-footer", fcFooter],
-        ["fc-next-btn", fcNextBtn],
-        ["fc-hint", fcHint],
-        ["fc-feedback", fcFeedback],
-        ["fc-progress-text", fcProgressText],
-        ["fc-progress-pct", fcProgressPct],
-        ["fc-progress-fill", fcProgressFill],
-        ["fc-correct-count", fcCorrectCount],
-        ["fc-wrong-count", fcWrongCount],
-        ["fc-left-count", fcLeftCount],
+        ["focus-view", focusView],
+        ["srs-view", srsView],
+        ["fo-body", foBody],
+        ["fo-footer", foFooter],
+        ["fo-next-btn", foNextBtn],
+        ["fo-hint", foHint],
+        ["fo-feedback", foFeedback],
+        ["fo-progress-text", foProgressText],
+        ["fo-progress-pct", foProgressPct],
+        ["fo-progress-fill", foProgressFill],
+        ["fo-correct-count", foCorrectCount],
+        ["fo-wrong-count", foWrongCount],
+        ["fo-left-count", foLeftCount],
         ["apply-filter-btn", applyFilterBtn],
         ["filter-section", filterSection],
+        ["mode-quiz-btn", modeQuizBtn],
+        ["mode-focus-btn", modeFocusBtn],
+        ["mode-flashcards-btn", modeFlashcardsBtn],
     ]);
 
     const documentStub = {
@@ -223,7 +232,7 @@ function createHarness() {
         documentElement: createElement(),
         getElementById: (id) => elementsById.get(id) || null,
         querySelector(selector) {
-            if (selector === "#flashcard-view .fc-container") return fcContainer;
+            if (selector === "#focus-view .fo-container") return foContainer;
             if (selector === ".filter-section") return filterSection;
             return this.querySelectorAll(selector)[0] || null;
         },
@@ -236,7 +245,7 @@ function createHarness() {
             }
             if (selector === ".section") return sections;
             if (selector === ".tree-section") return treeSections;
-            if (selector === ".fc-option") return [];
+            if (selector === ".fo-option") return [];
             return [];
         },
         addEventListener() {},
@@ -267,10 +276,14 @@ function createHarness() {
         sections,
         treeSections,
         normalView,
-        flashcardView,
-        fcBody,
-        fcFooter,
+        focusView,
+        srsView,
+        foBody,
+        foFooter,
         applyFilterBtn,
+        modeQuizBtn,
+        modeFocusBtn,
+        modeFlashcardsBtn,
         toasts,
         storageMap,
         getProgressCalls: () => progressCalls,
@@ -280,43 +293,47 @@ function createHarness() {
 let harness = createHarness();
 
 await import("../src/state/state.js");
-const { loadAllFlashcardProgress } = await import("../src/storage/storage.js");
-const { applySectionFilter } = await import("../src/ui/sectionFilter.js");
 const {
-    openFlashcards,
-    maybeResumeFlashcardsSession,
-} = await import("../src/flashcards/flashcards.js");
+    FOCUS_STORAGE_KEY,
+    LEGACY_FOCUS_STORAGE_KEY,
+    loadAllFocusProgress,
+} = await import("../src/storage/storage.js");
+await import("../src/ui/modeRouter.js");
+const { applySectionFilter } = await import("../src/ui/sectionFilter.js");
+const { openFocus, maybeResumeFocusSession } = await import(
+    "../src/focus/focus.js"
+);
 
-describe("section filter in quiz and flashcard modes", () => {
+describe("section filter in quiz and focus modes + storage migration", () => {
     beforeEach(() => {
         harness = createHarness();
-        globalThis.fcQueue = [];
-        globalThis.fcIndex = 0;
-        globalThis.fcCorrect = 0;
-        globalThis.fcWrong = 0;
-        globalThis.fcAnswered = false;
-        globalThis.fcSessionInitialLength = 0;
-        globalThis.fcSectionIds = [];
+        globalThis.foQueue = [];
+        globalThis.foIndex = 0;
+        globalThis.foCorrect = 0;
+        globalThis.foWrong = 0;
+        globalThis.foAnswered = false;
+        globalThis.foSessionInitialLength = 0;
+        globalThis.foSectionIds = [];
     });
 
-    it("applies section changes directly while flashcards mode is active", () => {
-        openFlashcards();
-        assert.equal(harness.flashcardView.classList.contains("active"), true);
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_1", "sec_2"]);
-        assert.equal(globalThis.fcQueue.length, 3);
+    it("applies section changes directly while focus mode is active", () => {
+        openFocus();
+        assert.equal(harness.focusView.classList.contains("active"), true);
+        assert.equal(harness.modeFocusBtn.getAttribute("aria-pressed"), "true");
+        assert.equal(harness.modeQuizBtn.getAttribute("aria-pressed"), "false");
+        assert.deepEqual(globalThis.foSectionIds, ["sec_1", "sec_2"]);
+        assert.equal(globalThis.foQueue.length, 3);
 
-        // Select only sec_2 and apply filter while remaining in flashcards mode
         harness.checkboxes[0].checked = false;
         harness.checkboxes[1].checked = true;
         applySectionFilter({ announce: true });
 
-        assert.equal(harness.flashcardView.classList.contains("active"), true);
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_2"]);
+        assert.equal(harness.focusView.classList.contains("active"), true);
+        assert.deepEqual(globalThis.foSectionIds, ["sec_2"]);
         assert.deepEqual(
-            globalThis.fcQueue.map((c) => c.qId),
+            globalThis.foQueue.map((c) => c.qId),
             ["q3"],
         );
-        // Quiz DOM and tree nav are updated simultaneously
         assert.equal(harness.sections[0].style.display, "none");
         assert.equal(harness.sections[1].style.display, "block");
         assert.equal(harness.treeSections[0].style.display, "none");
@@ -324,74 +341,69 @@ describe("section filter in quiz and flashcard modes", () => {
         assert.equal(harness.applyFilterBtn.classList.contains("is-dirty"), false);
         assert.equal(harness.toasts.at(-1), "Filtered: 1 of 2 sections");
 
-        // Previous session stays saved with isOpen: false, active session has isOpen: true
-        const saved = loadAllFlashcardProgress();
+        const saved = loadAllFocusProgress();
         assert.equal(saved["sec_1|sec_2"].isOpen, false);
         assert.equal(saved["sec_2"].isOpen, true);
     });
 
-    it("preserves progress when switching away and back between sections in flashcards mode", () => {
+    it("preserves progress when switching away and back between sections in focus mode", () => {
         harness.checkboxes[0].checked = true;
         harness.checkboxes[1].checked = false;
-        openFlashcards();
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_1"]);
+        openFocus();
+        assert.deepEqual(globalThis.foSectionIds, ["sec_1"]);
 
-        // Simulate progress on sec_1
-        globalThis.fcIndex = 1;
-        globalThis.fcCorrect = 1;
+        globalThis.foIndex = 1;
+        globalThis.foCorrect = 1;
 
-        // Switch to sec_2 inside flashcards mode
         harness.checkboxes[0].checked = false;
         harness.checkboxes[1].checked = true;
         applySectionFilter({ announce: true });
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_2"]);
-        assert.equal(globalThis.fcIndex, 0);
+        assert.deepEqual(globalThis.foSectionIds, ["sec_2"]);
+        assert.equal(globalThis.foIndex, 0);
 
-        // Switch back to sec_1 inside flashcards mode -> restores index & score
         harness.checkboxes[0].checked = true;
         harness.checkboxes[1].checked = false;
         applySectionFilter({ announce: true });
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_1"]);
-        assert.equal(globalThis.fcIndex, 1);
-        assert.equal(globalThis.fcCorrect, 1);
+        assert.deepEqual(globalThis.foSectionIds, ["sec_1"]);
+        assert.equal(globalThis.foIndex, 1);
+        assert.equal(globalThis.foCorrect, 1);
     });
 
-    it("merges progress when expanding sections while in flashcards mode", () => {
+    it("merges progress when expanding sections while in focus mode", () => {
         harness.checkboxes[0].checked = true;
         harness.checkboxes[1].checked = false;
-        openFlashcards();
-        globalThis.fcIndex = 1;
-        globalThis.fcCorrect = 1;
+        openFocus();
+        globalThis.foIndex = 1;
+        globalThis.foCorrect = 1;
 
-        // Expand from [sec_1] to [sec_1, sec_2]
         harness.checkboxes[1].checked = true;
         applySectionFilter({ announce: true });
 
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_1", "sec_2"]);
-        assert.equal(globalThis.fcIndex, 1);
-        assert.equal(globalThis.fcCorrect, 1);
-        assert.equal(globalThis.fcQueue.length, 3);
-        assert.ok(globalThis.fcQueue.some((c) => c.qId === "q3"));
+        assert.deepEqual(globalThis.foSectionIds, ["sec_1", "sec_2"]);
+        assert.equal(globalThis.foIndex, 1);
+        assert.equal(globalThis.foCorrect, 1);
+        assert.equal(globalThis.foQueue.length, 3);
+        assert.ok(globalThis.foQueue.some((c) => c.qId === "q3"));
     });
 
-    it("does not disrupt the current card if the same sections are re-applied in flashcards mode", () => {
+    it("does not disrupt the current card if the same sections are re-applied in focus mode", () => {
         harness.checkboxes[0].checked = true;
         harness.checkboxes[1].checked = false;
-        openFlashcards();
-        const initialBody = harness.fcBody.innerHTML;
-        const initialQueue = [...globalThis.fcQueue];
+        openFocus();
+        const initialBody = harness.foBody.innerHTML;
+        const initialQueue = [...globalThis.foQueue];
 
         applySectionFilter({ announce: true });
 
-        assert.deepEqual(globalThis.fcQueue, initialQueue);
-        assert.equal(harness.fcBody.innerHTML, initialBody);
+        assert.deepEqual(globalThis.foQueue, initialQueue);
+        assert.equal(harness.foBody.innerHTML, initialBody);
     });
 
-    it("falls back to all sections cleanly when applying an empty selection in flashcards mode", () => {
+    it("falls back to all sections cleanly when applying an empty selection in focus mode", () => {
         harness.checkboxes[0].checked = false;
         harness.checkboxes[1].checked = true;
-        openFlashcards();
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_2"]);
+        openFocus();
+        assert.deepEqual(globalThis.foSectionIds, ["sec_2"]);
 
         harness.checkboxes[0].checked = false;
         harness.checkboxes[1].checked = false;
@@ -399,44 +411,68 @@ describe("section filter in quiz and flashcard modes", () => {
 
         assert.equal(harness.checkboxes[0].checked, true);
         assert.equal(harness.checkboxes[1].checked, true);
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_1", "sec_2"]);
-        assert.equal(globalThis.fcQueue.length, 3);
+        assert.deepEqual(globalThis.foSectionIds, ["sec_1", "sec_2"]);
+        assert.equal(globalThis.foQueue.length, 3);
         assert.equal(harness.toasts[0], "Select at least one section.");
     });
 
-    it("updates only quiz mode when applying a section filter outside flashcards mode", () => {
+    it("updates only quiz mode when applying a section filter outside focus mode", () => {
         harness.checkboxes[0].checked = false;
         harness.checkboxes[1].checked = true;
         applySectionFilter({ announce: true });
 
-        assert.equal(harness.flashcardView.classList.contains("active"), false);
+        assert.equal(harness.focusView.classList.contains("active"), false);
         assert.equal(harness.sections[0].style.display, "none");
         assert.equal(harness.sections[1].style.display, "block");
-        assert.deepEqual(globalThis.fcQueue, []);
+        assert.deepEqual(globalThis.foQueue, []);
     });
 
-    it("syncs section filter checkboxes and quiz visibility when resuming a flashcard session", () => {
+    it("syncs section filter checkboxes and quiz visibility when resuming a focus session", () => {
         harness.checkboxes[0].checked = false;
         harness.checkboxes[1].checked = true;
-        openFlashcards();
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_2"]);
+        openFocus();
+        assert.deepEqual(globalThis.foSectionIds, ["sec_2"]);
 
-        // Simulate reload: checkboxes reset to all checked, flashcards closed
         harness.checkboxes[0].checked = true;
         harness.checkboxes[1].checked = true;
         harness.sections[0].style.display = "block";
         harness.sections[1].style.display = "block";
-        harness.flashcardView.classList.remove("active");
-        globalThis.fcQueue = [];
-        globalThis.fcSectionIds = [];
+        harness.focusView.classList.remove("active");
+        globalThis.foQueue = [];
+        globalThis.foSectionIds = [];
 
-        maybeResumeFlashcardsSession();
+        maybeResumeFocusSession();
 
-        assert.equal(harness.flashcardView.classList.contains("active"), true);
-        assert.deepEqual(globalThis.fcSectionIds, ["sec_2"]);
+        assert.equal(harness.focusView.classList.contains("active"), true);
+        assert.deepEqual(globalThis.foSectionIds, ["sec_2"]);
         assert.equal(harness.checkboxes[0].checked, false);
         assert.equal(harness.checkboxes[1].checked, true);
         assert.equal(harness.sections[0].style.display, "none");
         assert.equal(harness.sections[1].style.display, "block");
+    });
+
+    it("migrates legacy _flashcards storage key to _focus once and removes the legacy key", () => {
+        const legacyPayload = {
+            sec_2: {
+                sectionIds: ["sec_2"],
+                queue: [{ qId: "q3" }],
+                index: 0,
+                correct: 1,
+                wrong: 0,
+                answered: false,
+                sessionInitialLength: 1,
+                isOpen: true,
+                updatedAt: 12345,
+            },
+        };
+        harness.storageMap.set(
+            LEGACY_FOCUS_STORAGE_KEY,
+            JSON.stringify(legacyPayload),
+        );
+
+        const loaded = loadAllFocusProgress();
+        assert.equal(loaded.sec_2.correct, 1);
+        assert.equal(harness.storageMap.has(LEGACY_FOCUS_STORAGE_KEY), false);
+        assert.equal(harness.storageMap.has(FOCUS_STORAGE_KEY), true);
     });
 });

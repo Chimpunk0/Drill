@@ -6,6 +6,10 @@
    - default  (outlined paper chip, e.g. .btn-secondary)
    - primary  (highlighter-filled chip, e.g. .btn-primary)
    - ghost    (no outline: only the highlighter swipe on hover) */
+.marker-button[hidden] {
+    display: none;
+}
+
 .marker-button {
     --marker-ink: var(--ink-2);
     --marker-paper: var(--sheet);
@@ -30,9 +34,10 @@
 }
 
 .marker-button.btn-primary,
-.marker-button.fc-btn-next,
+.marker-button.fo-btn-next,
 .marker-button.apply-filter-btn.is-dirty,
-.marker-button.fc-submit-text,
+.marker-button.fo-submit-text,
+.marker-button.sr-btn-primary,
 .marker-button.primary {
     --marker-ink: var(--ink);
     --marker-paper: var(--hl);
@@ -42,9 +47,10 @@
 }
 
 [data-theme="dark"] .marker-button.btn-primary,
-[data-theme="dark"] .marker-button.fc-btn-next,
+[data-theme="dark"] .marker-button.fo-btn-next,
 [data-theme="dark"] .marker-button.apply-filter-btn.is-dirty,
-[data-theme="dark"] .marker-button.fc-submit-text,
+[data-theme="dark"] .marker-button.fo-submit-text,
+[data-theme="dark"] .marker-button.sr-btn-primary,
 [data-theme="dark"] .marker-button.primary {
     --marker-ink: #a8871c;
     --marker-highlight: rgba(255, 190, 60, 0.5);
@@ -52,16 +58,22 @@
 
 /* Filled buttons already wear the highlighter, so they skip the extra
    marker swipe; hover deepens the ink of the fill instead. */
-.marker-button:is(.btn-primary, .fc-btn-next, .apply-filter-btn.is-dirty, .fc-submit-text, .primary) .marker-button__highlight-group {
+.marker-button:is(.btn-primary, .fo-btn-next, .apply-filter-btn.is-dirty, .fo-submit-text, .sr-btn-primary, .primary) .marker-button__highlight-group {
     display: none;
 }
 
-.marker-button:is(.btn-primary, .fc-btn-next, .apply-filter-btn.is-dirty, .fc-submit-text, .primary):is(:hover, :focus-visible):not(:disabled) {
+.marker-button:is(.btn-primary, .fo-btn-next, .apply-filter-btn.is-dirty, .fo-submit-text, .sr-btn-primary, .primary):is(:hover, :focus-visible):not(:disabled) {
     --marker-paper: color-mix(in srgb, var(--hl) 78%, #f0a400);
 }
 
-.marker-button.action-btn-clear-wrong {
+.marker-button.action-btn-clear-wrong,
+.marker-button.sr-btn-again,
+[data-theme="dark"] .marker-button.sr-btn-again {
     --marker-highlight: var(--hl-red);
+}
+
+.marker-button.sr-btn-again {
+    --marker-text: var(--pen-red);
 }
 
 .marker-button.action-btn-practice,
@@ -277,21 +289,26 @@ button.marker-button:active:not(:disabled) {
 .action-btn.marker-button .marker-button__fill,
 .action-btn.marker-button .marker-button__outline,
 .action-btn.marker-button .marker-button__pressure-group,
-.fc-btn-reset.marker-button .marker-button__fill,
-.fc-btn-reset.marker-button .marker-button__outline,
-.fc-btn-reset.marker-button .marker-button__pressure-group {
+.fo-btn-reset.marker-button .marker-button__fill,
+.fo-btn-reset.marker-button .marker-button__outline,
+.fo-btn-reset.marker-button .marker-button__pressure-group,
+.sr-btn-ghost.marker-button .marker-button__fill,
+.sr-btn-ghost.marker-button .marker-button__outline,
+.sr-btn-ghost.marker-button .marker-button__pressure-group {
     display: none;
 }
 
 .top-bar-btn.marker-button,
 .action-btn.marker-button,
-.fc-btn-reset.marker-button {
+.fo-btn-reset.marker-button,
+.sr-btn-ghost.marker-button {
     --marker-text: var(--ink-2);
 }
 
 .top-bar-btn.marker-button:hover,
 .action-btn.marker-button:hover,
-.fc-btn-reset.marker-button:hover {
+.fo-btn-reset.marker-button:hover,
+.sr-btn-ghost.marker-button:hover {
     --marker-text: var(--ink);
 }
 
@@ -310,7 +327,7 @@ button.marker-button:active:not(:disabled) {
 }
 
 /* Disabled "Next" while the card is unanswered. */
-button.marker-button.fc-btn-next:disabled {
+button.marker-button.fo-btn-next:disabled {
     --marker-paper: var(--sheet-sunk);
     --marker-ink: var(--line-strong);
     --marker-text: var(--ink-3);
